@@ -103,5 +103,7 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 
 - **Telefon: dolny pasek i logo (2026-10-19)**: `.bottom-nav` = siatka 4 kolumn (Radar zagrań, Focus, Transakcje, Planer; `data-bn`, `active` ustawiane w `openModule`/`openDashboard`), `body.mod-open` pokazuje w nagłówku logo `#hd-logo` (klik = `openDashboard()`), tytuł modułu w nagłówku też jest klikalny; komputer bez zmian (panel boczny). „Dziś” w karcie TWR pochodzi z backendu (`day_change_pct`: dzisiejsza sesja + pre-market).
 
+- **Radar zagrań: dostępność (2026-11-02)**: `Wejscie.rd.avail` – filtr `#ev-avail-filter` (wszystkie / dostępne / niedostępne), kolumna „Dostępność” (`availCell`: ✓ wolne miejsce + ograniczający limit, ✗ powody), sortowanie `avail`, licznik „dostępne”, klasa `.ev-unavail`; dane `availability` i `plays[].budget` z `/api/entry/radar` (sesja otwarta + budżet strefy jak w Planerze).
+
 ## Do zrobienia (zapisane na prośbę użytkownika)
 - **Transakcje: kroczący take profit i stop loss** – dopracować w zakładce Transakcje. Planer (podsumowanie i oś) bierze SL/TP z ostatniej inwestycji – po wprowadzeniu kroczących poziomów ma pokazywać ich bieżącą wartość.
