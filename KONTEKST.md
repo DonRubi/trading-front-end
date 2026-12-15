@@ -105,5 +105,7 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 
 - **Radar zagrań: dostępność (2026-11-02)**: `Wejscie.rd.avail` – filtr `#ev-avail-filter` (wszystkie / dostępne / niedostępne), kolumna „Dostępność” (`availCell`: ✓ wolne miejsce + ograniczający limit, ✗ powody), sortowanie `avail`, licznik „dostępne”, klasa `.ev-unavail`; dane `availability` i `plays[].budget` z `/api/entry/radar` (sesja otwarta + budżet strefy jak w Planerze).
 
+- **Form: kolumna „Strefa” w zwiniętym wierszu spółki (2026-11-04)**: `FormZones.render` pokazuje „**N** strefa/strefy/stref (▲/▼ od–do)”, gdzie N to liczba stref spółki po bieżących filtrach (`t.zones.length`), a w nawiasie strefa najbliższa kursowi (`t.nearZone`, ta sama, z której pochodzą najbliższe wejście, odległość i status wiersza). Liczba stref zniknęła spod nazwy spółki (była tam wcześniej), zostaje tylko nazwa. Wiersze stref po rozwinięciu bez zmian. Test: `pw-test/formzones.e2e.js` (14 asercji, komputer 1500 px i telefon 390 px: format komórki, N = liczba wierszy stref po rozwinięciu, strefa w nawiasie jest jedną z nich, brak poziomego przewijania).
+
 ## Do zrobienia (zapisane na prośbę użytkownika)
 - **Transakcje: kroczący take profit i stop loss** – dopracować w zakładce Transakcje. Planer (podsumowanie i oś) bierze SL/TP z ostatniej inwestycji – po wprowadzeniu kroczących poziomów ma pokazywać ich bieżącą wartość.
