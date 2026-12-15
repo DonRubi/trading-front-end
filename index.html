@@ -402,6 +402,16 @@
         /* Form: strefy z zagraniami */
         .fz-zone td, .fz-tk td, .fz-play td { cursor: pointer; } .fz-tk td { background: rgba(255,255,255,.03); } .fz-tk.open .fz-chev, .fz-play.open .fz-chev { transform: rotate(90deg); } .fz-z2 td:first-child { padding-left: 2.2em; } .fz-z2 td { font-size: .93rem; } .ev-table .fz-sub .fz-reasons td { background: rgba(0,0,0,.15); cursor: default; padding: 6px 12px 10px 2.6em; } .fz-chev { display: inline-block; width: 1.2em; color: var(--text-muted); transition: transform .15s; } .fz-zone.open .fz-chev { transform: rotate(90deg); }
         .ev-table .fz-plays td { background: rgba(0,0,0,.18); cursor: default; padding: 0; } .fz-sub { width: 100%; border-collapse: collapse; font-size: 0.86rem; } .ev-table .fz-sub th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 0.74rem; text-transform: uppercase; padding: 8px 10px; cursor: default; border-bottom: 0; } .ev-table .fz-sub td { padding: 8px 10px; border-top: 1px dashed var(--border-color); vertical-align: top; }
+        .fz-rng { display: flex; align-items: center; gap: 10px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 4px 12px; font-size: 0.88rem; }
+        .fz-rng .fz-rl { color: var(--text-muted); } .fz-rng b { min-width: 7.2em; text-align: right; font-variant-numeric: tabular-nums; }
+        .fz-rtrack { position: relative; width: 190px; height: 26px; --a: 9px; --b: calc(100% - 9px); }
+        .fz-rtrack::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: linear-gradient(to right, rgba(255,255,255,.22) var(--a), var(--accent-hover) var(--a), var(--accent-hover) var(--b), rgba(255,255,255,.22) var(--b)); }
+        .fz-rtrack input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 26px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+        .fz-rtrack input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 26px; border: 0; }
+        .fz-rtrack input[type=range]::-moz-range-track { background: transparent; height: 26px; border: 0; }
+        .fz-rtrack input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; background: var(--accent-hover); border: 2px solid var(--bg-main); cursor: pointer; }
+        .fz-rtrack input[type=range]::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-hover); border: 2px solid var(--bg-main); cursor: pointer; }
+        @media (max-width: 760px) { .fz-rng { width: 100%; box-sizing: border-box; } .fz-rtrack { flex: 1; width: auto; } .fz-cx { display: none !important; } }
         .fz-muted-row { opacity: .55; } .fz-reason { display: inline-block; background: rgba(201,148,0,.12); border: 1px solid rgba(201,148,0,.35); border-radius: 999px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 0.78rem; white-space: nowrap; }
         .fz-res { display: flex; flex-direction: column; gap: 4px; margin: -4px 0 8px; } .fz-res button { text-align: left; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 10px; padding: 8px 12px; cursor: pointer; } .fz-res button:hover { border-color: var(--accent); }
         .fz-zblock { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 8px; } .fz-zhead { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; flex-wrap: wrap; } .fz-zbody { padding: 0 14px 10px; display: none; } .fz-zblock.open .fz-zbody { display: block; } .fz-zblock.open .fz-chev { transform: rotate(90deg); }
@@ -691,12 +701,17 @@
     <section id="form-module" class="app-module">
         <div id="fz-root">
             <div class="macro-header-container"><h3>Form – strefy i zagrania</h3></div>
-            <div class="ev-muted">Spółki → strefy → zagrania → powody (rozwijane). Po zwinięciu widać najbliższe wejście i jego status, priorytet i strefę. Wyciszone zagrania są domyślnie ukryte (i nie pojawiają się w Radarze, Planerze ani w wyborze w Transakcjach).</div>
+            <div class="ev-muted">Spółki → strefy → zagrania → powody (rozwijane). Po zwinięciu widać liczbę stref (z najbliższą), najbliższe wejście i Score; status i priorytet pokazują się po rozwinięciu. Wyciszone zagrania są domyślnie ukryte (i nie pojawiają się w Radarze, Planerze ani w wyborze w Transakcjach).</div>
             <div class="ev-controls">
                 <input type="search" id="fz-q" placeholder="Szukaj tickera lub nazwy…" oninput="FormZones.set('q', this.value)">
                 <select onchange="FormZones.set('mute', this.value)"><option value="0" selected>Bez wyciszonych</option><option value="1">Tylko wyciszone</option><option value="ALL">Wszystkie (z wyciszonymi)</option></select>
                 <select onchange="FormZones.set('status', this.value)"><option value="ALL">Wszystkie statusy</option><option value="Skupienie">🟢 Skupienie</option><option value="Obserwacja">⚪ Obserwacja</option><option value="Czekanie">🟡 Czekanie</option><option value="Ignorowanie">🔴 Ignorowanie</option><option value="Brak danych">Brak danych</option></select>
                 <select onchange="FormZones.set('prio', this.value)"><option value="ALL">Wszystkie</option><option value="1">⭐ Tylko priorytet</option></select>
+                <div class="fz-rng" title="Zakres Score zagrań (0–5): pokazuje tylko zagrania z Score w tym zakresie. Domyślnie 3–5.">
+                    <span class="fz-rl">Score</span>
+                    <div class="fz-rtrack" id="fz-rtrack"><input type="range" id="fz-smin" min="0" max="5" step="0.1" value="3" aria-label="Score od" oninput="FormZones.setScore('min', this.value)"><input type="range" id="fz-smax" min="0" max="5" step="0.1" value="5" aria-label="Score do" oninput="FormZones.setScore('max', this.value)"></div>
+                    <b id="fz-rval">3,0 – 5,0</b>
+                </div>
                 <button class="hp-btn" onclick="FormZones.toggleAll()">⇕ Rozwiń / zwiń wszystkie</button>
                 <button class="hp-btn ev-go" onclick="FormZones.openAdd()">＋ Dodaj nowy wpis</button>
             </div>
@@ -1495,6 +1510,8 @@
         const QD_OVERLAP_GROUPS = [["trend", "swing"], ["range", "path"], ["fvg", "gap"], ["fibo", "elliott", "one2one", "xabcd", "correction"]];
         const QD_LABEL_TYPE = { "luka (fvg)": "fvg", "luka": "gap", "potwierdzony dołek/szczyt": "swing", "zdrowy trend": "trend", "poziomy fibo": "fibo", "korekta 1:1": "one2one", "xabcd": "xabcd", "rgr": "rgr",
             "fale elliotta": "elliott", "vwap": "vwap", "volume profile": "vp", "analiza zewnętrzna": "external", "powtórzenie korekty": "correction", "konsolidacja / akumulacja": "range", "droga otwarta (zs i ops)": "path" };
+        // kolor Score (0-5): >= 3,5 zielony, >= 2 złoty, > 0 pomarańczowy, 0 szary - ta sama skala w edytorze powodów i na liście Form
+        function qdScoreColor(sc) { return sc >= 3.5 ? "var(--success)" : sc >= 2 ? "var(--accent-hover)" : sc > 0 ? "#f0883e" : "var(--text-muted)"; }
         function qdOverlapCut(byType) {
             let cut = 0;
             QD_OVERLAP_GROUPS.forEach(g => { const p = g.filter(t => byType[t] != null).map(t => byType[t]).sort((a, b) => a - b); if (p.length >= 2) cut += 0.5 * p.slice(0, -1).reduce((a, b) => a + b, 0); });
@@ -6712,7 +6729,7 @@ window.FormZones = (function () {
     const arrow = long => long ? '<span style="color:var(--success)">▲</span>' : '<span style="color:var(--danger)">▼</span>';
     const RANK = { "Skupienie": 0, "Obserwacja": 1, "Czekanie": 2, "Ignorowanie": 3, "Brak danych": 4 };
     const STCOL = { "Skupienie": "#0ecb81", "Obserwacja": "#848e9c", "Czekanie": "#fcd535", "Ignorowanie": "#f6465d", "Brak danych": "#848e9c" };
-    const S = { q: "", mute: "0", status: "ALL", prio: "ALL", key: "ticker", dir: 1, open: new Set(), openT: new Set(), openP: new Set(), shown: [], shownT: [] };      // open = strefy, openT = spółki, openP = zagrania (powody)
+    const S = { q: "", mute: "0", status: "ALL", prio: "ALL", smin: 3, smax: 5, hiddenScore: 0, key: "ticker", dir: 1, open: new Set(), openT: new Set(), openP: new Set(), shown: [], shownT: [] };      // open = strefy, openT = spółki, openP = zagrania (powody)
     const isMuted = e => e.mute == 1;
     const tickerRow = t => (typeof tickerDataArray !== "undefined" ? tickerDataArray : []).find(x => x.ticker === t);
 
@@ -6733,6 +6750,9 @@ window.FormZones = (function () {
     };
     const scoreOf = e => (e.score_manual != null && e.score_manual !== "") ? Math.max(0, Math.min(5, +e.score_manual)) : scoreAuto(e);     // ręczna korekta ma pierwszeństwo przed rekomendacją
     const fmtScore = v => num(v, 1);
+    const scoreCol = v => qdScoreColor(v);
+    const r1 = v => Math.round((+v || 0) * 10) / 10;                  // Score porównujemy tak, jak jest wyświetlany (1 miejsce po przecinku)
+    const inScore = p => r1(p.score) >= S.smin - 1e-9 && r1(p.score) <= S.smax + 1e-9;
     function view(e) {
         const long = LONG(e.direction), mod = long ? 1 : -1;
         const entry = parseFloat(e.entry_point) || 0, sl = parseFloat(e.stop_loss) || 0, tp = parseFloat(e.take_profit) || 0;
@@ -6763,17 +6783,18 @@ window.FormZones = (function () {
     function build() {                                // spółki -> strefy -> zagrania; po zwinięciu widać najbliższe wejście i jego dane (status, priorytet, strefa)
         const q = S.q.trim().toLowerCase();
         const zones = zonesOf(Array.isArray(formEntries) ? formEntries : []);
-        const byT = new Map();
+        const byT = new Map(); S.hiddenScore = 0;
         zones.forEach(z => {
             const tm = tickerRow(z.ticker), name = tm && tm.stock_name ? tm.stock_name : "";
             if (q && (z.ticker + " " + name).toLowerCase().indexOf(q) < 0) return;
             if (S.prio === "1" && !(tm && tm.is_priority === true)) return;
-            const vis = z.all.filter(p => (S.mute === "ALL" || (S.mute === "1") === p.muted) && (S.status === "ALL" || p.status === S.status));
+            const pre = z.all.filter(p => (S.mute === "ALL" || (S.mute === "1") === p.muted) && (S.status === "ALL" || p.status === S.status));
+            const vis = pre.filter(inScore); S.hiddenScore += pre.length - vis.length;
             if (!vis.length) return;
             vis.sort((x, y) => (x.e.entry_id < y.e.entry_id ? -1 : 1));
             const near = vis.slice().sort((x, y) => absRaw(x) - absRaw(y))[0];
             const zo = { key: z.key, ticker: z.ticker, name: name, lo: z.lo, hi: z.hi, long: z.long, vis: vis, near: near, status: near.status,
-                         hiddenMuted: z.all.filter(p => p.muted).length - vis.filter(p => p.muted).length, prio: near.e.priority === 1,
+                         hiddenMuted: z.all.filter(p => p.muted).length - vis.filter(p => p.muted).length, prio: near.e.priority === 1, score: Math.max.apply(null, vis.map(p => p.score)),
                          reasons: vis.reduce((n, p) => n + (Array.isArray(p.e.reasons) ? p.e.reasons.length : 0), 0),
                          date: vis.reduce((m, p) => (p.e.created_at || "") > m ? p.e.created_at : m, "") };
             if (!byT.has(z.ticker)) byT.set(z.ticker, { ticker: z.ticker, name: name, zones: [] });
@@ -6782,11 +6803,11 @@ window.FormZones = (function () {
         const out = [...byT.values()].map(t => {
             t.zones.sort((a, b) => absRaw(a.near) - absRaw(b.near));
             const nz = t.zones[0];
-            return Object.assign(t, { near: nz.near, nearZone: nz, status: nz.status, prio: nz.prio,
+            return Object.assign(t, { near: nz.near, nearZone: nz, status: nz.status, prio: nz.prio, score: Math.max.apply(null, t.zones.map(z => z.score)),
                 plays: t.zones.reduce((n, z) => n + z.vis.length, 0), reasons: t.zones.reduce((n, z) => n + z.reasons, 0),
                 hiddenMuted: t.zones.reduce((n, z) => n + z.hiddenMuted, 0), date: t.zones.reduce((m, z) => (z.date || "") > m ? z.date : m, "") });
         });
-        const f = { ticker: t => t.ticker, dist: t => absRaw(t.near), plays: t => t.plays, status: t => RANK[t.status], date: t => t.date || "" }[S.key] || (t => t.ticker);
+        const f = { ticker: t => t.ticker, dist: t => absRaw(t.near), plays: t => t.plays, score: t => r1(t.score), status: t => RANK[t.status], date: t => t.date || "" }[S.key] || (t => t.ticker);
         out.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * S.dir || (a.ticker < b.ticker ? -1 : 1); });
         return out;
     }
@@ -6841,7 +6862,7 @@ window.FormZones = (function () {
                 const mute = p.muted ? '<span style="color:var(--danger);font-weight:700;cursor:pointer;border-bottom:1px dashed var(--danger)" onclick="updateFormEntryField(\'' + id + '\',\'mute\',0)">🔕 Wyciszone</span>' : '<span style="color:var(--text-muted);cursor:pointer;border-bottom:1px dashed var(--text-muted)" onclick="updateFormEntryField(\'' + id + '\',\'mute\',1)">Aktywne</span>';
                 const reasons = ((Array.isArray(e.reasons) ? e.reasons : []).map(r => chip(r, e)).join("") || '<span class="ev-muted">brak</span>') + ReasonChart.analysisBadge(e);
                 return '<tr class="fz-play' + (p.muted ? " fz-muted-row" : "") + (open ? " open" : "") + '" data-fz-ptoggle="' + id + '"><td><span class="fz-chev">▸</span><a href="#" data-fz-detail="' + id + '" title="Szczegóły zagrania"><b>' + id + "</b></a></td><td>" + d + "</td><td><b>" + price(p.entry) + "</b></td><td>" + price(p.tp) + "</td><td>" + price(p.sl) + "</td><td>" + num(p.rr, 2) +
-                    '</td><td style="color:#a6e3a1;font-weight:700" title="Suma jakości powodów (np. powód wypełniony w 60% = 0,6)">' + fmtScore(p.score) + '/5</td><td title="Kliknij, by zobaczyć powody tego zagrania">' + reasonSummary(e) + "</td><td>" + prio + "</td><td>" + mute + "</td>" +
+                    '</td><td style="color:' + scoreCol(p.score) + ';font-weight:700" title="Suma jakości powodów (np. powód wypełniony w 60% = 0,6)">' + fmtScore(p.score) + '/5</td><td title="Kliknij, by zobaczyć powody tego zagrania">' + reasonSummary(e) + "</td><td>" + prio + "</td><td>" + mute + "</td>" +
                     '<td style="white-space:nowrap"><button class="btn-edit" data-fz-detail="' + id + '" title="Szczegóły zagrania">🔍</button> <button class="btn-edit" onclick="copyFormEntry(\'' + id + '\')" title="Klonuj do nowego wpisu">📋</button> <button class="btn-edit" onclick="FormZones.openEdit(\'' + id + '\')" title="Edytuj">✏️</button> <button class="btn-edit" onclick="deleteFormEntry(\'' + id + '\')" title="Usuń">🗑️</button></td></tr>' +
                     (open ? '<tr class="fz-reasons"><td colspan="' + COLS + '">' + reasons + "</td></tr>" : "");
             }).join("") + "</tbody></table>";
@@ -6851,28 +6872,42 @@ window.FormZones = (function () {
         const tickers = S.shownT = build();
         const zones = S.shown = tickers.reduce((a, t) => a.concat(t.zones), []);
         const plays = zones.reduce((n, z) => n + z.vis.length, 0);
-        $("#fz-count").textContent = tickers.length + " " + plural(tickers.length, "spółka", "spółki", "spółek") + " · " + zones.length + " " + plural(zones.length, "strefa", "strefy", "stref") + " · " + plays + " " + plural(plays, "zagranie", "zagrania", "zagrań") + (S.mute === "0" ? " (wyciszone ukryte)" : S.mute === "1" ? " (tylko wyciszone)" : "");
-        if (!tickers.length) { box.innerHTML = '<div class="ev-empty">' + (formEntries && formEntries.length ? "Brak spółek spełniających filtry." : "Ładowanie…") + "</div>"; return; }
+        syncScore(); $("#fz-count").innerHTML = tickers.length + " " + plural(tickers.length, "spółka", "spółki", "spółek") + " · " + zones.length + " " + plural(zones.length, "strefa", "strefy", "stref") + " · " + plays + " " + plural(plays, "zagranie", "zagrania", "zagrań") + (S.mute === "0" ? " (wyciszone ukryte)" : S.mute === "1" ? " (tylko wyciszone)" : "") +
+            ' · Score ' + num(S.smin, 1) + "–" + num(S.smax, 1) + (S.hiddenScore > 0 ? ' <span class="ev-muted">(poza zakresem: ' + S.hiddenScore + " " + plural(S.hiddenScore, "zagranie", "zagrania", "zagrań") + ')</span> <a href="#" data-fz-allscore style="color:var(--accent-hover)">pokaż wszystkie</a>' : "");
+        if (!tickers.length) { box.innerHTML = '<div class="ev-empty">' + (formEntries && formEntries.length ? "Brak spółek spełniających filtry." + (S.hiddenScore > 0 ? " Zagrania poza zakresem Score: " + S.hiddenScore + ' – <a href="#" data-fz-allscore style="color:var(--accent-hover)">pokaż wszystkie</a>' : "") : "Ładowanie…") + "</div>"; return; }
         const th = (k, t) => '<th data-fz-sort="' + k + '">' + t + (S.key === k ? (S.dir > 0 ? " ▲" : " ▼") : "") + "</th>";
-        let h = '<div class="table-responsive"><table class="ev-table"><thead><tr>' + th("ticker", "Spółka") + "<th>Strefa</th>" + th("plays", "Zagrania") + "<th>Powody</th><th>Najbliższe wejście</th>" + th("dist", "Odległość") + th("status", "Status") + "<th>Prio</th><th></th></tr></thead><tbody>";
+        let h = '<div class="table-responsive"><table class="ev-table"><thead><tr>' + th("ticker", "Spółka") + "<th>Strefa</th>" + th("plays", "Zagrania") + "<th>Powody</th>" + th("score", "Score") + "<th>Najbliższe wejście</th>" + th("dist", "Odległość") + th("status", "Status") + "<th>Prio</th><th></th></tr></thead><tbody>";
+        const scoreCell = (v, tip) => '<td title="' + tip + '"><b style="color:' + scoreCol(v) + '">' + fmtScore(v) + '</b><span class="ev-muted">/5</span></td>';
         tickers.forEach(t => {
             const openT = S.openT.has(t.ticker), n = t.near, nz = t.nearZone;
             h += '<tr class="fz-tk' + (openT ? " open" : "") + '" data-fz-ttoggle="' + esc(t.ticker) + '"><td><span class="fz-chev">▸</span><a class="sd-link" data-tk="' + esc(t.ticker) + '"><b>' + esc(t.ticker) + '</b></a><div class="ev-muted" style="margin-left:1.2em">' + esc(t.name) + "</div></td>" +
-                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td><td><b>" + price(n.entry) + "</b> <span class=\"ev-muted\">" + esc(n.e.entry_id) + "</span></td>" + distCell(n.raw) + statCell(t.status) + prioCell(t.prio) +
+                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td>" + scoreCell(t.score, "Najwyższy Score zagrań spółki (po filtrach)") + "<td><b>" + price(n.entry) + "</b> <span class=\"ev-muted\">" + esc(n.e.entry_id) + "</span></td>" + distCell(n.raw) + (openT ? statCell(t.status) + prioCell(t.prio) : '<td class="fz-cx"></td><td class="fz-cx"></td>') +
                 '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(t.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-fz-addt="' + esc(t.ticker) + '">＋ zagranie</button></td></tr>';
             if (!openT) return;
             t.zones.forEach(z => {
                 const open = S.open.has(z.key), zn = z.near;
                 h += '<tr class="fz-zone fz-z2' + (open ? " open" : "") + '" data-fz-toggle="' + esc(z.key) + '"><td><span class="fz-chev">▸</span><span class="ev-muted">strefa</span></td>' +
-                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td><td><b>" + price(zn.entry) + '</b> <span class="ev-muted">' + esc(zn.e.entry_id) + "</span></td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
+                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td>" + scoreCell(z.score, "Najwyższy Score zagrań strefy (po filtrach)") + "<td><b>" + price(zn.entry) + '</b> <span class="ev-muted">' + esc(zn.e.entry_id) + "</span></td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
                     '<td class="ev-act"><button class="hp-btn" data-fz-add="' + esc(z.key) + '">＋ zagranie</button></td></tr>';
-                if (open) h += '<tr class="fz-plays"><td colspan="9">' + playRows(z) + "</td></tr>";
+                if (open) h += '<tr class="fz-plays"><td colspan="10">' + playRows(z) + "</td></tr>";
             });
         });
         box.innerHTML = h + "</tbody></table></div>";
     }
     function set(k, v) { S[k] = v; render(); }
-    function sort(k) { S.dir = S.key === k ? -S.dir : 1; S.key = k; render(); }
+    function sort(k) { S.dir = S.key === k ? -S.dir : (k === "score" ? -1 : 1); S.key = k; render(); }
+    function syncScore() {                                  // suwak, etykieta i pasek zakresu zgodne ze stanem
+        const a = $("#fz-smin"), b = $("#fz-smax"), tr = $("#fz-rtrack"), v = $("#fz-rval"); if (!a || !b) return;
+        a.value = S.smin; b.value = S.smax; if (v) v.textContent = num(S.smin, 1) + " – " + num(S.smax, 1);
+        a.style.zIndex = S.smin > 2.5 ? 3 : 1; b.style.zIndex = 2;          // przy obu uchwytach na prawym końcu górny jest ten od „od”
+        if (tr) { tr.style.setProperty("--a", "calc(" + (S.smin / 5) + " * (100% - 18px) + 9px)"); tr.style.setProperty("--b", "calc(" + (S.smax / 5) + " * (100% - 18px) + 9px)"); }
+    }
+    function setScore(which, v) {
+        v = Math.max(0, Math.min(5, Math.round((parseFloat(v) || 0) * 10) / 10));
+        if (which === "min") { S.smin = v; if (S.smax < v) S.smax = v; } else { S.smax = v; if (S.smin > v) S.smin = v; }
+        syncScore(); render();
+    }
+    function allScores() { S.smin = 0; S.smax = 5; syncScore(); render(); }
     function toggleAll() { if (S.open.size || S.openT.size || S.openP.size) { S.open.clear(); S.openT.clear(); S.openP.clear(); } else S.shownT.forEach(t => { S.openT.add(t.ticker); t.zones.forEach(z => S.open.add(z.key)); }); render(); }
 
     // ---------- okno „Dodaj nowy wpis” ----------
@@ -6932,7 +6967,7 @@ window.FormZones = (function () {
             (zones.length ? zones.map(z => {
                 const muted = z.all.filter(p => p.muted).length;
                 return '<div class="fz-zblock" data-zk="' + esc(z.key) + '"><div class="fz-zhead" data-fz-ztoggle><span class="fz-chev">▸</span>' + arrow(z.long) + " <b>" + price(z.lo) + "–" + price(z.hi) + "</b> <span class=\"ev-muted\">" + z.all.length + " zagr." + (muted ? ", w tym " + muted + " wyciszone" : "") + '</span><button type="button" class="hp-btn" style="margin-left:auto" data-fz-zone="' + esc(z.key) + '">＋ zagranie w tej strefie</button></div>' +
-                    '<div class="fz-zbody">' + z.all.map(p => '<div class="plx-play' + (p.muted ? " fz-muted-row" : "") + '"><b>' + esc(p.e.entry_id) + "</b><span>wejście " + price(p.entry) + "</span><span>TP " + price(p.tp) + "</span><span>R:R " + num(p.rr, 2) + "</span><span>" + fmtScore(p.score) + "/5</span>" +
+                    '<div class="fz-zbody">' + z.all.map(p => '<div class="plx-play' + (p.muted ? " fz-muted-row" : "") + '"><b>' + esc(p.e.entry_id) + "</b><span>wejście " + price(p.entry) + "</span><span>TP " + price(p.tp) + "</span><span>R:R " + num(p.rr, 2) + '</span><span style="color:' + scoreCol(p.score) + ';font-weight:700">' + fmtScore(p.score) + "/5</span>" +
                         (p.muted ? "<span>🔕 wyciszone</span>" : "") + "<span>" + (Array.isArray(p.e.reasons) ? p.e.reasons.map(r => '<span class="fz-reason">' + esc(r) + "</span>").join("") : "") + "</span></div>").join("") + "</div></div>";
             }).join("") : '<div class="ev-muted">Brak stref – to będzie pierwsza.</div>') +
             '<button type="button" class="hp-btn" data-fz-newzone style="margin-top:6px">＋ Nowa strefa</button>';
@@ -7044,7 +7079,7 @@ window.FormZones = (function () {
             '<div class="fz-nav"><button class="hp-btn" data-fz-nav="prev"' + (prev ? "" : " disabled") + ' title="Niżej (←)">◀ Niżej</button><span class="ev-muted">' + (i + 1) + " z " + items.length + '</span><button class="hp-btn" data-fz-nav="next"' + (next ? "" : " disabled") + ' title="Wyżej (→)">Wyżej ▶</button><button class="hp-btn" data-fz-dclose>✕</button></div></div>';
         h += '<div class="plx-kpis"><div class="plx-kpi"><div class="l">Wejście</div><div class="v">' + price(p.entry) + '</div><div class="s">kurs ' + price(cp) + (dist != null ? " (" + (dist > 0 ? "+" : "") + num(dist, 1) + "% od wejścia)" : "") + "</div></div>" +
             '<div class="plx-kpi"><div class="l">TP / SL</div><div class="v">' + price(p.tp) + " / " + price(p.sl) + '</div><div class="s">R:R ' + num(p.rr, 2) + "</div></div>" +
-            '<div class="plx-kpi"><div class="l">Score</div><div class="v">' + fmtScore(p.score) + '/5</div><div class="s">' + (e.score_manual != null && e.score_manual !== "" ? "ręcznie; rekomendacja " + fmtScore(scoreAuto(e)) : "rekomendacja: suma jakości powodów") + (e.priority === 1 ? " · ⚡ priorytet" : "") + "</div></div>" +
+            '<div class="plx-kpi"><div class="l">Score</div><div class="v" style="color:' + scoreCol(p.score) + '">' + fmtScore(p.score) + '/5</div><div class="s">' + (e.score_manual != null && e.score_manual !== "" ? "ręcznie; rekomendacja " + fmtScore(scoreAuto(e)) : "rekomendacja: suma jakości powodów") + (e.priority === 1 ? " · ⚡ priorytet" : "") + "</div></div>" +
             '<div class="plx-kpi"><div class="l">Status</div><div class="v" style="color:' + STCOL[p.status] + '">' + esc(p.status) + '</div><div class="s">dodano ' + (e.created_at ? new Date(e.created_at).toLocaleDateString("pl-PL") : "–") + "</div></div></div>";
         h += ReasonChart.sectionHtml(e);
         const zoneIds = new Set(((cur.z && cur.z.all) || []).map(x => x.e.entry_id).concat([e.entry_id])), slc = ((formEntries || []).find(x => zoneIds.has(x.entry_id) && x.sl_candle) || {}).sl_candle || "";
@@ -7055,7 +7090,7 @@ window.FormZones = (function () {
         h += '<div class="plx-h">Sąsiednie zagrania tej spółki</div><div class="fz-neigh">' + neighCard("◀ Niżej (w lewo)", cur, prev) + neighCard("Wyżej (w prawo) ▶", cur, next) + "</div>";
         h += '<div class="plx-h">Powody</div>' + ((e.reasons || []).length ? e.reasons.map(r => reasonBlock(r, e)).join("") : '<div class="ev-muted">Brak powodów.</div>');
         h += '<div class="plx-h">Wszystkie zagrania spółki (od najniższego wejścia)</div><div class="table-responsive"><table class="ev-table fz-ladder"><thead><tr><th>ID</th><th>Wejście</th><th>Od poprzedniego</th><th>Strefa</th><th>Score</th></tr></thead><tbody>' +
-            items.map((it, k) => '<tr class="' + (k === i ? "cur" : "") + '" data-fz-go="' + esc(it.p.e.entry_id) + '"><td>' + esc(it.p.e.entry_id) + (it.p.muted ? " 🔕" : "") + "</td><td>" + price(it.price) + "</td><td>" + (k ? (it.price / items[k - 1].price - 1 >= 0 ? "+" : "") + num((it.price / items[k - 1].price - 1) * 100, 2) + "% " + (it.z.key === items[k - 1].z.key ? '<span class="fz-same">· ta sama strefa</span>' : '<span class="fz-other">· inna strefa</span>') : "–") + "</td><td>" + arrow(it.z.long) + " " + price(it.z.lo) + "–" + price(it.z.hi) + "</td><td>" + fmtScore(it.p.score) + "/5</td></tr>").join("") + "</tbody></table></div>";
+            items.map((it, k) => '<tr class="' + (k === i ? "cur" : "") + '" data-fz-go="' + esc(it.p.e.entry_id) + '"><td>' + esc(it.p.e.entry_id) + (it.p.muted ? " 🔕" : "") + "</td><td>" + price(it.price) + "</td><td>" + (k ? (it.price / items[k - 1].price - 1 >= 0 ? "+" : "") + num((it.price / items[k - 1].price - 1) * 100, 2) + "% " + (it.z.key === items[k - 1].z.key ? '<span class="fz-same">· ta sama strefa</span>' : '<span class="fz-other">· inna strefa</span>') : "–") + "</td><td>" + arrow(it.z.long) + " " + price(it.z.lo) + "–" + price(it.z.hi) + '</td><td style="color:' + scoreCol(it.p.score) + ';font-weight:700">' + fmtScore(it.p.score) + "/5</td></tr>").join("") + "</tbody></table></div>";
         h += '<div class="plx-actions"><button class="hp-btn" onclick="FormZones.closeDetail(); copyFormEntry(\'' + esc(e.entry_id) + '\')">📋 Klonuj</button><button class="hp-btn" onclick="FormZones.openEdit(\'' + esc(e.entry_id) + '\')">✎ Edytuj</button>' +
             '<button class="hp-btn" onclick="updateFormEntryField(\'' + esc(e.entry_id) + "', 'mute', " + (p.muted ? 0 : 1) + ')">' + (p.muted ? "🔔 Włącz" : "🔕 Wycisz") + "</button></div>";
         o.firstChild.innerHTML = h;
@@ -7080,6 +7115,7 @@ window.FormZones = (function () {
         if (t.closest("[data-fz-dclose]")) { closeDetail(); return; }
         const nv = t.closest("[data-fz-nav]"); if (nv) { navDetail(nv.dataset.fzNav); return; }
         const go = t.closest("#fz-detail [data-fz-go]"); if (go) { D.id = go.dataset.fzGo; renderDetail(); return; }
+        if (t.closest("[data-fz-allscore]")) { e.preventDefault(); allScores(); return; }
         const sortEl = t.closest("[data-fz-sort]"); if (sortEl) { sort(sortEl.dataset.fzSort); return; }
         const addEl = t.closest("[data-fz-add]");
         if (addEl) { const z = S.shown.find(x => x.key === addEl.dataset.fzAdd); if (z) openAdd(z.ticker, z.vis[0].e); return; }
@@ -7104,7 +7140,7 @@ window.FormZones = (function () {
         if (e.key === "ArrowLeft") navDetail("prev"); else if (e.key === "ArrowRight") navDetail("next"); else if (e.key === "Escape") closeDetail();
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#fz-modal") && $("#fz-modal").classList.contains("open")) closeAdd(); });
-    return { zoneQualityBlock: zoneQualityBlock, scoreOf: scoreOf, openDetail: openDetail, closeDetail: closeDetail, refresh: refresh, render: render, set: set, sort: sort, toggleAll: toggleAll, openAdd: openAdd, openEdit: openEdit, editingId: editingId, closeAdd: closeAdd, search: search };
+    return { zoneQualityBlock: zoneQualityBlock, scoreOf: scoreOf, openDetail: openDetail, closeDetail: closeDetail, refresh: refresh, render: render, set: set, setScore: setScore, allScores: allScores, sort: sort, toggleAll: toggleAll, openAdd: openAdd, openEdit: openEdit, editingId: editingId, closeAdd: closeAdd, search: search };
 })();
 </script>
 <script>
@@ -7579,7 +7615,7 @@ window.Measure = (function () {
         const same = pending ? M.added.find(d => d.type === r.type) : null;          // ponowne dodanie tego samego typu zastępuje poprzedni pomiar
         const nextList = pending ? M.added.filter(d => d !== same).concat([r]) : null;
         const after = pending ? Math.min(5, nextList.reduce((s, d) => s + pts(d), 0) - overlapCut(nextList, pts)) : null;
-        const col = sc >= 3.5 ? "var(--success)" : sc >= 2 ? "var(--accent-hover)" : sc > 0 ? "#f0883e" : "var(--text-muted)";
+        const col = qdScoreColor(sc);
         const seg = i => { const f = Math.max(0, Math.min(1, sc - i)), g = after != null ? Math.max(0, Math.min(1, after - i)) : 0;
             return '<span class="fz-sseg"><i style="width:' + f * 100 + '%;background:' + col + '"></i>' + (g > f ? '<i class="fz-spend" style="left:' + f * 100 + '%;width:' + (g - f) * 100 + '%"></i>' : "") + "</span>"; };
         box.innerHTML = '<div class="fz-sbig"><span class="fz-slbl">Aktualny Score</span><b style="color:' + col + '">' + num(sc, 2) + '</b><small>/ 5</small></div>' +
