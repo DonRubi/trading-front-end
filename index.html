@@ -295,6 +295,31 @@
         .plx-st-prep { background: rgba(137,180,250,.16); color: #89b4fa; }
         .plx-n { font-size: 0.8em; opacity: .75; margin-left: 2px; } .plx-seg button.on .plx-n { opacity: .9; }
         .plx-zchips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .plx-meta { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+        .plx-sit-c { min-width: 230px; max-width: 360px; }
+        .plx-sit-b { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 2px 9px; border: 1px solid; border-radius: 10px; white-space: nowrap; }
+        .plx-sit-b.t-red, .plx-sitp.t-red { color: #ef5350; border-color: #ef5350; }
+        .plx-sit-b.t-orange, .plx-sitp.t-orange { color: #ff9800; border-color: #ff9800; }
+        .plx-sit-b.t-yellow, .plx-sitp.t-yellow { color: #e6c229; border-color: #e6c229; }
+        .plx-sit-b.t-amber, .plx-sitp.t-amber { color: #4fc3f7; border-color: #4fc3f7; }
+        .plx-sit-b.t-green, .plx-sitp.t-green { color: #66bb6a; border-color: #66bb6a; }
+        .plx-sit-b.t-grey, .plx-sitp.t-grey { color: var(--text-muted); border-color: var(--border-color); }
+        .plx-sit-h { font-size: 0.82em; margin-top: 3px; line-height: 1.35; }
+        .plx-sitp { border: 1px solid; border-left-width: 4px; border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; background: var(--bg-main); }
+        .plx-sit-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
+        .plx-sit-h2 { font-weight: 600; }
+        .plx-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; }
+        .plx-q { border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 9px; }
+        .plx-q .l { font-size: 0.72em; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+        .plx-q .v { font-size: 0.86em; line-height: 1.35; margin-top: 2px; }
+        .plx-slbox { border: 1px dashed var(--border-color); border-radius: 8px; padding: 6px 9px; margin-bottom: 8px; font-size: 0.86em; }
+        .plx-slbox.armed { border-style: solid; border-color: #ff9800; }
+        .plx-slbox.hit { border-color: #ef5350; background: rgba(239, 83, 80, .08); }
+        .plx-sit-l { margin: 4px 0 8px 18px; padding: 0; font-size: 0.84em; line-height: 1.4; }
+        .plx-rs-row { font-size: 0.84em; margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+        .plx-rs { border: 1px solid var(--border-color); border-radius: 8px; padding: 1px 7px; }
+        .plx-rs.up { color: #66bb6a; border-color: #66bb6a; }
+        .plx-rs.down { color: #ef5350; border-color: #ef5350; }
         .plx-zchip { font-size: 0.78em; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px 8px; background: var(--bg-main); white-space: nowrap; }
         .plx-zchip.long { border-color: rgba(14,203,129,.5); } .plx-zchip.short { border-color: rgba(246,70,93,.5); }
         .plx-bud { min-width: 150px; } .plx-bud small { color: var(--text-muted); }
@@ -1461,8 +1486,8 @@
             </div>
             <div class="hp-table-wrap">
                 <table class="hp-table dbx-table plx-table">
-                    <thead><tr><th>Spółka</th><th>Rodzaj</th><th>Plan</th><th>Strefy i budżety</th><th>Transakcje</th><th>Budżet spółki</th><th class="hp-r" title="Budżet spółki, który zostanie po zainwestowaniu całego planu">Zostaje po planie</th><th>Status</th><th></th></tr></thead>
-                    <tbody id="plx-tbody"><tr><td colspan="9" class="hp-empty">Ładowanie…</td></tr></tbody>
+                    <thead><tr><th>Spółka</th><th>Sytuacja</th><th>Strefy i budżety</th><th>Budżet spółki</th><th></th></tr></thead>
+                    <tbody id="plx-tbody"><tr><td colspan="5" class="hp-empty">Ładowanie…</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -6065,12 +6090,13 @@ window.Planer = (function () {
     function setQuery(q) { st.q = q.trim().toLowerCase(); render(); }
     async function load() {
         const my = ++st.seq, tb = $("#plx-tbody");
-        tb.innerHTML = '<tr><td colspan="9" class="hp-empty">Ładowanie…</td></tr>';
+        tb.innerHTML = '<tr><td colspan="5" class="hp-empty">Ładowanie…</td></tr>';
         try {
             const d = await api("/api/planner/plans?status=all");           // jedno zapytanie; filtry liczone w przeglądarce
             if (my !== st.seq) return;
             st.all = d.plans; syncBar(); render();
-        } catch (e) { if (my === st.seq) tb.innerHTML = '<tr><td colspan="9" class="hp-empty plx-err">' + esc(e.message) + "</td></tr>"; }
+            if (st.all.some(p => p.phase === "OPEN")) loadSit();
+        } catch (e) { if (my === st.seq) tb.innerHTML = '<tr><td colspan="5" class="hp-empty plx-err">' + esc(e.message) + "</td></tr>"; }
     }
     function budCell(p) {
         const c = p.company, max = c.max_pct, m = p.money;
@@ -6078,27 +6104,69 @@ window.Planer = (function () {
         const used = Math.min(100, Math.max(0, (c.used_pct || 0) / max * 100)), res = Math.min(100 - used, Math.max(0, (p.reserved_pct || 0) / max * 100));
         return '<div class="plx-bud">' + pctA(c.used_pct, m) + ' <small>z ' + pct(max) + (amt(max, m) ? " (" + amt(max, m) + ")" : "") + '</small><div class="plx-track"><div class="plx-fill ' + ((c.used_pct || 0) > max ? "over" : "") + '" style="width:' + used + '%"></div><div class="plx-fill res" style="left:' + used + '%;width:' + res + '%"></div></div></div>';
     }
+    // ---------- Sytuacja planu (GET /api/planner/situation): czy kurs jest w strefie, jak reaguje, czy niżej jest strefa i czy zostaje budżet ----------
+    st.sit = st.sit || {};
+    const sitBadge = s => '<span class="plx-sit-b t-' + esc(s.tone || "grey") + '" title="' + esc((s.lines || []).join(" ")) + '">' + esc(s.state_label || "—") + "</span>";
+    function sitCell(p) {
+        if (p.phase !== "OPEN") return '<span class="db-help">—</span>';
+        const s = st.sit[p.id];
+        if (!s) return '<span class="db-help">liczę…</span>';
+        if (s.error || s.ok === false) return '<span class="db-help" title="' + esc(s.error || "") + '">brak danych</span>';
+        return sitBadge(s) + '<div class="plx-sit-h">' + esc(s.headline || "") + "</div>";
+    }
+    function fillSit() {
+        document.querySelectorAll("#plx-tbody td[data-sit]").forEach(td => { const p = st.all.find(x => String(x.id) === td.dataset.sit); if (p) td.innerHTML = sitCell(p); });
+    }
+    async function loadSit() {
+        const my = st.seq;
+        try { const d = await api("/api/planner/situation"); if (my !== st.seq) return; st.sit = {}; (d.items || []).forEach(s => { st.sit[s.plan_id] = s; }); fillSit(); if (st.detail) fillDetailSit(); }
+        catch (e) { if (my !== st.seq) return; st.all.filter(p => p.phase === "OPEN").forEach(p => { st.sit[p.id] = { error: e.message }; }); fillSit(); }
+    }
+    function rsChip(lab, v) { return v == null ? "" : '<span class="plx-rs ' + (v > 0.3 ? "up" : v < -0.3 ? "down" : "") + '">' + lab + " " + (v > 0 ? "+" : "") + num(v, 1) + " pp</span>"; }
+    function sitPanel(s) {
+        if (!s) return '<div class="db-help">Liczę sytuację planu…</div>';
+        if (s.error || s.ok === false) return '<div class="plx-warn">Nie udało się ocenić sytuacji: ' + esc(s.error || s.headline || "") + "</div>";
+        const h = s.hard_sl, nb = s.next_below, r = s.reaction || {}, rs = s.rs || {};
+        const q = (lab, val) => '<div class="plx-q"><div class="l">' + lab + '</div><div class="v">' + val + "</div></div>";
+        const where = s.zone ? (s.state === "W_STREFIE" ? "TAK: " : "nie: ") + num(s.zone.lo, 2) + "–" + num(s.zone.hi, 2) + " (" + s.zone.ordinal + "/" + s.max_zones + ")" : "brak stref";
+        const react = r.kind === "break" ? "przebicie " + esc(r.strength) + ": " + (r.day_change_pct == null ? "" : (r.day_change_pct > 0 ? "+" : "") + num(r.day_change_pct, 1) + "%") + (r.vol_x ? ", wolumen " + num(r.vol_x, 1) + "×" : "") + ", " + r.sessions_below + " sesji pod strefą"
+            : r.kind === "in" ? r.closes_in_zone + "/" + r.window + " zamknięć w strefie, " + r.touches + " dotknięć" + (r.last_touch && r.last_touch.bounce_pct != null ? ", odbicie " + (r.last_touch.bounce_pct > 0 ? "+" : "") + num(r.last_touch.bounce_pct, 1) + "%" : "") : "—";
+        const below = nb ? num(nb.lo, 2) + "–" + num(nb.hi, 2) + " · " + num(nb.dist_pct, 1) + "% niżej" + (nb.within_gap ? "" : " (za daleko, odstęp ≤ " + num(s.gap_pct, 0) + "%)") : "brak";
+        const c = s.company || {};
+        const bud = (c.remaining_pct == null ? "bez limitu" : (c.remaining_pct > 0.005 ? "zostaje " + num(c.remaining_pct, 2) + "% kapitału" : "wyczerpany (" + num(c.remaining_pct, 2) + "%)")) + (c.trades_left != null ? ", wejść: " + c.trades_left : "") + (nb && nb.budget_pct != null ? "; w strefie niżej " + num(nb.budget_pct, 2) + "%" : "");
+        const sl = h ? '<div class="plx-slbox ' + (h.armed ? "armed" : "") + (h.breached_now ? " hit" : "") + '"><b>SL ' + (h.armed ? "ostateczny (uzbrojony)" : "(jeszcze nie ostateczny)") + ": " + price(h.price) + "</b> · " + (h.dist_pct >= 0 ? "do SL " + num(h.dist_pct, 1) + "%" : "kurs " + num(-h.dist_pct, 1) + "% pod SL") +
+            (h.vs_avg_pct != null ? " · " + num(h.vs_avg_pct, 1) + "% od średniej" : "") + (h.risk_capital_pct ? " · ≈ " + num(h.risk_capital_pct, 2) + "% kapitału" : "") + '<div class="db-help">' + esc(h.why || "") + (h.zone ? " · kotwica: strefa " + h.zone.ordinal + " (" + num(h.zone.lo, 2) + "–" + num(h.zone.hi, 2) + "), SL z: " + esc(h.source) : "") + "</div></div>" : "";
+        return '<div class="plx-sitp t-' + esc(s.tone) + '"><div class="plx-sit-top">' + sitBadge(s) + ' <span class="plx-sit-h2">' + esc(s.headline) + "</span></div>" +
+            '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl +
+            ((s.lines || []).length ? "<ul class=\"plx-sit-l\">" + s.lines.map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
+            '<div class="plx-rs-row"><span class="db-help">Siła względna vs ' + esc(s.index_name || "indeks") + ":</span> " + rsChip("sesja", rs.session_pp) + rsChip("tydzień", rs.week_pp) + rsChip("miesiąc", rs.month_pp) +
+            (rs.index_vs_sma50_pct != null ? ' <span class="db-help">indeks ' + (rs.index_vs_sma50_pct >= 0 ? "nad" : "pod") + " średnią 50 sesji (" + (rs.index_vs_sma50_pct > 0 ? "+" : "") + num(rs.index_vs_sma50_pct, 1) + "%)</span>" : "") + "</div>" +
+            '<div class="db-help">Cena ' + esc(s.price_source || "") + " · sesja " + esc(s.bar_date || "") + " · informacja, nie rekomendacja; decyzje o zamknięciu zapadają na zamknięciu sesji.</div></div>";
+    }
+    async function fillDetailSit() {
+        const box = $("#plx-sit"); if (!box || !st.detail || st.detail.status !== "OPEN") return;
+        let s = st.sit[st.detail.id];
+        box.innerHTML = sitPanel(s);
+        if (!s) { try { const d = await api("/api/planner/situation?plan_id=" + st.detail.id); s = (d.items || [])[0]; if (s) st.sit[s.plan_id] = s; } catch (e) { s = { error: e.message }; } const b2 = $("#plx-sit"); if (b2) b2.innerHTML = sitPanel(s); }
+    }
     function render() {
         const tb = $("#plx-tbody"), q = st.q, ph = FILTER_PHASE[st.filter];
         st.plans = st.all.filter(p => !ph || p.phase === ph);
         const list = st.plans.filter(p => !q || p.ticker.toLowerCase().includes(q) || String(p.name || "").toLowerCase().includes(q));
         if (!list.length) {
             const empty = { open: "Brak otwartych planów. Plan powstaje automatycznie przy pierwszej transakcji spółki.", prepared: "Brak przygotowanych planów.", closed: "Brak zamkniętych planów.", all: "Brak planów. Plan powstaje automatycznie przy pierwszej transakcji spółki." };
-            tb.innerHTML = '<tr><td colspan="9" class="hp-empty">' + (st.plans.length ? "Żaden plan nie pasuje do wyszukiwania." : empty[st.filter]) +
+            tb.innerHTML = '<tr><td colspan="5" class="hp-empty">' + (st.plans.length ? "Żaden plan nie pasuje do wyszukiwania." : empty[st.filter]) +
                 (st.filter === "open" && st.all.some(p => p.phase === "PREPARED") ? ' <a href="#" onclick="Planer.setFilter(\'prepared\'); return false;" class="dbx-link">Zobacz przygotowane (' + st.all.filter(p => p.phase === "PREPARED").length + ")</a>" : "") + "</td></tr>";
             return;
         }
         tb.innerHTML = list.map(p => {
             const zones = p.legs.map(l => '<span class="plx-zchip ' + (l.side === "LONG" ? "long" : "short") + '" title="Budżet w strefie">' + arrow(l.side) + " " + num(l.start, 2) + "–" + num(l.end, 2) + " · " + pct(l.planned_pct) + (amt(l.planned_pct, p.money) ? " ≈ " + amt(l.planned_pct, p.money) : "") + "</span>").join("");
-            const after = p.remaining_after_pct;
-            return '<tr class="plx-row" data-id="' + p.id + '"><td><span class="hp-tk sd-link" data-tk="' + esc(p.ticker) + '">' + esc(p.ticker) + '</span><div class="hp-name">' + esc(p.name) + "</div></td>" +
-                "<td>" + kindBadge(p.kind, p.kind_label) + "</td>" +
-                "<td>" + date(p.created_at) + (p.closed_at ? '<div class="hp-name">do ' + date(p.closed_at) + "</div>" : "") + "</td>" +
+            return '<tr class="plx-row" data-id="' + p.id + '"><td><span class="hp-tk sd-link" data-tk="' + esc(p.ticker) + '">' + esc(p.ticker) + '</span><div class="hp-name">' + esc(p.name) + "</div>" +
+                '<div class="plx-meta">' + kindBadge(p.kind, p.kind_label) + " " + phaseBadge(p.phase) + ' <small class="db-help" title="Transakcje planu">' + p.open_trade_count + " otw. / " + p.trade_count +
+                (p.company.max_trades != null ? " (limit " + p.company.max_trades + ")" : "") + "</small></div></td>" +
+                '<td class="plx-sit-c" data-sit="' + p.id + '">' + sitCell(p) + "</td>" +
                 '<td><div class="plx-zchips">' + (zones || '<span class="db-help">—</span>') + "</div></td>" +
-                "<td>" + p.open_trade_count + " otw. / " + p.trade_count + (p.company.max_trades != null ? ' <small class="db-help">(limit ' + p.company.max_trades + ")</small>" : "") + "</td>" +
                 "<td>" + budCell(p) + "</td>" +
-                '<td class="hp-r ' + (after == null ? "" : after < -1e-9 ? "plx-neg" : "plx-pos") + '" title="Budżet spółki, który zostanie po zainwestowaniu pozostałej części budżetów stref">' + pctA(after, p.money) + "</td>" +
-                "<td>" + phaseBadge(p.phase) + "</td>" +
                 '<td class="hp-r"><button class="hp-btn" type="button">Szczegóły</button></td></tr>';
         }).join("");
     }
@@ -6190,6 +6258,7 @@ window.Planer = (function () {
             '<div class="plx-head"><div><div class="plx-title"><span class="sd-link" data-tk="' + esc(p.ticker) + '">' + esc(p.ticker) + "</span> " + kindBadge(p.kind, p.kind_label) + ' ' + phaseBadge(p.phase) + '</div><div class="plx-sub">' + esc(p.name) + " · plan od " + date(p.created_at) + (p.closed_at ? " do " + date(p.closed_at) : "") + "</div></div>" +
             '<div class="plx-actions"><button class="hp-btn" onclick="Planer.goTrades()">📊 Transakcje</button><button class="hp-btn" onclick="Planer.closeDetail()">✕ Zamknij</button></div></div>' +
             '<div id="plx-sum">' + summaryHtml(p) + "</div>" +
+            (open_ ? '<div class="plx-h">Sytuacja</div><div id="plx-sit"></div>' : "") +
             (p.capital_known ? "" : '<div class="plx-warn">Nie udało się wyliczyć kapitału - procenty budżetu są niedostępne.</div>') +
             '<div class="plx-h">Oś planu <span class="db-help">· skala logarytmiczna</span></div><div id="plx-map" class="plx-map"></div>' +
             (p.unassigned_pct > 0 ? '<div class="plx-warn">Transakcje poza strefami: ' + pct(p.unassigned_pct) + " kapitału (cena zakupu daleko od stref z Form i brak powiązanego zagrania).</div>" : "") +
@@ -6206,6 +6275,7 @@ window.Planer = (function () {
             (p.money && p.money.currency ? '<div class="db-help">Kwoty w ' + esc(p.money.currency) + (p.money.currency !== "PLN" && p.money.fx ? " po bieżącym kursie " + num(p.money.fx, 4) + " PLN" : "") + " z kapitału " + Math.round(p.money.capital_pln || 0).toLocaleString("pl-PL") + " PLN.</div>" : "") +
             "</details>");
         drawMap();
+        fillDetailSit();
         loadWatch();
     }
     // ---------- podsumowanie planu (góra Szczegółów) ----------
