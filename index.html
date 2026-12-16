@@ -298,12 +298,18 @@
         .plx-meta { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
         .plx-sit-c { min-width: 230px; max-width: 360px; }
         .plx-sit-b { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 2px 9px; border: 1px solid; border-radius: 10px; white-space: nowrap; }
-        .plx-sit-b.t-red, .plx-sitp.t-red { color: #ef5350; border-color: #ef5350; }
-        .plx-sit-b.t-orange, .plx-sitp.t-orange { color: #ff9800; border-color: #ff9800; }
-        .plx-sit-b.t-yellow, .plx-sitp.t-yellow { color: #e6c229; border-color: #e6c229; }
-        .plx-sit-b.t-amber, .plx-sitp.t-amber { color: #4fc3f7; border-color: #4fc3f7; }
-        .plx-sit-b.t-green, .plx-sitp.t-green { color: #66bb6a; border-color: #66bb6a; }
-        .plx-sit-b.t-grey, .plx-sitp.t-grey { color: var(--text-muted); border-color: var(--border-color); }
+        .plx-sit-b.t-red { color: #ef5350; border-color: #ef5350; }
+        .plx-sitp.t-red { border-color: #ef5350; }
+        .plx-sit-b.t-orange { color: #ff9800; border-color: #ff9800; }
+        .plx-sitp.t-orange { border-color: #ff9800; }
+        .plx-sit-b.t-yellow { color: #e6c229; border-color: #e6c229; }
+        .plx-sitp.t-yellow { border-color: #e6c229; }
+        .plx-sit-b.t-amber { color: #4fc3f7; border-color: #4fc3f7; }
+        .plx-sitp.t-amber { border-color: #4fc3f7; }
+        .plx-sit-b.t-green { color: #66bb6a; border-color: #66bb6a; }
+        .plx-sitp.t-green { border-color: #66bb6a; }
+        .plx-sit-b.t-grey { color: var(--text-muted); border-color: var(--border-color); }
+        .plx-sitp.t-grey { border-color: var(--border-color); }
         .plx-sit-h { font-size: 0.82em; margin-top: 3px; line-height: 1.35; }
         .plx-sitp { border: 1px solid; border-left-width: 4px; border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px; background: var(--bg-main); }
         .plx-sit-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
@@ -6123,6 +6129,7 @@ window.Planer = (function () {
         catch (e) { if (my !== st.seq) return; st.all.filter(p => p.phase === "OPEN").forEach(p => { st.sit[p.id] = { error: e.message }; }); fillSit(); }
     }
     function rsChip(lab, v) { return v == null ? "" : '<span class="plx-rs ' + (v > 0.3 ? "up" : v < -0.3 ? "down" : "") + '">' + lab + " " + (v > 0 ? "+" : "") + num(v, 1) + " pp</span>"; }
+    const sitLines = s => (s.lines || []).filter(l => !/^(SL ostateczny uzbrojony|SL \(jeszcze nie ostateczny\)|Siła względna)/.test(l));      // SL i siła względna mają własne bloki
     function sitPanel(s) {
         if (!s) return '<div class="db-help">Liczę sytuację planu…</div>';
         if (s.error || s.ok === false) return '<div class="plx-warn">Nie udało się ocenić sytuacji: ' + esc(s.error || s.headline || "") + "</div>";
@@ -6138,7 +6145,7 @@ window.Planer = (function () {
             (h.vs_avg_pct != null ? " · " + num(h.vs_avg_pct, 1) + "% od średniej" : "") + (h.risk_capital_pct ? " · ≈ " + num(h.risk_capital_pct, 2) + "% kapitału" : "") + '<div class="db-help">' + esc(h.why || "") + (h.zone ? " · kotwica: strefa " + h.zone.ordinal + " (" + num(h.zone.lo, 2) + "–" + num(h.zone.hi, 2) + "), SL z: " + esc(h.source) : "") + "</div></div>" : "";
         return '<div class="plx-sitp t-' + esc(s.tone) + '"><div class="plx-sit-top">' + sitBadge(s) + ' <span class="plx-sit-h2">' + esc(s.headline) + "</span></div>" +
             '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl +
-            ((s.lines || []).length ? "<ul class=\"plx-sit-l\">" + s.lines.map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
+            (sitLines(s).length ? "<ul class=\"plx-sit-l\">" + sitLines(s).map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
             '<div class="plx-rs-row"><span class="db-help">Siła względna vs ' + esc(s.index_name || "indeks") + ":</span> " + rsChip("sesja", rs.session_pp) + rsChip("tydzień", rs.week_pp) + rsChip("miesiąc", rs.month_pp) +
             (rs.index_vs_sma50_pct != null ? ' <span class="db-help">indeks ' + (rs.index_vs_sma50_pct >= 0 ? "nad" : "pod") + " średnią 50 sesji (" + (rs.index_vs_sma50_pct > 0 ? "+" : "") + num(rs.index_vs_sma50_pct, 1) + "%)</span>" : "") + "</div>" +
             '<div class="db-help">Cena ' + esc(s.price_source || "") + " · sesja " + esc(s.bar_date || "") + " · informacja, nie rekomendacja; decyzje o zamknięciu zapadają na zamknięciu sesji.</div></div>";
