@@ -475,7 +475,7 @@
         .an-tbl td, .an-tbl th { white-space: nowrap; }
         .an-bar { display: inline-block; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; min-width: 2px; } .an-chart-box { position: relative; height: 340px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; margin: 12px 0; } .an-name { display: block; color: var(--text-muted); font-size: .75rem; font-weight: 400; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
         @media (max-width: 900px) { .an-form { grid-template-columns: 1fr 1fr; } .an-form label:first-child, .an-go { grid-column: 1 / -1; } .an-chart-box { height: 280px; } }
-        .ev-av-yes { color: var(--success); border-color: var(--success); } .ev-av-no { color: var(--danger); border-color: var(--danger); } .ev-table tr.ev-unavail > td:not(.ev-act) { opacity: .62; }
+        .ev-chip.ev-av-yes { color: var(--success); background: rgba(14,203,129,.15); } .ev-chip.ev-av-part { color: var(--accent-hover); background: rgba(252,213,53,.15); } .ev-chip.ev-av-no { color: var(--danger); background: rgba(246,70,93,.15); } .ev-table tr.ev-unavail > td:not(.ev-act) { opacity: .62; }
         .ev-count { color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 8px; } .ev-empty { padding: 24px; text-align: center; color: var(--text-muted); } .ev-bad { color: var(--danger); }
         .ev-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; } .ev-table th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; white-space: nowrap; }
         .ev-table td { padding: 10px; border-bottom: 1px solid var(--border-color); vertical-align: top; } .ev-table tbody tr:hover { background: rgba(201,148,0,.06); } .ev-act { white-space: nowrap; text-align: right; } .ev-tv { text-decoration: none; display: inline-block; }
@@ -1300,14 +1300,15 @@
     <section id="focuslist-module" class="app-module"> 
         <div id="ev-radar">
             <div class="macro-header-container"> <h3>Radar zagrań</h3> </div>
-            <div class="ev-muted">Spółki z aktywnymi zagraniami z Form. Odległość liczona od kursu do punktu wejścia. „Oceń wejście” sprawdza warunki w tej chwili i podpowiada budżet. <b>Dostępne</b> = sesja spółki trwa teraz i w strefie zagrania zostało miejsce w budżecie (limit strefy, plan, budżet spółki, liczba wejść, lewar – tak jak „Dostępne teraz” w Planerze).</div>
+            <div class="ev-muted">Spółki z aktywnymi zagraniami z Form. Odległość liczona od kursu do punktu wejścia (spółki, których kurs jest w strefie, widać niezależnie od filtra odległości). „Oceń wejście” sprawdza warunki w tej chwili i podpowiada budżet. <b>Dostępne</b> = sesja spółki trwa teraz i w strefie zagrania zostało miejsce w budżecie (limit strefy, plan, budżet spółki, liczba wejść, lewar – tak jak „Dostępne teraz” w Planerze). <b>Częściowo</b> = sesja zamknięta, ale budżet jest, więc zagranie można przygotować. <b>Niedostępne</b> = budżet wyczerpany.</div>
             <div class="ev-controls">
                 <input type="search" placeholder="Szukaj tickera lub nazwy…" oninput="Wejscie.setFilter('q', this.value)">
                 <select onchange="Wejscie.setFilter('kind', this.value)"><option value="ALL">Inwestycje i spekulacje</option><option value="inv">Inwestycja</option><option value="spec">Spekulacja</option></select>
                 <select onchange="Wejscie.setFilter('prio', this.value)"><option value="ALL">Priorytet i brak</option><option value="prio">Priorytet</option><option value="none">Brak priorytetu</option></select>
                 <select onchange="Wejscie.setFilter('band', this.value)"><option value="ALL">Dowolna odległość</option><option value="5" selected>do 5% od wejścia</option><option value="10">do 10% od wejścia</option><option value="20">do 20% od wejścia</option></select>
+                <select id="ev-zone-filter" onchange="Wejscie.setFilter('zone', this.value)" title="W strefie = kurs leży wewnątrz strefy któregoś zagrania spółki"><option value="in" selected>W strefie</option><option value="out">Poza strefą</option><option value="ALL">W strefie i poza</option></select>
                 <select onchange="Wejscie.setFilter('plan', this.value)"><option value="ALL">Z planem i bez</option><option value="has">Mają plan</option><option value="none">Bez planu</option></select>
-                <select id="ev-avail-filter" onchange="Wejscie.setFilter('avail', this.value)" title="Dostępne = sesja spółki trwa teraz i w strefie zagrania zostało miejsce w budżecie (jak „Dostępne teraz” w Planerze)"><option value="ALL">Dostępne i niedostępne</option><option value="yes">Dostępne (sesja otwarta, jest budżet)</option><option value="no">Niedostępne</option></select>
+                <select id="ev-avail-filter" onchange="Wejscie.setFilter('avail', this.value)" title="Dostępne = sesja trwa i jest budżet w strefie. Częściowo = sesja zamknięta, ale jest budżet. Niedostępne = budżet wyczerpany."><option value="ALL">Wszystkie dostępności</option><option value="available">Dostępne (sesja otwarta, jest budżet)</option><option value="partial">Częściowo (sesja zamknięta, jest budżet)</option><option value="unavailable">Niedostępne (brak budżetu)</option></select>
                 <button class="hp-btn" onclick="Wejscie.loadRadar(true)">↻ Odśwież</button>
             </div>
             <div id="ev-radar-body"></div>
@@ -1515,6 +1516,8 @@
             "fale elliotta": "elliott", "vwap": "vwap", "volume profile": "vp", "analiza zewnętrzna": "external", "powtórzenie korekty": "correction", "konsolidacja / akumulacja": "range", "droga otwarta (zs i ops)": "path" };
         // kolor Score (0-5): >= 3,5 zielony, >= 2 złoty, > 0 pomarańczowy, 0 szary - ta sama skala w edytorze powodów i na liście Form
         function qdScoreColor(sc) { return sc >= 3.5 ? "var(--success)" : sc >= 2 ? "var(--accent-hover)" : sc > 0 ? "#f0883e" : "var(--text-muted)"; }
+        // kolor R:R w Radarze zagrań: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony (brak R:R = szary)
+        function qdRrColor(rr) { return rr == null || isNaN(rr) ? "var(--text-muted)" : rr >= 4.5 ? "var(--success)" : rr >= 2.5 ? "var(--accent-hover)" : rr >= 1.5 ? "#f0883e" : "var(--danger)"; }
         function qdOverlapCut(byType) {
             let cut = 0;
             QD_OVERLAP_GROUPS.forEach(g => { const p = g.filter(t => byType[t] != null).map(t => byType[t]).sort((a, b) => a - b); if (p.length >= 2) cut += 0.5 * p.slice(0, -1).reduce((a, b) => a + b, 0); });
@@ -6465,15 +6468,20 @@ window.Wejscie = (function () {
     }
 
     // ---------- radar ----------
-    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", plan: "ALL", avail: "ALL", q: "", key: "dist", dir: 1 };
-    const isAvail = r => !r.availability || r.availability.available;                  // brak danych z serwera (starszy backend) = nie blokujemy
+    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ALL", q: "", key: "dist", dir: 1 };
+    // stan dostępności: available (sesja trwa + jest budżet), partial (sesja zamknięta, ale jest budżet), unavailable (budżet wyczerpany); brak danych z serwera (starszy backend) = nie blokujemy
+    const availState = r => !r.availability ? "available" : (r.availability.state || (r.availability.available ? "available" : "unavailable"));
+    const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
+    const rowInZone = r => r.plays.some(p => p.in_zone);
     const BIND = { strefa: "strefa", plan: "plan", "spółka": "spółka", "wejścia": "limit wejść", lewar: "lewar" };
     function availCell(r) {
         const a = r.availability; if (!a) return '<span class="ev-muted">–</span>';
-        const nb = r.nearest.budget || {}, free = nb.available_pct;
-        if (a.available) {
+        const nb = r.nearest.budget || {}, free = nb.available_pct, st = availState(r);
+        if (st !== "unavailable") {
             const other = !a.nearest_available && a.available_plays.length;
-            return '<span class="ev-chip ev-av-yes" title="Sesja trwa i w strefie jest miejsce w budżecie">✓ Dostępne</span>' +
+            const chip = st === "available" ? '<span class="ev-chip ev-av-yes" title="Sesja trwa i w strefie jest miejsce w budżecie">✓ Dostępne</span>'
+                : '<span class="ev-chip ev-av-part" title="Sesja spółki jest zamknięta, ale w strefie zagrania jest miejsce w budżecie – zagranie można przygotować do otwarcia">◐ Częściowo</span><div class="ev-muted">sesja zamknięta</div>';
+            return chip +
                 (other ? '<div class="ev-muted" title="Najbliższe zagranie ma wyczerpany budżet strefy; miejsce jest w innym zagraniu">tylko zagranie ' + esc(a.available_plays[0]) + "</div>" :
                     '<div class="ev-muted">' + (free == null ? "bez limitu" : "wolne " + num(free, 1) + "% kapitału" + (nb.binding ? " (" + esc(BIND[nb.binding] || nb.binding) + ")" : "")) + "</div>");
         }
@@ -6488,7 +6496,7 @@ window.Wejscie = (function () {
     const absd = r => r.nearest.distance_pct == null ? 1e9 : Math.abs(r.nearest.distance_pct);
     const SORTERS = {
         ticker: r => r.ticker, kind: r => r.kind, price: r => r.price == null ? -1 : r.price, dist: absd,
-        rr: r => r.nearest.rr == null ? -1 : r.nearest.rr, plan: r => r.plan ? (r.plan.phase === "OPEN" ? 2 : 1) : 0, avail: r => isAvail(r) ? 0 : 1
+        rr: r => r.nearest.rr == null ? -1 : r.nearest.rr, score: r => r.nearest.score == null ? -1 : r.nearest.score, avail: r => AV_RANK[availState(r)]
     };
     function drawRadar() {
         const box = $("#ev-radar-body"); if (!box) return;
@@ -6497,29 +6505,31 @@ window.Wejscie = (function () {
             (rd.kind === "ALL" || r.kind.indexOf(rd.kind) === 0) &&
             (rd.prio === "ALL" || (rd.prio === "prio") === /_prio$/.test(r.kind)) &&
             (rd.plan === "ALL" || (rd.plan === "has") === !!r.plan) &&
-            (rd.avail === "ALL" || (rd.avail === "yes") === isAvail(r)) &&
-            (band == null || absd(r) <= band) &&
+            (rd.avail === "ALL" || rd.avail === availState(r)) &&
+            (rd.zone === "ALL" || (rd.zone === "in") === rowInZone(r)) &&
+            (band == null || rowInZone(r) || absd(r) <= band) &&
             (!q || (r.ticker + " " + r.name).toLowerCase().indexOf(q) >= 0));
         const f = SORTERS[rd.key] || SORTERS.dist;
         rows.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * rd.dir; });
-        const inZone = rows.filter(r => r.plays.some(p => p.in_zone)).length;
+        const inZone = rows.filter(rowInZone).length, nAv = st => rows.filter(r => availState(r) === st).length;
         const th = (k, t) => '<th data-ev-sort="' + k + '">' + t + (rd.key === k ? (rd.dir > 0 ? " ▲" : " ▼") : "") + "</th>";
-        let h = '<div class="ev-count">' + rows.length + " z " + rd.rows.length + " spółek · w strefie: <b>" + inZone + "</b> · dostępne: <b>" + rows.filter(isAvail).length + "</b></div>";
+        let h = '<div class="ev-count">' + rows.length + " z " + rd.rows.length + " spółek · w strefie: <b>" + inZone + "</b> · dostępne: <b>" + nAv("available") + "</b> · częściowo: <b>" + nAv("partial") + "</b> · niedostępne: <b>" + nAv("unavailable") + "</b></div>";
         if (!rows.length) { box.innerHTML = h + '<div class="ev-empty">Brak spółek spełniających filtry.</div>'; return; }
-        h += '<div class="table-responsive"><table class="ev-table"><thead><tr>' + th("ticker", "Spółka") + th("kind", "Rodzaj") + th("price", "Kurs") + "<th>Najbliższe zagranie</th>" +
-            th("dist", "Odległość od wejścia") + th("rr", "R:R") + th("avail", "Dostępność") + th("plan", "Plan") + "<th></th></tr></thead><tbody>";
+        h += '<div class="table-responsive"><table class="ev-table"><thead><tr>' + th("ticker", "Spółka") + th("kind", "Rodzaj") + th("price", "Kurs") + th("score", "Najbliższe zagranie · Score") +
+            th("dist", "Odległość od wejścia") + th("rr", "R:R") + th("avail", "Dostępność") + "<th></th></tr></thead><tbody>";
         rows.forEach(r => {
             const n = r.nearest, d = n.distance_pct, zone = n.in_zone;
             const dcls = zone ? "ev-pos" : (d != null && Math.abs(d) <= 5 ? "ev-warn" : "");
-            const plan = r.plan ? '<a href="#" data-plan="' + r.plan.id + '">' + (PHASE[r.plan.phase] || r.plan.phase) + "</a>" : '<span class="ev-muted">brak</span>';
-            h += '<tr class="' + (isAvail(r) ? "" : "ev-unavail") + '"><td><a class="sd-link" data-tk="' + esc(r.ticker) + '"><b>' + esc(r.ticker) + '</b></a><div class="ev-muted">' + esc(r.name) + "</div></td>" +
+            const zp = r.plays.find(p => p.in_zone);
+            h += '<tr class="' + (availState(r) === "unavailable" ? "ev-unavail" : "") + '"><td><a class="sd-link" data-tk="' + esc(r.ticker) + '"><b>' + esc(r.ticker) + '</b></a><div class="ev-muted">' + esc(r.name) + "</div></td>" +
                 "<td>" + kindBadge(r.kind, r.kind_label) + "</td><td>" + price(r.price) + "</td>" +
                 "<td>" + arrow(n.side) + " " + price(n.zone[0]) + "–" + price(n.zone[1]) + '<div class="ev-muted">wejście ' + price(n.entry) + (n.entry_is_zone_mid ? " (środek strefy)" : "") +
                 (r.plays.length > 1 ? " · +" + (r.plays.length - 1) + " zagr." : "") + "</div>" +
+                '<div title="Score zagrania z Form (0–5): ręczny albo rekomendacja z powodów. Kolor: od 3,5 zielony, od 2 żółty, powyżej 0 pomarańczowy, 0 szary">Score <b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b></div>" +
                 (r.plays.filter(p => p.breakout).map(p => '<span class="ev-chip" style="' + (p.breakout.broken ? "color:var(--success);border-color:var(--success)" : "") + '" title="Poziom wybicia z powodu „Konsolidacja” (' + esc(p.entry_id) + ')">' + (p.breakout.broken ? "⚡ kurs nad poziomem wybicia " : "konsolidacja – wybicie nad ") + price(p.breakout.level) + "</span>").join(" ")) +
                 (r.plays.some(p => p.entry_type === "wybicie") ? ' <span class="ev-chip">typ: wybicie</span>' : "") + "</td>" +
-                '<td class="' + dcls + '"><b>' + spct(d) + "</b>" + (zone ? ' <span class="ev-chip">w strefie</span>' : "") + "</td>" +
-                "<td>" + (n.rr != null ? num(n.rr, 1) : "–") + "</td><td>" + availCell(r) + "</td><td>" + plan + "</td>" +
+                '<td class="' + dcls + '"><b>' + spct(d) + "</b>" + (zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip" title="Kurs jest w strefie innego zagrania tej spółki">w strefie: ' + esc(zp.entry_id) + "</span>" : "") + "</td>" +
+                '<td style="color:' + qdRrColor(n.rr) + ';font-weight:700" title="R:R najbliższego zagrania. Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony">' + (n.rr != null ? num(n.rr, 1) : "–") + "</td><td>" + availCell(r) + "</td>" +
                 '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener" title="Otwórz w TradingView">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button>' +
                 "</td></tr>";
         });
