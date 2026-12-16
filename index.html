@@ -487,6 +487,9 @@
         .ev-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; background: #848e9c; } .ev-cond.ok .ev-dot { background: var(--success); } .ev-cond.warn .ev-dot { background: var(--accent-hover); } .ev-cond.fail .ev-dot { background: var(--danger); }
         .ev-w { color: var(--text-muted); font-size: 0.75em; margin-left: 6px; } .ev-score { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .ev-cman { color: var(--accent-hover); } .ev-cond.manual { border-color: rgba(252,213,53,.45); } .ev-cbtns { display: flex; gap: 2px; } .ev-cedit { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; } .ev-info { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 1.1em; padding: 0 4px; }
         .ev-desc { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--accent); font-size: 0.86em; line-height: 1.5; background: rgba(201,148,0,.06); } .ev-scale { color: var(--text-muted); margin-top: 4px; font-size: .92em; }
+        .ev-sum { border: 1px solid var(--border-color); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--bg-main); padding: 12px 14px; margin-top: 4px; } .ev-sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .ev-st { min-width: 0; } .ev-st .l { color: var(--text-muted); font-size: .72em; text-transform: uppercase; letter-spacing: .06em; } .ev-st .v { font-size: 1.8em; font-weight: 800; line-height: 1.15; margin-top: 2px; } .ev-st .v small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin-left: 2px; } .ev-st .s { color: var(--text-muted); font-size: .78em; margin-top: 2px; }
+        .ev-lev { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(246,70,93,.14); border: 1px solid var(--danger); color: var(--danger); font-weight: 700; font-size: .92em; } .ev-man { margin-top: 8px; font-size: .85em; } .ev-man summary, .ev-rkd summary { cursor: pointer; color: var(--text-muted); } .ev-man > div { margin-top: 6px; } .ev-rkd { margin: 6px 0; } .ev-rkd summary { font-size: .88em; } .ev-rkd .ev-note { margin-top: 6px; }
+        @media (max-width: 640px) { .ev-sum-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .ev-st .v { font-size: 1.45em; } }
         .ev-note { background: rgba(201,148,0,.10); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; } .ev-go { background: var(--success); color: #fff; border-color: var(--success); }
 .ev-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--bg-main); border: 1px dashed var(--border-color); border-radius: 12px; padding: 8px 12px; font-size: 0.88rem; } .ev-opts label { display: inline-flex; gap: 6px; align-items: center; color: var(--text-muted); } .ev-opts input, .ev-opts select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 8px; }
         .ev-evalbox { background: rgba(14,203,129,.07); border: 1px solid rgba(14,203,129,.35); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.55; }
@@ -6548,6 +6551,7 @@ window.Wejscie = (function () {
     // ---------- okno oceny wejścia ----------
     const ov = { data: null, plays: [], req: 0, opts: {} };
     const optKey = (t, id) => t + "|" + id;
+    const calOf = o => o.calendar === undefined ? "1" : String(o.calendar);        // „Kalendarz – moja ocena”: domyślnie „brak ryzyka” (1), wybór „nie oceniam” zapisuje ""
     function overlay() {
         let o = document.getElementById("ev-overlay");
         if (!o) { o = document.createElement("div"); o.id = "ev-overlay"; o.className = "plx-overlay"; o.innerHTML = '<div class="plx-panel"></div>'; document.body.appendChild(o);
@@ -6567,7 +6571,7 @@ window.Wejscie = (function () {
         const my = ++ov.req; ov.editCond = null;
         if (newOpts) ov.opts[optKey(ticker, entryId)] = newOpts;
         const o = ov.opts[optKey(ticker, entryId)] || {};
-        const qs = (o.entry_manual !== undefined && o.entry_manual !== "" ? "&entry_manual=" + encodeURIComponent(o.entry_manual) + "&entry_note=" + encodeURIComponent(o.entry_note || "") : "") + (o.calendar !== undefined && o.calendar !== "" ? "&calendar=" + encodeURIComponent(o.calendar) : "") +
+        const qs = (o.entry_manual !== undefined && o.entry_manual !== "" ? "&entry_manual=" + encodeURIComponent(o.entry_manual) + "&entry_note=" + encodeURIComponent(o.entry_note || "") : "") + (calOf(o) !== "" ? "&calendar=" + encodeURIComponent(calOf(o)) : "") +
             (o.cond_manual && Object.keys(o.cond_manual).length ? "&cond_manual=" + encodeURIComponent(Object.keys(o.cond_manual).map(k => k + ":" + o.cond_manual[k]).join(",")) : "") +
             (o.as_of ? "&as_of=" + encodeURIComponent(o.as_of) : "");
         show('<div class="ev-empty">Ocena wejścia ' + esc(ticker) + (o.as_of ? " z chwili " + esc(o.as_of.replace("T", " ")) : "") + ' – pobieram świece, CVD i budżet…</div>');
@@ -6581,7 +6585,7 @@ window.Wejscie = (function () {
         }
     }
     function optionsHtml(d) {
-        const o = ov.opts[optKey(d.ticker, d.play.entry_id)] || {}, cal = o.calendar === undefined ? "" : String(o.calendar);
+        const o = ov.opts[optKey(d.ticker, d.play.entry_id)] || {}, cal = calOf(o);
         const asof = o.as_of || "", maxv = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
         return '<div class="ev-opts">' +
             '<label title="Ocena tak, jak wyglądała w wybranej chwili: świece po niej są odcinane, kurs z ostatniej zamkniętej świecy 5m (do ok. 60 dni wstecz) albo 1H">⏱ Chwila oceny (czas polski) <input type="datetime-local" id="ev-asof" value="' + esc(asof) + '" max="' + maxv + '"></label>' +
@@ -6607,6 +6611,24 @@ window.Wejscie = (function () {
         ov.editCond = null;
         evaluate(ov.data.ticker, ov.data.play.entry_id, { ...prev, cond_manual: cm });
     }
+    const LEV_WARN_PCT = 10;                                   // strata do SL powyżej 10% ceny wejścia = dźwignia odradzana (niezależnie od zysku)
+    const pctColor = v => v >= 70 ? "var(--success)" : v >= 45 ? "var(--accent-hover)" : v >= 25 ? "#f0883e" : "var(--danger)";
+    function summaryHtml(d, p, b, rr, vc) {
+        const sc = d.scoring; if (!sc) return "";
+        const rk = d.risk || {};
+        const loss = rk.stop_pct != null ? rk.stop_pct : (p.entry && p.stop_loss ? Math.abs(p.entry - p.stop_loss) / p.entry * 100 : null);
+        const gain = p.entry && p.take_profit ? Math.abs(p.take_profit - p.entry) / p.entry * 100 : null;
+        const lev = loss != null && loss > LEV_WARN_PCT;
+        const tile = (l, v, sub, col, title) => '<div class="ev-st"' + (title ? ' title="' + esc(title) + '"' : "") + '><div class="l">' + l + '</div><div class="v" style="color:' + col + '">' + v + "</div>" + (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>";
+        const man = sc.entry_manual != null;
+        return '<div class="plx-h">Podsumowanie</div><div class="ev-sum" style="border-left-color:' + (b.recommended_pct > 0 ? pctColor(sc.pct) : "var(--danger)") + '"><div class="ev-sum-grid">' +
+            tile("Wynik z Form", num(sc.form_score, 1) + "<small>/5</small>" + (sc.form_manual ? " ✎" : ""), num(sc.form_points, 1) + " / " + num(sc.form_max_points, 0) + " pkt", qdScoreColor(sc.form_score), sc.form_manual ? "Score ustawiony ręcznie w Form (rekomendacja " + num(sc.form_score_auto, 1) + ")" : "Rekomendacja Score z Form") +
+            tile("Risk / Reward", rr != null ? num(rr, 1) : "–", loss != null ? "−" + num(loss, 1) + "% / " + (gain != null ? "+" + num(gain, 1) + "%" : "–") : "brak SL", qdRrColor(rr), "R:R = (TP − wejście) / (wejście − SL); pod spodem strata do SL i zysk do TP w % ceny wejścia") +
+            tile("Wynik z Radaru", (d.score == null ? "–" : Math.round(d.score) + "<small>/100</small>") + (man ? " ✎" : ""), esc(d.verdict) + " · " + num(sc.entry_points, 1) + " / " + num(sc.entry_max, 0) + " pkt", vc, man ? "Poprawione ręcznie (rekomendacja " + num(sc.entry_points_auto, 1) + " pkt)" : "Ocena momentu wejścia z warunków powyżej") +
+            tile("Razem do budżetu", num(sc.points, 1) + "<small>/" + num(sc.max_points, 0) + "</small>", num(sc.pct, 0) + "%" + (sc.priority ? " · priorytet +" + num(sc.priority_bonus, 0) : ""), pctColor(sc.pct), "Punkty z Form × mnożnik + moment wejścia + priorytet") + "</div>" +
+            (lev ? '<div class="ev-lev">⚠ Dźwignia odradzana: strata do SL −' + num(loss, 1) + "% (powyżej " + LEV_WARN_PCT + "%)</div>" : "") +
+            '<details class="ev-man"' + (man ? " open" : "") + '><summary>✎ Popraw wynik z Radaru ręcznie</summary><div><input id="ev-man" type="number" step="0.1" min="0" max="' + sc.entry_max + '" value="' + (man ? sc.entry_manual : "") + '" placeholder="' + num(sc.entry_points_auto, 1) + '" style="width:70px"> <input id="ev-man-note" type="text" placeholder="dlaczego zmieniasz" value="' + esc(sc.entry_note || "") + '" style="width:150px"> <button class="hp-btn" style="padding:2px 8px" data-ev-man>Popraw</button></div></details></div>';
+    }
     function render() {
         const d = ov.data, p = d.play, b = d.budget, vc = VERDICT_COLOR[d.verdict] || "var(--text-main)";
         const opts = ov.plays.map(x => '<option value="' + esc(x.entry_id) + '"' + (x.entry_id === p.entry_id ? " selected" : "") + ">" + (x.side === "LONG" ? "▲" : "▼") + " " + price(x.zone[0]) + "–" + price(x.zone[1]) + " · wejście " + price(x.entry) + "</option>").join("");
@@ -6617,24 +6639,25 @@ window.Wejscie = (function () {
         if (b.base_pct == null) {
             budget = '<div class="ev-note">Nie ma jeszcze ustawionych limitów dla tego rodzaju spółki (Baza danych → Serwis)' + (b.capital_known ? "" : " ani kapitału") + ", więc rekomendacja budżetu jest niedostępna.</div>";
         } else {
+            const tile = (l, v, sub, title) => '<div class="plx-kpi"' + (title ? ' title="' + esc(title) + '"' : "") + '><div class="l">' + l + '</div><div class="v">' + v + "</div>" + (sub || "") + "</div>";
             budget = '<div class="plx-kpis">' +
-                '<div class="plx-kpi"><div class="l">Dostępny budżet</div><div class="v">' + pct(b.base_pct) + (b.base_ccy != null ? ' <small class="ev-muted">≈ ' + ccy(b.base_ccy, b.currency) + "</small>" : "") + '</div><div class="s">kapitału · ' + (b.source === "plan" ? "z planu (zostało do dołożenia w strefie)" : "z limitów rodzaju spółki (strefa minus już użyte)") + "</div></div>" +
-                '<div class="plx-kpi"><div class="l">Część budżetu wg punktów</div><div class="v">' + Math.round(b.factor * 100) + '%</div><div class="s">' + (d.scoring ? esc(d.scoring.tier) : "") + "</div></div>" +
-                '<div class="plx-kpi"><div class="l">Rekomendowany budżet</div><div class="v" style="color:' + (b.recommended_pct > 0 ? "var(--success)" : "var(--danger)") + '">' + pct(b.recommended_pct) + '</div><div class="s">kapitału na to wejście (ekspozycja z dźwignią)' +
-                    (b.recommended_ccy != null ? '<br><b style="color:var(--text-main);font-size:1.15em">≈ ' + ccy(b.recommended_ccy, b.currency) + "</b>" + (b.units ? " · " + b.units + " szt. po " + price(d.price) : "") + (b.currency !== "PLN" && b.recommended_pln != null ? " · " + ccy(b.recommended_pln, "PLN") : "") : "") + "</div></div></div>";
+                tile("Dostępny budżet", pct(b.base_pct) + (b.base_ccy != null ? ' <small class="ev-muted">≈ ' + ccy(b.base_ccy, b.currency) + "</small>" : ""), "", b.source === "plan" ? "Z planu: zostało do dołożenia w strefie" : "Z limitów rodzaju spółki: strefa minus już użyte") +
+                tile("Część budżetu wg punktów", Math.round(b.factor * 100) + "%", "", d.scoring ? d.scoring.tier : "") +
+                tile("Rekomendowany budżet", '<span style="color:' + (b.recommended_pct > 0 ? "var(--success)" : "var(--danger)") + '">' + pct(b.recommended_pct) + "</span>",
+                    b.recommended_ccy != null ? '<div class="s"><b style="color:var(--text-main)">≈ ' + ccy(b.recommended_ccy, b.currency) + "</b>" + (b.units ? " · " + b.units + " szt. po " + price(d.price) : "") + (b.currency !== "PLN" && b.recommended_pln != null ? " · " + ccy(b.recommended_pln, "PLN") : "") + "</div>" : "",
+                    "Kapitał na to wejście (ekspozycja z dźwignią)") + "</div>";
             const rk = d.risk || {}, pf = rk.portfolio || {};
-            if (rk.steps && rk.steps.length) budget += '<div class="ev-note"><b>Limit ryzyka</b>' + (rk.stop_pct != null ? " · SL " + num(rk.stop_pct, 1) + "% od wejścia" : "") + (rk.loss_at_sl_pln != null ? " · strata przy SL ≈ " + ccy(rk.loss_at_sl_pln, "PLN") : "") +
-                (rk.budget_pct != null && rk.final_pct != null && rk.final_pct < rk.budget_pct - 0.005 ? ' · <b style="color:var(--accent-hover)">budżet z punktów ' + pct(rk.budget_pct) + " → " + pct(rk.final_pct) + "</b>" : "") +
-                "<br>" + rk.steps.map(esc).join("<br>") +
-                '<br><span class="ev-muted">Portfel: kapitał bieżący ' + (pf.equity != null ? ccy(pf.equity, "PLN") : "–") + " · ekspozycja " + (pf.exposure_pct != null ? num(pf.exposure_pct, 0) + "%" : "–") + " · ryzyko otwartych pozycji do SL " + (pf.heat_pct != null ? num(pf.heat_pct, 1) + "%" : "–") +
-                " · obsunięcie od szczytu " + (pf.drawdown_pct != null ? num(pf.drawdown_pct, 1) + "%" : "–") + ((pf.no_sl || []).length ? " · bez SL: " + esc(pf.no_sl.join(", ")) : "") +
-                ". Przy dźwigni kwotę „wydano” podziel przez dźwignię – limit dotyczy ekspozycji.</span></div>";
+            if (rk.steps && rk.steps.length) {                // limit ryzyka zwinięty; w nagłówku widać tylko to, że obniżył budżet
+                const capped = rk.budget_pct != null && rk.final_pct != null && rk.final_pct < rk.budget_pct - 0.005;
+                budget += '<details class="ev-rkd"><summary' + (capped ? ' style="color:var(--accent-hover)"' : "") + ">Limit ryzyka" + (capped ? ": budżet z punktów " + pct(rk.budget_pct) + " → " + pct(rk.final_pct) : "") + '</summary><div class="ev-note">' +
+                    (rk.stop_pct != null ? "SL " + num(rk.stop_pct, 1) + "% od wejścia" : "") + (rk.loss_at_sl_pln != null ? " · strata przy SL ≈ " + ccy(rk.loss_at_sl_pln, "PLN") : "") + "<br>" + rk.steps.map(esc).join("<br>") +
+                    '<br><span class="ev-muted">Portfel: kapitał ' + (pf.equity != null ? ccy(pf.equity, "PLN") : "–") + " · ekspozycja " + (pf.exposure_pct != null ? num(pf.exposure_pct, 0) + "%" : "–") + " · ryzyko do SL " + (pf.heat_pct != null ? num(pf.heat_pct, 1) + "%" : "–") +
+                    " · obsunięcie " + (pf.drawdown_pct != null ? num(pf.drawdown_pct, 1) + "%" : "–") + ((pf.no_sl || []).length ? " · bez SL: " + esc(pf.no_sl.join(", ")) : "") + "</span></div></details>";
+            }
         }
         const co = b.company || {};
-        const companyLine = '<div class="ev-muted" style="margin:6px 0">Maks. budżet spółki: <input id="ev-maxb" type="number" step="0.1" min="0.1" max="100" value="' + (co.max_pct != null ? co.max_pct : "") + '" style="width:80px"> % kapitału <button class="hp-btn" style="padding:2px 8px" data-ev-maxb>Zapisz</button> <span>(ustal przed wejściem; puste = limit z Serwisu)</span></div>' +
-            '<div class="ev-muted">Spółka: zaangażowano ' + pct(co.used_pct) + (co.max_pct != null ? " z " + pct(co.max_pct) : "") + " budżetu (ekspozycja z dźwignią)" +
-            (b.used_ccy != null ? " ≈ " + ccy(b.used_ccy, b.currency) : "") + (b.remaining_ccy != null ? " · zostaje " + ccy(b.remaining_ccy, b.currency) : "") +
-            (co.max_trades != null ? " · wolnych wejść: " + co.trades_left + " z " + co.max_trades : "") + (b.plan_id ? " · plan #" + b.plan_id : " · plan powstanie przy pierwszej transakcji") + "</div>";
+        const companyLine = '<div class="ev-muted" style="margin:6px 0">Maks. budżet spółki: <input id="ev-maxb" type="number" step="0.1" min="0.1" max="100" value="' + (co.max_pct != null ? co.max_pct : "") + '" style="width:80px"> % <button class="hp-btn" style="padding:2px 8px" data-ev-maxb>Zapisz</button>' +
+            ' · zaangażowano ' + pct(co.used_pct) + (co.max_pct != null ? " z " + pct(co.max_pct) : "") + (co.max_trades != null ? " · wolnych wejść " + co.trades_left + " z " + co.max_trades : "") + "</div>";
         show(
             '<div class="plx-head"><div><div class="plx-title">Ocena wejścia · ' + esc(d.ticker) + ' <a class="sd-link" data-tk="' + esc(d.ticker) + '" style="font-size:.6em">wykres</a> <a class="sd-link" href="' + esc(getTradingViewLink(d.ticker)) + '" target="_blank" rel="noopener" style="font-size:.6em">TradingView</a></div>' +
             '<div class="plx-sub">' + esc(d.name) + " · " + kindBadge(d.kind, d.kind_label) + " · kurs " + price(d.price) + " (" + (d.price_source === "5m" ? "ostatnia świeca 5m" : "ostatnia świeca 1H") + (d.as_of ? " przed " + esc(d.as_of.replace("T", " ")) : "") + ")</div></div>" +
@@ -6650,14 +6673,8 @@ window.Wejscie = (function () {
             '<div class="plx-kpi"><div class="l">TP / SL</div><div class="v">' + price(p.take_profit) + " / " + price(p.stop_loss) + '</div><div class="s">R:R ' + (rr ? num(rr, 1) : "–") + '<br>TP: ' + esc(p.tp_source || "Form") + (p.tp_zone ? " " + price(p.tp_zone[0]) + "–" + price(p.tp_zone[1]) : "") + ' · SL: ' + esc(p.sl_source || "Form") + "</div></div></div>" +
             (d.coverage != null && d.coverage < 0.7 ? '<div class="ev-note">⚠ Ocena opiera się na ' + Math.round(d.coverage * 100) + '% wag – brakuje danych do części warunków (np. CVD, świece), więc wynik może być zawyżony.</div>' : "") +
             '<div id="ev-zq"></div>' +
-            (d.scoring ? '<div class="plx-h">Punktacja (zasady z Serwisu)</div><div class="plx-kpis"><div class="plx-kpi"><div class="l">Form × ' + num(d.scoring.form_mult, 1) + '</div><div class="v">' + num(d.scoring.form_points, 1) + '<small class="ev-muted"> / ' + num(d.scoring.form_max_points, 0) + '</small></div><div class="s">Score z Form ' + num(d.scoring.form_score, 1) + '/5' + (d.scoring.form_manual ? ' (ręcznie; rekomendacja ' + num(d.scoring.form_score_auto, 1) + ')' : ' (rekomendacja – popraw w Form)') + '</div></div>' +
-                '<div class="plx-kpi"><div class="l">Moment wejścia</div><div class="v">' + num(d.scoring.entry_points, 1) + '<small class="ev-muted"> / ' + num(d.scoring.entry_max, 0) + '</small></div><div class="s">' + (d.scoring.entry_manual != null ? 'ręcznie; rekomendacja ' + num(d.scoring.entry_points_auto, 1) : 'rekomendacja') + ' (ocena ' + (d.score == null ? "–" : Math.round(d.score)) + '/100)</div>' +
-                    '<div class="s" style="margin-top:6px"><input id="ev-man" type="number" step="0.1" min="0" max="' + d.scoring.entry_max + '" value="' + (d.scoring.entry_manual != null ? d.scoring.entry_manual : "") + '" placeholder="' + num(d.scoring.entry_points_auto, 1) + '" style="width:70px"> <input id="ev-man-note" type="text" placeholder="dlaczego zmieniasz" value="' + esc(d.scoring.entry_note || "") + '" style="width:130px"> <button class="hp-btn" style="padding:2px 8px" data-ev-man>Popraw</button></div></div>' +
-                (d.scoring.priority ? '<div class="plx-kpi"><div class="l">Priorytet</div><div class="v">+' + num(d.scoring.priority_bonus, 0) + '</div><div class="s">punkt gratis dla spółki z priorytetem</div></div>' : "") +
-                '<div class="plx-kpi"><div class="l">Razem do budżetu</div><div class="v">' + num(d.scoring.points, 1) + '<small class="ev-muted"> / ' + num(d.scoring.max_points, 0) + '</small></div><div class="s">' + num(d.scoring.pct, 1) + '% punktów</div></div>' +
-                '<div class="plx-kpi"><div class="l">Koniec dnia</div><div class="v">– <small class="ev-muted">/ ' + num(d.scoring.eod_max, 0) + '</small></div><div class="s">dojdzie po sesji (łącznie max ' + num(d.scoring.total_max, 0) + ')</div></div></div>' : "") +
             '<div class="plx-h">Warunki w chwili wejścia <span class="ev-muted">(ⓘ – co oznacza dany warunek)</span></div><div class="ev-conds">' + d.conditions.map((c, i) => /^nie dotyczy/.test(c.detail || "") ? "" : condRow(c, i)).join("") + "</div>" +
-            '<div class="plx-h">Budżet na to wejście</div>' + budget + companyLine +
+            '<div class="plx-h">Budżet na to wejście</div>' + budget + companyLine + summaryHtml(d, p, b, rr, vc) +
             (d.warnings && d.warnings.length ? '<div class="plx-warn">' + d.warnings.map(esc).join("<br>") + "</div>" : "") +
             '<div class="plx-actions"><button class="hp-btn" data-ev-focus>💾 Zapisz w Focus</button><button class="hp-btn ev-go" data-ev-trade>Zapisz w Focus i dodaj transakcję →</button><span id="ev-focus-msg" class="ev-muted"></span>' +
             (b.plan_id ? '<a href="#" class="plx-tag" data-plan="' + b.plan_id + '">otwórz plan</a>' : '<button class="hp-btn" data-ev-plan="' + esc(d.ticker) + '">Przygotuj plan</button>') + "</div>");
