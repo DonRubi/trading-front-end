@@ -125,3 +125,5 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 
 ## Do zrobienia (zapisane na prośbę użytkownika)
 - **Transakcje: kroczący take profit i stop loss** – dopracować w zakładce Transakcje. Planer (podsumowanie i oś) bierze SL/TP z ostatniej inwestycji – po wprowadzeniu kroczących poziomów ma pokazywać ich bieżącą wartość.
+
+- **Planer „Sytuacja” (2026-12-16)**: lista planów ma 4 kolumny (Spółka z rodzajem/statusem/transakcjami, **Sytuacja**, Strefy i budżety, Budżet spółki); kolumna Sytuacja ładuje się osobno z `GET /api/planner/situation` (plakietka stanu + jedna linia: W STREFIE / POWYŻEJ STREF / CZEKAJ NA STREFĘ / WYZNACZ STREFĘ / SL OSTATECZNY: UZBROJONY / SL OSTATECZNY / TP OSIĄGNIĘTY). Szczegóły planu mają panel „Sytuacja” (cztery pytania: kurs w strefie?, jak reaguje, strefa niżej, budżet; blok SL ostatecznego z ryzykiem w % kapitału; siła względna sesja/tydzień/miesiąc vs indeks). Serwis → „Strażnik planu”: przełącznik „Alerty stanu planu zamiast alertów SL na transakcjach” (`/api/settings/plan-alerts`). Test na żywo: `pw-test/planer_sit.live.js`.

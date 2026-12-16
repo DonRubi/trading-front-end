@@ -1272,6 +1272,7 @@
                 <h4>🟨🟧🟥 Kartki planu: maksymalny odstęp do kolejnej strefy</h4>
                 <p class="db-help">Po złamaniu strefy lub OPD strażnik szuka kolejnej strefy poniżej kursu. Jeśli leży dalej niż poniższy odstęp (% od kursu), uznaje, że kolejnej strefy nie ma (czerwona kartka). Dla spółek fundamentalnych odstęp może być większy niż dla spekulacyjnych.</p>
                 <div class="sc-grid" id="pw-gaps"></div>
+                <label class="pw-alerts" title="Włączone: SL pozycji LONG z planu obsługuje Sytuacja planu (SL ostateczny = ustawiony SL ostatniej strefy limitu: spekulacja 2., inwestycja 3., albo brak budżetu; wcześniej tylko informacja „czekaj/wyznacz strefę”). Wyłączone albo plan się nie policzy: działa stary alert SL na każdej transakcji."><input type="checkbox" id="pw-alerts"> Alerty stanu planu zamiast alertów SL na transakcjach <span class="db-help" id="pw-alerts-msg"></span></label>
                 <div class="lim-actions"><button class="btn-submit" style="width:auto; padding:10px 22px;" onclick="saveWatchSettings()">Zapisz odstępy</button><span id="pw-msg" class="db-help"></span></div>
             </div>
             <div class="dbx-panel lim-panel" id="scoring-panel">
@@ -2073,7 +2074,17 @@
                 (document.getElementById('sc-cont') && document.getElementById('sc-cont').value === 'true' ? ' (między widełkami liniowo)' : '') +
                 `. Wielkość pozycji ogranicza też ryzyko: strata przy SL ≤ ${fmt(parseFloat(document.getElementById('sc-risk').value) || 0)}% kapitału, łącznie ≤ ${fmt(parseFloat(document.getElementById('sc-heat').value) || 0)}%.`;
         }
+        async function loadPlanAlerts() {
+            const cb = document.getElementById('pw-alerts'), m = document.getElementById('pw-alerts-msg'); if (!cb) return;
+            try { const d = await (await fetch(`${API_BASE_URL}/api/settings/plan-alerts`)).json(); cb.checked = !!d.enabled; m.textContent = ''; } catch (e) { m.textContent = 'nie udało się wczytać'; }
+            cb.onchange = async () => {
+                m.textContent = 'zapisuję…';
+                try { const r = await fetch(`${API_BASE_URL}/api/settings/plan-alerts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: cb.checked }) }); const d = await r.json(); if (!r.ok || d.status !== 'success') throw new Error(d.message || ('HTTP ' + r.status)); m.textContent = cb.checked ? 'włączone' : 'wyłączone – działają alerty SL na transakcjach'; }
+                catch (e) { cb.checked = !cb.checked; m.textContent = 'błąd: ' + (e.message || e); }
+            };
+        }
         async function loadWatchSettings() {
+            loadPlanAlerts();
             const box = document.getElementById('pw-gaps'), msg = document.getElementById('pw-msg');
             try {
                 const res = await fetch(`${API_BASE_URL}/api/planner/watch-settings`), d = await res.json();
