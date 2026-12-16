@@ -425,6 +425,19 @@
             .plx-table tr.plx-row td.plx-ax-c { grid-column: 1 / -1; width: auto; padding: 2px 0; }
             .plx-table tr.plx-row td:last-child { text-align: right; align-self: end; }
         }
+        #ev-sol-wrap .ev-sol-svg { width: 100%; height: auto; display: block; border: 1px solid var(--border-color); border-radius: 14px; background: radial-gradient(ellipse at center, #11161f 0%, #080b11 75%); }
+        .ev-orbit { fill: none; stroke: rgba(255,255,255,.13); stroke-dasharray: 3 6; } .ev-axis { stroke: rgba(255,255,255,.09); }
+        .ev-orbit-l { fill: #6c7686; font-size: 10px; text-anchor: middle; } .ev-side-l { fill: #8b95a5; font-size: 11px; font-weight: 600; }
+        .ev-pl { cursor: pointer; outline: none; } .ev-pl .ev-pc { stroke: rgba(255,255,255,.35); stroke-width: 1; } .ev-pl:hover .ev-pc, .ev-pl:focus .ev-pc { stroke: #fff; stroke-width: 2; } .ev-pl.sel .ev-pc { stroke: #fff; stroke-width: 3; }
+        .ev-pl .ev-pt { font-size: 11px; font-weight: 600; fill: var(--text-main); paint-order: stroke; stroke: #080b11; stroke-width: 3px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+        .ev-pl.un { opacity: .42; } .ev-pl .ev-ring { fill: none; stroke: #fcd535; stroke-width: 2.2; }
+        .ev-sol-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 2px; font-size: .84em; color: var(--text-muted); align-items: center; }
+        .ev-sol-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+        .ev-sol-card { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg-card); }
+        .ev-sol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 14px; margin: 8px 0; font-size: .92em; }
+        .ev-sol-grid .l { color: var(--text-muted); font-size: .8em; text-transform: uppercase; letter-spacing: .04em; }
+        .ev-sol-hint { margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--border-color); border-radius: 12px; color: var(--text-muted); text-align: center; }
+        @media (max-width: 600px) { .ev-sol-grid { grid-template-columns: 1fr 1fr; } .ev-pl .ev-pt { font-size: 9.5px; } }
         .fz-geo { color: #f0883e; font-weight: 700; cursor: help; } .fz-geo.err { color: #f6465d; }
         .plx-warnb { border: 1px solid #f0883e; background: rgba(240,136,62,.1); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: .9em; }
         .plx-warnb.high { border-color: #f6465d; background: rgba(246,70,93,.1); }
@@ -1395,11 +1408,13 @@
             <div class="macro-header-container"> <h3>Radar zagrań</h3> </div>
             <div class="ev-muted">Spółki z aktywnymi zagraniami z Form. Odległość liczona od kursu do punktu wejścia (spółki, których kurs jest w strefie, widać niezależnie od filtra odległości). „Oceń wejście” sprawdza warunki w tej chwili i podpowiada budżet. <b>Dostępne</b> = sesja spółki trwa teraz i w strefie zagrania zostało miejsce w budżecie (limit strefy, plan, budżet spółki, liczba wejść, lewar – tak jak „Dostępne teraz” w Planerze). <b>Częściowo</b> = sesja zamknięta, ale budżet jest, więc zagranie można przygotować. <b>Niedostępne</b> = budżet wyczerpany.</div>
             <div class="ev-controls">
+                <span class="plx-seg" id="ev-view-seg" title="Tabela albo widok graficzny: Słońce to punkt wejścia, spółki krążą po orbitach"><button type="button" class="on" data-ev-view="table">▤ Tabela</button><button type="button" data-ev-view="solar">☀ Układ</button></span>
                 <input type="search" placeholder="Szukaj tickera lub nazwy…" oninput="Wejscie.setFilter('q', this.value)">
                 <select onchange="Wejscie.setFilter('kind', this.value)"><option value="ALL">Inwestycje i spekulacje</option><option value="inv">Inwestycja</option><option value="spec">Spekulacja</option></select>
                 <select onchange="Wejscie.setFilter('prio', this.value)"><option value="ALL">Priorytet i brak</option><option value="prio">Priorytet</option><option value="none">Brak priorytetu</option></select>
-                <select onchange="Wejscie.setFilter('band', this.value)"><option value="ALL">Dowolna odległość</option><option value="5" selected>do 5% od wejścia</option><option value="10">do 10% od wejścia</option><option value="20">do 20% od wejścia</option></select>
+                <select id="ev-band-filter" onchange="Wejscie.setFilter('band', this.value)"><option value="ALL">Dowolna odległość</option><option value="5" selected>do 5% od wejścia</option><option value="10">do 10% od wejścia</option><option value="20">do 20% od wejścia</option></select>
                 <select id="ev-zone-filter" onchange="Wejscie.setFilter('zone', this.value)" title="W strefie = kurs leży wewnątrz strefy któregoś zagrania spółki"><option value="in" selected>W strefie</option><option value="out">Poza strefą</option><option value="ALL">W strefie i poza</option></select>
+                <select id="ev-sol-scale" style="display:none" onchange="Wejscie.setFilter('sscale', this.value)" title="Zasięg układu: spółki, których kurs leży dalej od wejścia, nie są pokazane (w tabeli widać je przy „Dowolna odległość”)"><option value="2">Zasięg ±2%</option><option value="5">Zasięg ±5%</option><option value="10">Zasięg ±10%</option><option value="20" selected>Zasięg ±20%</option></select>
                 <select onchange="Wejscie.setFilter('plan', this.value)"><option value="ALL">Z planem i bez</option><option value="has">Mają plan</option><option value="none">Bez planu</option></select>
                 <select id="ev-avail-filter" onchange="Wejscie.setFilter('avail', this.value)" title="Dostępne = sesja trwa i jest budżet w strefie. Częściowo = sesja zamknięta, ale jest budżet. Niedostępne = budżet wyczerpany."><option value="ALL">Wszystkie dostępności</option><option value="available">Dostępne (sesja otwarta, jest budżet)</option><option value="partial">Częściowo (sesja zamknięta, jest budżet)</option><option value="unavailable">Niedostępne (brak budżetu)</option></select>
                 <button class="hp-btn" onclick="Wejscie.loadRadar(true)">↻ Odśwież</button>
@@ -6994,7 +7009,7 @@ window.Wejscie = (function () {
     }
 
     // ---------- radar ----------
-    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ALL", q: "", key: "dist", dir: 1 };
+    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ALL", q: "", key: "dist", dir: 1, view: "table", sscale: "20", sel: null };
     // stan dostępności: available (sesja trwa + jest budżet), partial (sesja zamknięta, ale jest budżet), unavailable (budżet wyczerpany); brak danych z serwera (starszy backend) = nie blokujemy
     const availState = r => !r.availability ? "available" : (r.availability.state || (r.availability.available ? "available" : "unavailable"));
     const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
@@ -7024,17 +7039,130 @@ window.Wejscie = (function () {
         ticker: r => r.ticker, kind: r => r.kind, price: r => r.price == null ? -1 : r.price, dist: absd,
         rr: r => r.nearest.rr == null ? -1 : r.nearest.rr, score: r => r.nearest.score == null ? -1 : r.nearest.score, avail: r => AV_RANK[availState(r)]
     };
-    function drawRadar() {
-        const box = $("#ev-radar-body"); if (!box) return;
+    function filterRows(solar) {                       // wspólne filtry tabeli i układu; układ ma własny zasięg zamiast filtrów odległości i strefy
         const q = rd.q.trim().toLowerCase(), band = rd.band === "ALL" ? null : +rd.band;
-        let rows = rd.rows.filter(r =>
+        return rd.rows.filter(r =>
             (rd.kind === "ALL" || r.kind.indexOf(rd.kind) === 0) &&
             (rd.prio === "ALL" || (rd.prio === "prio") === /_prio$/.test(r.kind)) &&
             (rd.plan === "ALL" || (rd.plan === "has") === !!r.plan) &&
             (rd.avail === "ALL" || rd.avail === availState(r)) &&
-            (rd.zone === "ALL" || (rd.zone === "in") === rowInZone(r)) &&
-            (band == null || rowInZone(r) || absd(r) <= band) &&
+            (solar || rd.zone === "ALL" || (rd.zone === "in") === rowInZone(r)) &&
+            (solar || band == null || rowInZone(r) || absd(r) <= band) &&
             (!q || (r.ticker + " " + r.name).toLowerCase().indexOf(q) >= 0));
+    }
+    // ---------- widok „Układ słoneczny”: Słońce = punkt wejścia; planeta = spółka (jej najbliższe zagranie) ----------
+    // odległość od Słońca = odległość kursu od wejścia (skala pierwiastkowa, żeby blisko wejścia było miejsce); lewo = kurs poniżej wejścia (przebite), prawo = powyżej;
+    // rozmiar = R:R, kolor = Score z Form, pierścień = najbliższe wejście priorytetowe, przygaszona = niedostępna
+    let solarInfo = null;
+    const planetR = (rr, k) => (rr == null ? 7 : 6 + 4 * Math.sqrt(Math.min(rr, 16))) * k;
+    function solarLayout(rows, S, W, H, phone) {
+        const k = phone ? 0.66 : 1, sunR = (phone ? 16 : 22), fs = phone ? 9.5 : 11, RX = W / 2 - (phone ? 26 : 46), RY = H / 2 - (phone ? 30 : 38);
+        const u0 = (sunR + 18 * k + 8) / Math.min(RX, RY), cx = W / 2, cy = H / 2;
+        const sfx = new Map(); rows.forEach(r => { const sx = r.ticker.replace(/^.*:/, ""); sfx.set(sx, (sfx.get(sx) || 0) + 1); });
+        const pl = rows.map(r => {
+            const n = r.nearest, d = n.distance_pct, f = Math.min(Math.abs(d) / S, 1), sx = r.ticker.replace(/^.*:/, "");
+            const label = phone && sfx.get(sx) === 1 && !(rd.rows.some(o => o !== r && o.ticker.replace(/^.*:/, "") === sx)) ? sx : r.ticker;       // telefon: sam symbol, gdy nie myli się z innym
+            return { row: r, ticker: r.ticker, label: label, d: d, side: d < 0 ? -1 : 1, u: u0 + (1 - u0) * Math.sqrt(f), rr: n.rr, score: n.score, prio: !!n.priority, r: planetR(n.rr, k), un: availState(r) === "unavailable" };
+        });
+        // obrys planety: koło (z pierścieniem) + prostokąt etykiety pod nią
+        const shape = (p, x, y) => {
+            const fr = p.r + (p.prio ? p.r * 0.75 : 0) + 2, lw = p.label.length * fs * 0.6 + 4, lt = y + p.r + (p.prio ? p.r * 0.3 : 0) + 1;
+            return { x: x, y: y, fr: fr, rx0: x - lw / 2, rx1: x + lw / 2, ry0: lt, ry1: lt + fs + 2 };
+        };
+        const cc = (a, b) => Math.max(0, a.fr + b.fr - Math.hypot(a.x - b.x, a.y - b.y));
+        const cr = (c, q) => { const nx = Math.min(Math.max(c.x, q.rx0), q.rx1), ny = Math.min(Math.max(c.y, q.ry0), q.ry1); return Math.max(0, c.fr - Math.hypot(c.x - nx, c.y - ny)); };
+        const rr2 = (a, b) => { const ox = Math.min(a.rx1, b.rx1) - Math.max(a.rx0, b.rx0), oy = Math.min(a.ry1, b.ry1) - Math.max(a.ry0, b.ry0); return ox > 0 && oy > 0 ? Math.min(ox, oy) : 0; };
+        const over = (a, b) => b.sun ? cc(a, b) + cr(b, a) : cc(a, b) + cr(a, b) + cr(b, a) + rr2(a, b);        // a = kandydat (ma etykietę), b = już ustawiony (albo Słońce)
+        const placed = [{ sun: true, x: cx, y: cy, fr: sunR + 6 }], MAXA = 84;
+        const at = (p, a) => ({ x: cx + p.side * p.u * RX * Math.cos(a), y: cy + p.u * RY * Math.sin(a) });
+        const byR = pl.slice().sort((a, b) => b.r - a.r || a.u - b.u);
+        const cnt = { "-1": 0, "1": 0 };
+        byR.forEach(p => {
+            const i = cnt[p.side]++, pref = (((i * 0.618) % 1) * 2 - 1) * MAXA * Math.PI / 180; let best = null;
+            for (let g = -MAXA; g <= MAXA; g += 1) {
+                const a = g * Math.PI / 180, c = at(p, a), sh = shape(p, c.x, c.y); let pen = Math.abs(a - pref) * 2;
+                for (const q of placed) pen += over(sh, q) * 1000;
+                pen += Math.max(0, 2 - sh.rx0, sh.rx1 + 2 - W, 2 - (sh.y - p.r), sh.ry1 + 2 - H, sh.fr - sh.x + 2, sh.x + sh.fr + 2 - W) * 1000;
+                if (!best || pen < best.pen) best = { pen: pen, a: a, c: c, sh: sh };
+            }
+            p.x = best.c.x; p.y = best.c.y; p.angle = best.a; p.overlap = best.pen >= 1000; placed.push(best.sh);
+        });
+        return { planets: pl, sun: { x: cx, y: cy, r: sunR }, RX: RX, RY: RY, u0: u0, W: W, H: H, k: k, fs: fs, scale: S };
+    }
+    const ringVals = S => [S / 20, S / 4, S / 2, S];
+    function drawSolar() {
+        const box = $("#ev-radar-body"); if (!box) return;
+        const S = +rd.sscale || 20, all = filterRows(true), rows = all.filter(r => r.nearest.distance_pct != null && Math.abs(r.nearest.distance_pct) <= S);
+        const outN = all.length - rows.length, W = Math.max(Math.round(box.clientWidth || 900), 300), phone = W < 620;
+        const H = phone ? Math.round(Math.min(Math.max(W * 1.5, 480), 700)) : Math.round(Math.min(Math.max(W * 0.5, 440), 640));
+        const L = solarLayout(rows, S, W, H, phone); solarInfo = L;
+        if (rd.sel && !rows.some(r => r.ticker === rd.sel)) rd.sel = null;
+        const left = rows.filter(r => r.nearest.distance_pct < 0).length, right = rows.length - left;
+        let h = '<div class="ev-count">' + rows.length + " z " + rd.rows.length + " spółek w zasięgu ±" + S + "% · pod wejściem (lewo): <b>" + left + "</b> · nad wejściem (prawo): <b>" + right + "</b>" +
+            (outN > 0 ? " · poza zasięgiem: <b>" + outN + "</b> (w tabeli: „Dowolna odległość”)" : "") + "</div>";
+        if (!rows.length) { box.innerHTML = h + '<div class="ev-empty">Brak spółek w zasięgu ±' + S + '% przy tych filtrach.</div>'; return; }
+        const sun = L.sun, fx = v => (Math.round(v * 10) / 10);
+        let g = '<defs><radialGradient id="ev-sunG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff4b0"/><stop offset="55%" stop-color="#fcd535"/><stop offset="100%" stop-color="#c99400"/></radialGradient>' +
+            '<radialGradient id="ev-sunGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(252,213,53,.45)"/><stop offset="100%" stop-color="rgba(252,213,53,0)"/></radialGradient>' +
+            '<radialGradient id="ev-shade" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="rgba(255,255,255,.5)"/><stop offset="60%" stop-color="rgba(255,255,255,0)"/><stop offset="100%" stop-color="rgba(0,0,0,.38)"/></radialGradient></defs>';
+        g += '<line class="ev-axis" x1="0" y1="' + sun.y + '" x2="' + W + '" y2="' + sun.y + '"/><line class="ev-axis" x1="' + sun.x + '" y1="8" x2="' + sun.x + '" y2="' + (H - 8) + '"/>';
+        ringVals(S).forEach(v => {
+            const u = L.u0 + (1 - L.u0) * Math.sqrt(v / S), lab = (v < 1 ? num(v, 2).replace(/0$/, "") : num(v, v % 1 ? 1 : 0)) + "%";
+            g += '<ellipse class="ev-orbit" cx="' + sun.x + '" cy="' + sun.y + '" rx="' + fx(u * L.RX) + '" ry="' + fx(u * L.RY) + '"/><text class="ev-orbit-l" x="' + sun.x + '" y="' + fx(sun.y - u * L.RY - 3) + '">' + lab + "</text>";
+        });
+        g += '<text class="ev-side-l" x="10" y="18">◀ kurs poniżej wejścia (przebite)</text><text class="ev-side-l" x="' + (W - 10) + '" y="18" text-anchor="end">kurs powyżej wejścia ▶</text>';
+        g += '<circle cx="' + sun.x + '" cy="' + sun.y + '" r="' + (sun.r * 2.6) + '" fill="url(#ev-sunGlow)"/><circle cx="' + sun.x + '" cy="' + sun.y + '" r="' + sun.r + '" fill="url(#ev-sunG)"><title>Punkt wejścia (0% od wejścia)</title></circle>' +
+            '<text class="ev-pt" x="' + sun.x + '" y="' + (sun.y + 4) + '" text-anchor="middle" style="font-size:' + (phone ? 9 : 10.5) + 'px;font-weight:800;fill:#3a2c00;pointer-events:none">WEJŚCIE</text>';
+        L.planets.slice().sort((a, b) => b.r - a.r).forEach(p => {
+            const col = qdScoreColor(p.score), rx = p.r * 1.75, ry = p.r * 0.5, sel = rd.sel === p.ticker;
+            const ring = p.prio ? '<path class="ev-ring" transform="rotate(-18)" d="M ' + (-rx) + " 0 A " + fx(rx) + " " + fx(ry) + ' 0 0 1 ' + fx(rx) + ' 0"/>' : "";
+            const ringF = p.prio ? '<path class="ev-ring" transform="rotate(-18)" d="M ' + (-rx) + " 0 A " + fx(rx) + " " + fx(ry) + ' 0 0 0 ' + fx(rx) + ' 0"/>' : "";
+            g += '<g class="ev-pl' + (p.un ? " un" : "") + (sel ? " sel" : "") + '" role="button" tabindex="0" data-ev-pl="' + esc(p.ticker) + '" data-d="' + (p.d == null ? "" : p.d) + '" data-rr="' + (p.rr == null ? "" : p.rr) + '" data-score="' + (p.score == null ? "" : p.score) + '" data-prio="' + (p.prio ? 1 : 0) + '" data-r="' + fx(p.r) + '" data-color="' + esc(col) + '" transform="translate(' + fx(p.x) + " " + fx(p.y) + ')"' +
+                ' aria-label="' + esc(p.ticker) + '"><title>' + esc(p.ticker) + "</title>" + ring + '<circle class="ev-pc" r="' + fx(p.r) + '" fill="' + col + '"/><circle r="' + fx(p.r) + '" fill="url(#ev-shade)" pointer-events="none"/>' + ringF +
+                '<text class="ev-pt" y="' + fx(p.r + (p.prio ? p.r * 0.3 : 0) + 1 + L.fs - 1) + '">' + esc(p.label) + "</text></g>";
+        });
+        const sw = c => '<i style="background:' + c + '"></i>';
+        h += '<div id="ev-sol-wrap"><svg class="ev-sol-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Układ słoneczny zagrań: Słońce to punkt wejścia, planety to spółki">' + g + "</svg>" +
+            '<div class="ev-sol-legend"><span>Odległość od Słońca = odległość kursu od wejścia (skala pierwiastkowa, ±' + S + '%)</span><span>Rozmiar = R:R</span>' +
+            "<span>Kolor = Score z Form: " + sw(qdScoreColor(4)) + "od 3,5 " + sw(qdScoreColor(2.5)) + "od 2 " + sw(qdScoreColor(1)) + "powyżej 0 " + sw(qdScoreColor(0)) + "0</span>" +
+            '<span><b style="color:#fcd535">◯</b> pierścień = priorytetowe wejście</span><span>przygaszona = niedostępna</span></div>' +
+            '<div id="ev-sol-detail">' + solarDetail(rows) + "</div></div>";
+        box.innerHTML = h;
+    }
+    function solarDetail(rows) {
+        const r = rd.sel ? rows.find(x => x.ticker === rd.sel) : null;
+        if (!r) return '<div class="ev-sol-hint">Kliknij planetę, aby zobaczyć szczegóły zagrania. Szczegóły pojawiają się dopiero po kliknięciu.</div>';
+        const n = r.nearest, e = n.entry, pp = v => v == null || !e ? "" : " (" + spct((v / e - 1) * 100) + ")", zp = r.plays.find(p => p.in_zone);
+        const cell = (l, v) => '<div><div class="l">' + l + "</div><div>" + v + "</div></div>";
+        return '<div class="ev-sol-card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><div><a class="sd-link" data-tk="' + esc(r.ticker) + '"><b style="font-size:1.15em">' + esc(r.ticker) + "</b></a> " +
+            '<span class="ev-muted">' + esc(r.name) + "</span> " + kindBadge(r.kind, r.kind_label) + (n.priority ? ' <span class="ev-chip" style="color:#fcd535;border-color:#fcd535">⚡ priorytet</span>' : "") + '</div><button type="button" class="hp-btn" data-ev-plx="">✕</button></div>' +
+            '<div class="ev-sol-grid">' + cell("Kurs", price(r.price)) + cell("Najbliższe zagranie", arrow(n.side) + " " + price(n.zone[0]) + "–" + price(n.zone[1]) + '<div class="ev-muted">' + esc(n.entry_id) + (r.plays.length > 1 ? " · +" + (r.plays.length - 1) + " zagr." : "") + "</div>") +
+            cell("Punkt wejścia", price(e) + (n.entry_is_zone_mid ? '<div class="ev-muted">środek strefy</div>' : "")) +
+            cell("Odległość", '<b class="' + (n.in_zone ? "ev-pos" : "") + '">' + spct(n.distance_pct) + "</b>" + (n.in_zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip">w strefie: ' + esc(zp.entry_id) + "</span>" : "")) +
+            cell("Score", '<b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b>") +
+            cell("R:R", '<b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b>" + (n.sl || n.tp ? '<div class="ev-muted">SL ' + price(n.sl) + pp(n.sl) + " · TP " + price(n.tp) + pp(n.tp) + "</div>" : "")) +
+            cell("Dostępność", availCell(r)) + "</div>" +
+            '<div class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button></div></div>';
+    }
+    function syncCtl() {
+        document.querySelectorAll("#ev-view-seg button").forEach(b => b.classList.toggle("on", b.dataset.evView === rd.view));
+        const solar = rd.view === "solar", bf = $("#ev-band-filter"), zf = $("#ev-zone-filter"), sc = $("#ev-sol-scale");
+        if (bf) bf.style.display = solar ? "none" : ""; if (zf) zf.style.display = solar ? "none" : ""; if (sc) sc.style.display = solar ? "" : "none";
+    }
+    function setView(v) { rd.view = v === "solar" ? "solar" : "table"; syncCtl(); drawRadar(); }
+    document.addEventListener("click", e => {
+        const t = e.target.closest ? e.target : null; if (!t) return;
+        const v = t.closest("[data-ev-view]"); if (v) { setView(v.dataset.evView); return; }
+        const pl = t.closest("[data-ev-pl]"); if (pl) { rd.sel = rd.sel === pl.dataset.evPl ? null : pl.dataset.evPl; drawSolar(); return; }
+        if (t.closest("[data-ev-plx]")) { rd.sel = null; drawSolar(); }
+    });
+    document.addEventListener("keydown", e => { const pl = e.target && e.target.closest && e.target.closest("[data-ev-pl]"); if (pl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rd.sel = rd.sel === pl.dataset.evPl ? null : pl.dataset.evPl; drawSolar(); const b = document.querySelector('[data-ev-pl="' + CSS.escape(rd.sel || pl.dataset.evPl) + '"]'); if (b) b.focus(); } });
+    let rsz = null; window.addEventListener("resize", () => { if (rd.view !== "solar") return; clearTimeout(rsz); rsz = setTimeout(() => { const b = $("#ev-radar-body"); if (b && b.clientWidth > 0) drawSolar(); }, 200); });
+    function drawRadar() {
+        const box = $("#ev-radar-body"); if (!box) return;
+        if (rd.view === "solar") { drawSolar(); return; }
+        const q = rd.q.trim().toLowerCase();
+        let rows = filterRows(false);
         const f = SORTERS[rd.key] || SORTERS.dist;
         rows.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * rd.dir; });
         const inZone = rows.filter(rowInZone).length, nAv = st => rows.filter(r => availState(r) === st).length;
@@ -7070,6 +7198,7 @@ window.Wejscie = (function () {
         if (p && window.Planer) Planer.openFor(p.dataset.evPlan);
     });
     function setFilter(k, v) { rd[k] = v; drawRadar(); }
+    function solarModel() { return solarInfo ? { scale: solarInfo.scale, W: solarInfo.W, H: solarInfo.H, sun: solarInfo.sun, planets: solarInfo.planets.map(p => ({ ticker: p.ticker, d: p.d, side: p.side, u: p.u, rr: p.rr, score: p.score, prio: p.prio, r: p.r, un: p.un, x: p.x, y: p.y })) } : null; }
 
     // ---------- okno oceny wejścia ----------
     const ov = { data: null, plays: [], req: 0, opts: {} };
@@ -7333,7 +7462,7 @@ window.Wejscie = (function () {
         close();
         if (typeof prefillTradeFromPlay === "function") prefillTradeFromPlay(d.ticker, d.play.entry_id, compact(d), fe && fe.id);
     }
-    return { loadRadar: loadRadar, setFilter: setFilter, evaluate: evaluate, close: close, chartInfo: () => evChartInfo };
+    return { loadRadar: loadRadar, setFilter: setFilter, setView: setView, solarModel: solarModel, evaluate: evaluate, close: close, chartInfo: () => evChartInfo };
 })();
 </script>
 <script>
