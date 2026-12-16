@@ -399,6 +399,15 @@
         .plx-chart { width: 100%; height: 460px; }
         .plx-hover { min-height: 2.6em; margin-top: 6px; font-size: .82em; color: var(--text-muted); line-height: 1.4; }
         .plx-hover b { color: var(--text-main); }
+        .plx-pop { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg-card); }
+        .plx-pop[hidden] { display: none; }
+        .plx-pop-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .plx-pop-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; margin-bottom: 8px; font-size: .86em; }
+        .plx-pop-f div span { display: block; color: var(--text-muted); font-size: .85em; }
+        .plx-pop-chart { width: 100%; height: 300px; }
+        .plx-pop-sum { margin-top: 8px; font-size: .86em; line-height: 1.55; }
+        .plx-pop-sum .g { color: var(--success); } .plx-pop-sum .b { color: var(--danger); }
+        @media (max-width: 640px) { .plx-pop-chart { height: 240px; } }
         .plx-evk { margin-top: 8px; font-size: .8em; color: var(--text-muted); }
         .plx-evk > div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 3px; }
         .plx-evk i { display: inline-block; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
@@ -1295,7 +1304,7 @@
                     <label>Maks. punktów za moment wejścia<input type="number" id="sc-entry" min="0" max="20" step="0.5"></label>
                     <label>Maks. punktów za koniec dnia<input type="number" id="sc-eod" min="0" max="20" step="0.5"></label>
                     <label title="Spółki oznaczone jako priorytet (Inwestycja/Spekulacja · priorytet) dostają tyle punktów gratis do punktów budżetowych (bez przekraczania maksimum).">Bonus za spółkę z priorytetem (pkt)<input type="number" id="sc-prio" min="0" max="5" step="0.5"></label>
-                    <label title="Ostatni kwadrans sesji: gdy ocena wejścia (0–100) jest powyżej 50, dodaje tyle punktów procentowych (maks. 100). 0 = wyłączony. Badanie 2026-12 (docs/KONTEKST.md pkt 25): przewaga głównie mechaniczna (świeca dnia prawie gotowa), realnie ok. 1–2 pp mniej stopów w 3 dni – wartość to Twoja decyzja.">Bonus ostatniego kwadransa (pp oceny wejścia)<input type="number" id="sc-lastq" min="0" max="30" step="1"></label>
+                    <label title="Ostatni kwadrans sesji: gdy ocena wejścia (0–100) jest powyżej 50 i sama przechodzi bramkę oceny wejścia, dodaje tyle punktów procentowych (maks. 100); nie ratuje wejść poniżej bramki. 0 = wyłączony. Badanie 2026-12 (docs/KONTEKST.md pkt 25): przewaga głównie mechaniczna (świeca dnia prawie gotowa), realnie ok. 1–2 pp mniej stopów w 3 dni – wartość to Twoja decyzja.">Bonus ostatniego kwadransa (pp oceny wejścia)<input type="number" id="sc-lastq" min="0" max="30" step="1"></label>
                     <label title="Gdy ocena momentu wejścia (0–100) jest niższa, dostępny budżet = 0 niezależnie od punktów Form. 0 = bramka wyłączona. Zalecane ok. 50.">Bramka: min. ocena wejścia (0–100)<input type="number" id="sc-gate" min="0" max="100" step="5"></label>
                     <label title="Opcjonalnie: strata przy SL jednej transakcji nie większa niż ten % kapitału bieżącego – przy dalekim SL pozycja jest mniejsza. Domyślnie 0 = wyłączone (wielkość z Planera).">Ryzyko na transakcję (% kapitału)<input type="number" id="sc-risk" min="0" max="10" step="0.25"></label>
                     <label title="Opcjonalnie: suma strat wszystkich otwartych pozycji, gdyby doszły do SL. Nowe wejście dostaje najwyżej wolną część. Domyślnie 0 = wyłączone.">Maks. ryzyko portfela do SL (%)<input type="number" id="sc-heat" min="0" max="100" step="0.5"></label>
@@ -6343,7 +6352,7 @@ window.Planer = (function () {
     const evSize = r => r <= 0 ? 0.6 : r === 1 ? 0.9 : r <= 3 ? 1.3 : r <= 6 ? 1.7 : 2.2;                  // rozmiar znacznika zależy od liczby powtórzeń w kolejnych dniach
     const dmy = iso => iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : "";
     let chart = null, chartInfo = null, chartReq = 0;
-    function chartDestroy() { if (chart) { try { chart.remove(); } catch (x) {} chart = null; } }
+    function chartDestroy() { popDestroy(); cctx = null; if (chart) { try { chart.remove(); } catch (x) {} chart = null; } }
     function zoneBand(lo, hi, rgb, label, strong) {                                                         // strefa jako pas na całą szerokość wykresu
         const prim = { series: null, attached(a) { this.series = a.series; }, detached() { this.series = null; }, updateAllViews() {}, paneViews() { return [view]; } };
         const view = { zOrder: () => "bottom", renderer: () => ({ draw() {}, drawBackground(target) {
@@ -6421,7 +6430,7 @@ window.Planer = (function () {
             const evs = journalEvents(p.trades);
             const scKey = zones.some(z => z.l.score != null) ? '<div class="plx-map-key" id="plx-score-key"><b>Kolor strefy = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>powyżej 0 – 2</span><span><i style="background:var(--text-muted)"></i>0</span><span>mocniejsze tło i pasek = jest pozycja</span></div>' : "";
             el.innerHTML = '<div class="plx-chart-bar"><b>Wykres</b>' + [["1d", "1D"], ["1w", "1W"], ["4h", "4H"]].map(a => '<button type="button" class="sd-chip' + (a[0] === tf ? " sd-on sd-long" : "") + '" data-plx-tf="' + a[0] + '">' + a[1] + "</button>").join("") + '<span class="db-help" id="plx-chart-sub"></span></div>' +
-                '<div id="plx-chart" class="plx-chart"><div class="db-help">Wczytuję świece…</div></div><div class="plx-hover" id="plx-hover"></div>' +
+                '<div id="plx-chart" class="plx-chart"><div class="db-help">Wczytuję świece…</div></div><div class="plx-hover" id="plx-hover"></div><div class="plx-pop" id="plx-pop" hidden></div>' +
                 '<div class="plx-map-key" id="plx-lkey"><span><b style="color:' + CH.buy + '">▲</b> zakup</span><span><b style="color:' + CH.long + '">▼</b> sprzedaż z zyskiem</span><span><b style="color:' + CH.short + '">▼</b> sprzedaż ze stratą</span><span><i style="background:' + CH.avg + ';height:4px"></i>cena średnia</span><span><i style="background:' + CH.price + ';height:2px"></i>kurs</span><span><i style="background:' + CH.sl + ';height:2px"></i>SL</span><span><i style="background:' + CH.tp + ';height:2px"></i>TP</span></div>' + scKey +
                 '<div class="plx-map-list" id="plx-zlist">' + zoneRows(zones, px, m) + "</div>" +
                 (evs.length ? '<div class="plx-evk" id="plx-ev-key"><b>Dziennik transakcji – zdarzenia</b> (pas pod wykresem: znacznik w dniu pierwszego wystąpienia, rozmiar = liczba powtórzeń w kolejnych dniach)<div>' +
@@ -6431,6 +6440,118 @@ window.Planer = (function () {
         }
         const nb = $("#plx-note"); if (nb) nb.innerHTML = candleNoteHtml(p, zones, w, lb);
     }
+    // ---------- szczegóły po kliknięciu znacznika: transakcja, dzień na świecach 15-minutowych, moment wejścia / sprzedaży / TP / SL ----------
+    let popChart = null, popReq = 0, cctx = null;
+    function popDestroy() { if (popChart) { try { popChart.remove(); } catch (x) {} popChart = null; } }
+    function popClose() { popReq++; popDestroy(); const el = $("#plx-pop"); if (el) { el.hidden = true; el.innerHTML = ""; } }
+    const hmIn = (ts, tz) => new Intl.DateTimeFormat("pl-PL", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(ts * 1000);
+    const popHead = (title, sub) => '<div class="plx-pop-h"><div><b>' + title + '</b><div class="db-help">' + sub + '</div></div><button type="button" class="hp-btn" data-plx-popclose>✕</button></div>';
+    document.addEventListener("click", e => {
+        const c = e.target && e.target.closest ? e.target.closest("[data-plx-popclose]") : null; if (c) { popClose(); return; }
+        const o = e.target && e.target.closest ? e.target.closest("[data-plx-open]") : null; if (o) openPop(o.dataset.plxOpen);
+    });
+    function openPop(id) {
+        const p = st.detail; if (!p || !$("#plx-pop")) return;
+        const kind = id.slice(0, 1), key = id.slice(2);
+        if (kind === "e") { popEvent(+key); return; }
+        const t = (p.trades || []).find(x => String(x.id) === key); if (t) popTrade(kind, t, p);
+    }
+    function ptXY(m) { if (!m || !chart) return null; const x = chart.timeScale().timeToCoordinate(m.time), y = m.series.priceToCoordinate(m.price); return x == null || y == null ? null : { x: x, y: y + m.dy }; }
+    function nearPt(pt) {                                                  // zapas, gdy biblioteka nie poda hoveredObjectId: najbliższy znacznik w promieniu 16 px
+        let best = "", bd = 16 * 16; if (!cctx) return best;
+        Object.keys(cctx.pts).forEach(id => { const q = ptXY(cctx.pts[id]); if (!q) return; const d = (q.x - pt.x) * (q.x - pt.x) + (q.y - pt.y) * (q.y - pt.y); if (d < bd) { bd = d; best = id; } });
+        return best;
+    }
+    function popEvent(i) {
+        const el = $("#plx-pop"), e = cctx && cctx.evs[i]; if (!el || !e) return;
+        popReq++; popDestroy(); el.hidden = false;
+        const rows = e.items.map(x => { const k = x.t.exit_reason === e.label && x.date === x.t.sell_date ? "s" : "b";
+            return "<tr><td>" + dmy(x.date) + "</td><td>#" + x.t.id + "</td><td>" + (k === "s" ? "sprzedaż " + price(x.t.sell_price) : "zakup " + price(x.t.buy_price)) + '</td><td><button type="button" class="hp-btn" data-plx-open="' + k + ":" + x.t.id + '">Pokaż dzień</button></td></tr>'; }).join("");
+        el.innerHTML = popHead('<span style="color:' + evColor(e.label) + '">●</span> ' + esc(e.label), "pierwszy raz " + dmy(e.first) + " · " + (e.later ? "powtórzeń w kolejnych dniach: " + e.later : "bez powtórzeń w kolejnych dniach") + " · razem " + e.total) +
+            '<div class="hp-table-wrap"><table class="hp-table"><thead><tr><th>Data</th><th>Transakcja</th><th>Cena</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    async function popTrade(kind, t, p) {
+        const pf = v => v == null || !isFinite(v) ? "—" : Number(v).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(v) >= 10 ? 2 : 4 });   // ceny w oknie dnia: 2 miejsca od 10, inaczej do 4
+        const el = $("#plx-pop"); if (!el) return;
+        const sell = kind === "s", d = sell ? t.sell_date : t.buy_date, long = t.side !== "SHORT", my = ++popReq, ent = t.buy_price, sl = t.sl, tp = t.tp, sp = t.sell_price;
+        popDestroy(); el.hidden = false;
+        const rel = v => v && ent ? " (" + spct((v / ent - 1) * 100, 1) + ")" : "";
+        const F = (k, v) => v ? "<div><span>" + k + "</span>" + v + "</div>" : "";
+        const flags = [t.tranche_type, t.last_15_min ? "ostatni kwadrans" : "", t.news_event ? "zdarzenie newsowe" : ""].filter(Boolean).map(esc).join(" · ");
+        el.innerHTML = popHead((sell ? '<span style="color:' + ((t.return_pct || 0) >= 0 ? CH.long : CH.short) + '">▼ Sprzedaż</span>' : '<span style="color:' + CH.buy + '">' + (long ? "▲ Zakup" : "▼ Short") + "</span>") + " #" + t.id + " · " + esc(p.ticker), dmy(d) + (!sell && t.buy_time ? " " + esc(t.buy_time) + " (czas PL)" : "") + " · " + (long ? "LONG" : "SHORT") + " ×" + num(t.leverage, 2).replace(",00", "")) +
+            '<div class="plx-pop-f">' + F("Cena zakupu", pf(ent)) + F("Cena sprzedaży", sell ? pf(sp) : "") + F("Powód wyjścia", sell && t.exit_reason ? esc(t.exit_reason) : "") + F("Rodzaj / flagi", flags) +
+            F("Zaangażowano", pctA(t.invested_pct, p.money, 2)) + F("SL transakcji", sl ? pf(sl) + rel(sl) : "brak") + F("TP transakcji", tp ? pf(tp) + rel(tp) : "brak") +
+            F("Wynik", t.return_pct != null ? '<b style="color:' + pnlCol(t.return_pct) + '">' + spct(t.return_pct, 1) + "</b> " + (t.status === "OPEN" ? "(otwarta)" : "(zamknięta)") : "") + "</div>" +
+            '<div id="plx-pop-chart" class="plx-pop-chart"><div class="db-help">Wczytuję świece 15-minutowe z ' + dmy(d) + "…</div></div><div id=\"plx-pop-sum\" class=\"plx-pop-sum\"></div>";
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        const box = $("#plx-pop-chart"), sumEl = $("#plx-pop-sum"), stale = () => my !== popReq || $("#plx-pop-chart") !== box;
+        let j, al = [];
+        try { const r = await Promise.all([api("/api/candles/day?ticker=" + encodeURIComponent(p.ticker) + "&date=" + encodeURIComponent(d)), api("/api/alerts/history").catch(() => [])]); j = r[0]; al = Array.isArray(r[1]) ? r[1] : []; }
+        catch (e) { if (!stale()) box.innerHTML = '<div class="plx-warn">Nie udało się pobrać świec: ' + esc(e.message || e) + "</div>"; return; }
+        if (stale()) return;
+        const bars = (j.bars || []).filter(b => b && b.o != null), n = bars.length, tz = j.timezone || "UTC", step = j.tf === "1h" ? 3600 : 900;
+        if (!n) { box.innerHTML = '<div class="plx-warn">' + esc(j.note || "Brak świec śróddziennych dla tego dnia.") + "</div>"; return; }
+        if (typeof LightweightCharts === "undefined") { box.innerHTML = '<div class="plx-warn">Biblioteka wykresów nie została wczytana.</div>'; return; }
+        const notes = []; if (j.note) notes.push(j.note);
+        const touch = (from, f) => { for (let i = Math.max(0, from); i < n; i++) if (f(bars[i])) return i; return -1; };
+        // moment wejścia (godzina zakupu jest zapisana w czasie polskim); przy sprzedaży ten sam dzień co zakup też pokazuje wejście
+        const entryBar = () => {
+            if (t.buy_time && /^\d{1,2}:\d{2}/.test(t.buy_time)) { const a = t.buy_time.split(":").map(Number), ts = localUnix(t.buy_date, a[0], a[1], 0, "Europe/Warsaw"); let k = -1;
+                for (let i = 0; i < n; i++) if (bars[i].t <= ts) k = i;
+                if (k < 0) { notes.push("Godzina zakupu " + t.buy_time + " (PL) jest przed otwarciem sesji - zaznaczam pierwszą świecę."); return 0; }
+                if (ts >= bars[n - 1].t + step) notes.push("Godzina zakupu " + t.buy_time + " (PL) jest po zamknięciu sesji - zaznaczam ostatnią świecę.");
+                return k; }
+            const k = touch(0, b => b.l <= ent && ent <= b.h); notes.push("Godzina zakupu nie jest zapisana - zaznaczam pierwszą świecę, w której cena dotknęła ceny zakupu."); return k < 0 ? 0 : k;
+        };
+        const ei = t.buy_date === d ? entryBar() : -1;
+        let mi = ei;
+        if (sell) {
+            mi = sp ? touch(Math.max(0, ei), b => b.l <= sp && sp <= b.h) : -1;
+            notes.push(mi >= 0 ? "Godzina sprzedaży nie jest zapisana - zaznaczam pierwszą " + (ei >= 0 ? "po wejściu " : "") + "świecę, w której cena dotknęła ceny sprzedaży." : "Cena sprzedaży leży poza zakresem notowań tego dnia (np. cena CFD albo sprzedaż po sesji).");
+        }
+        const from0 = sell ? Math.max(0, ei) : mi, tpI = tp ? touch(from0, b => long ? b.h >= tp : b.l <= tp) : -1, slI = sl ? touch(from0, b => long ? b.l <= sl : b.h >= sl) : -1;
+        // alerty bota z tego dnia (sprawdzanie co ok. 15 min)
+        const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz }), alerts = [];
+        al.filter(a => a.ticker === p.ticker && /Take Profit|Stop Loss/.test(a.alert_type || "")).forEach(a => {
+            const raw = String(a.triggered_at || ""), ts = Math.floor(new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : raw + "Z").getTime() / 1000); if (!isFinite(ts) || ymd.format(ts * 1000) !== d) return;
+            let k = -1; for (let i = 0; i < n; i++) if (bars[i].t <= ts) k = i; if (k >= 0) alerts.push({ i: k, label: /Take/.test(a.alert_type) ? "TP" : "SL", at: hmIn(ts, tz) });
+        });
+        const fT = ts => hmIn(ts, tz), cols = { tp: CH.tp, sl: CH.sl };
+        const mk = [];
+        if (sell && ei >= 0) mk.push({ time: bars[ei].t, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: CH.buy, size: 1.3, text: "wejście " + num(ent, 2) });
+        if (mi >= 0) mk.push(sell ? { time: bars[mi].t, position: long ? "aboveBar" : "belowBar", shape: long ? "arrowDown" : "arrowUp", color: (t.return_pct || 0) >= 0 ? CH.long : CH.short, size: 1.6, text: "sprzedaż " + num(sp, 2) }
+            : { time: bars[mi].t, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: CH.buy, size: 1.6, text: "wejście " + num(ent, 2) });
+        if (tpI >= 0) mk.push({ time: bars[tpI].t, position: "aboveBar", shape: "circle", color: cols.tp, size: 1.3, text: "TP" });
+        if (slI >= 0) mk.push({ time: bars[slI].t, position: "belowBar", shape: "circle", color: cols.sl, size: 1.3, text: "SL" });
+        alerts.forEach(a => mk.push({ time: bars[a.i].t, position: "aboveBar", shape: "square", color: "#89b4fa", size: 1, text: "alert " + a.label + " " + a.at }));
+        mk.sort((a, b) => a.time - b.time);
+        const dHi = Math.max.apply(null, bars.map(b => b.h)), dLo = Math.min.apply(null, bars.map(b => b.l)), nearD = v => v > 0 && v >= dLo * 0.94 && v <= dHi * 1.06, far = [];
+        box.innerHTML = "";
+        popChart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: "#848e9c", fontSize: 11 },
+            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } }, rightPriceScale: { borderColor: "rgba(132,142,156,0.25)", scaleMargins: { top: 0.14, bottom: 0.1 } },
+            timeScale: { borderColor: "rgba(132,142,156,0.25)", timeVisible: true, secondsVisible: false, rightOffset: 2, tickMarkFormatter: ts => fT(ts) }, localization: { timeFormatter: ts => fT(ts) }, crosshair: { mode: 0 } });
+        const lv = [ent, sell ? sp : null, sl, tp].filter(nearD);
+        const cs = popChart.addCandlestickSeries({ upColor: CH.long, downColor: CH.short, borderUpColor: CH.long, borderDownColor: CH.short, wickUpColor: CH.long, wickDownColor: CH.short, priceLineVisible: false,
+            priceFormat: { type: "price", precision: dLo >= 10 ? 2 : dLo >= 1 ? 3 : 4, minMove: dLo >= 10 ? 0.01 : dLo >= 1 ? 0.001 : 0.0001 },
+            autoscaleInfoProvider: orig => { const r = orig(); if (r && r.priceRange && lv.length) { r.priceRange.minValue = Math.min(r.priceRange.minValue, Math.min.apply(null, lv)); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, Math.max.apply(null, lv)); } return r; } });
+        cs.setData(bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+        const PL = (v, color, title, style, wd) => { if (!(v > 0)) return; if (!nearD(v)) { far.push(title + " " + pf(v)); return; } cs.createPriceLine({ price: v, color: color, lineWidth: wd, lineStyle: style, axisLabelVisible: true, title: title }); };
+        PL(ent, CH.buy, "zakup", 0, 2); if (sell) PL(sp, (t.return_pct || 0) >= 0 ? CH.long : CH.short, "sprzedaż", 0, 2); PL(sl, CH.sl, "SL", 2, 1); PL(tp, CH.tp, "TP", 2, 1);
+        cs.setMarkers(mk);
+        popChart.timeScale().fitContent();
+        // jak kurs zachował się po wejściu / sprzedaży do końca sesji
+        const ref = sell ? sp : ent, f0 = Math.max(0, mi), seg = bars.slice(f0), hi = seg.reduce((a, b) => b.h > a.h ? b : a, seg[0]), lo = seg.reduce((a, b) => b.l < a.l ? b : a, seg[0]), last = bars[n - 1];
+        const cl = v => '<span class="' + (v >= 0 ? "g" : "b") + '">' + spct(v, 1) + "</span>", mv = v => ref ? cl((v / ref - 1) * 100) : "";
+        const live = Date.now() / 1000 < last.t + step && ymd.format(Date.now()) === d;
+        const dayLine = "Sesja " + dmy(d) + ": otwarcie " + pf(bars[0].o) + " · max " + pf(dHi) + " · min " + pf(dLo) + " · " + (live ? "ostatnia cena (sesja trwa)" : "zamknięcie") + " " + pf(last.c) + " (" + j.tf.toUpperCase() + ", czas giełdy " + esc(tz) + ")";
+        const lvl = (nm, v, i, col) => v ? "<br>" + nm + " " + pf(v) + rel(v) + ": " + (i >= 0 ? '<b style="color:' + col + '">dotknięty o ' + fT(bars[i].t) + "</b>" + (!sell && i === mi ? " (w świecy wejścia - kolejność nieznana)" : "") : "niedotknięty tego dnia") : "";
+        sumEl.innerHTML = "<b>" + dayLine + "</b>" + (ref && mi >= 0 ? "<br>" + (sell ? "Po sprzedaży" : "Po wejściu") + " (od " + fT(bars[f0].t) + ") do końca sesji, względem ceny " + (sell ? "sprzedaży" : "zakupu") + " " + pf(ref) + ": maks. " + mv(hi.h) + " (" + fT(hi.t) + "), min " + mv(lo.l) + " (" + fT(lo.t) + "), " + (live ? "ostatnia " : "zamknięcie ") + mv(last.c) : "") +
+            lvl("TP", tp, tpI, CH.tp) + lvl("SL", sl, slI, CH.sl) + (alerts.length ? "<br>Alerty bota: " + alerts.map(a => a.label + " o " + a.at).join(", ") + " (sprawdzanie co ok. 15 min)" : "") +
+            (far.length ? '<br><span class="db-help">Poza zakresem wykresu dnia: ' + esc(far.join(", ")) + ".</span>" : "") + (notes.length ? '<br><span class="db-help">' + notes.map(esc).join(" ") + "</span>" : "");
+        popInfo = { kind: kind, id: t.id, date: d, tf: j.tf, bars: n, markers: mk.map(m => m.text), entryIdx: sell ? (ei >= 0 ? ei : null) : mi, saleIdx: sell ? mi : null, tpIdx: tpI, slIdx: slI, alerts: alerts.length, entryTime: mi >= 0 ? fT(bars[mi].t) : null };
+    }
+    let popInfo = null;
     async function buildChart(p, s, zones, evs, tf) {
         const box = $("#plx-chart"); if (!box) return;
         const my = ++chartReq, stale = () => my !== chartReq || $("#plx-chart") !== box, sub = $("#plx-chart-sub"), px = s.price, trades = p.trades || [];
@@ -6468,16 +6589,18 @@ window.Planer = (function () {
             candle.createPriceLine({ price: v, color: color, lineWidth: wd, lineStyle: style, axisLabelVisible: true, title: title }); titles.push(title); };
         PL(s.avg_price, CH.avg, "średnia", 0, 3); PL(px, CH.price, "kurs", 2, 1); PL(s.sl, CH.sl, "SL", 2, 2); PL(s.tp, CH.tp, "TP", 2, 2);
         // zakupy i sprzedaże na świecach
-        const mk = [], dayInfo = {}, note = (t, x) => { (dayInfo[t] = dayInfo[t] || []).push(x); }, showPrice = trades.length <= 6;
+        const pts = {}, mk = [], dayInfo = {}, note = (t, x) => { (dayInfo[t] = dayInfo[t] || []).push(x); }, showPrice = trades.length <= 6;
         let skipped = 0, buys = 0, sells = 0;
         trades.forEach(t => {
             const i = barIdx(bars, tf, tz, t.buy_date, t.buy_time); if (i < 0) { skipped++; return; }
             const long = t.side !== "SHORT", bt = bars[i].t; buys++;
-            mk.push({ time: bt, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: CH.buy, size: 1.2, text: showPrice ? num(t.buy_price, pr) : "" });
+            mk.push({ id: "b:" + t.id, time: bt, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: CH.buy, size: 1.2, text: showPrice ? num(t.buy_price, pr) : "" });
+            pts["b:" + t.id] = { time: bt, series: candle, price: long ? bars[i].l : bars[i].h, dy: long ? 12 : -12 };
             note(bt, '<span style="color:' + CH.buy + '">' + (long ? "▲ Zakup " : "▼ Short ") + "</span>" + price(t.buy_price) + " (#" + t.id + (t.tranche_type ? ", " + esc(t.tranche_type) : "") + (t.last_15_min ? ", ostatni kwadrans" : "") + ")");
             if (t.sell_date && t.status !== "OPEN") { const k = barIdx(bars, tf, tz, t.sell_date, null);
                 if (k >= 0) { const col = (t.return_pct || 0) >= 0 ? CH.long : CH.short; sells++;
-                    mk.push({ time: bars[k].t, position: long ? "aboveBar" : "belowBar", shape: long ? "arrowDown" : "arrowUp", color: col, size: 1, text: "" });
+                    mk.push({ id: "s:" + t.id, time: bars[k].t, position: long ? "aboveBar" : "belowBar", shape: long ? "arrowDown" : "arrowUp", color: col, size: 1, text: "" });
+                    pts["s:" + t.id] = { time: bars[k].t, series: candle, price: long ? bars[k].h : bars[k].l, dy: long ? -12 : 12 };
                     note(bars[k].t, '<span style="color:' + col + '">' + (long ? "▼ Sprzedaż " : "▲ Pokrycie ") + "</span>#" + t.id + (t.sell_price ? " po " + price(t.sell_price) : "") + (t.return_pct != null ? " (" + spct(t.return_pct, 1) + ")" : "") + (t.exit_reason ? ", " + esc(t.exit_reason) : "")); } }
         });
         mk.sort((a, b) => a.time - b.time); candle.setMarkers(mk);
@@ -6488,7 +6611,8 @@ window.Planer = (function () {
             const ser = chart.addLineSeries({ priceScaleId: "plxev", color: "rgba(0,0,0,0)", lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false,
                 autoscaleInfoProvider: () => ({ priceRange: { minValue: -0.6, maxValue: nl - 0.4 } }) });
             ser.setData([{ time: bars[i].t, value: nl - 1 - idx }]);
-            ser.setMarkers([{ time: bars[i].t, position: "inBar", shape: "circle", color: evColor(e.label), size: evSize(e.later), text: e.total > 1 ? "×" + e.total : "" }]);
+            ser.setMarkers([{ id: "e:" + idx, time: bars[i].t, position: "inBar", shape: "circle", color: evColor(e.label), size: evSize(e.later), text: e.total > 1 ? "×" + e.total : "" }]);
+            pts["e:" + idx] = { time: bars[i].t, series: ser, price: nl - 1 - idx, dy: 0 };
             note(bars[i].t, '<span style="color:' + evColor(e.label) + '">● ' + esc(e.label) + "</span> – pierwszy raz, " + (e.later ? e.later + " powtórzeń w kolejnych dniach" : "bez powtórzeń w kolejnych dniach"));
             lanes.push({ label: e.label, first: e.first, later: e.later, total: e.total, size: evSize(e.later), color: evColor(e.label) });
         });
@@ -6504,6 +6628,13 @@ window.Planer = (function () {
             const b = param && param.time != null ? byT[param.time] : null;
             if (!b) { h.innerHTML = idle(); return; }
             h.innerHTML = "<b>" + (tf === "4h" ? fD.format(b.t * 1000) + " " + fT.format(b.t * 1000) : fD.format(b.t * 1000)) + "</b> · O " + price(b.o) + " · H " + price(b.h) + " · L " + price(b.l) + " · C " + price(b.c) + (dayInfo[b.t] ? "<br>" + dayInfo[b.t].join("<br>") : "");
+        });
+        cctx = { evs: evs, pts: pts, tz: tz };
+        chart.subscribeClick(param => {
+            if (!param || !param.point) return;
+            let id = param.hoveredObjectId != null ? String(param.hoveredObjectId) : "";
+            if (!/^[bse]:/.test(id)) id = nearPt(param.point);
+            if (id) openPop(id);
         });
         if (sub) sub.textContent = n + " świec" + (out.length ? " · poza zakresem wykresu: " + out.join(", ") : "") + (skipped ? " · " + skipped + " transakcji starszych niż wczytane świece" : "");
         chartInfo = { tf: tf, bars: n, buys: buys, sells: sells, skipped: skipped, zones: zinfo, lines: titles, outOfRange: out, lanes: lanes, avg: s.avg_price || null, markers: mk.length };
@@ -6638,7 +6769,9 @@ window.Planer = (function () {
     function onTradeAdded() { clearTradeBanner(); const m = document.getElementById("planner-module"); if (m && m.style.display === "block") load(); }
     document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-plan]"); if (t) { e.preventDefault(); if (typeof openModule === "function") openModule("planner-module", "Planer"); openPlan(t.dataset.plan); } });
 
-    return { chartInfo: () => chartInfo, open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
+    return { chartInfo: () => chartInfo, popInfo: () => popInfo, openPop: id => openPop(id),
+        markerPoint: id => cctx && cctx.pts[id] ? ptXY(cctx.pts[id]) : null,
+        open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
              openPlan: openPlan, openFor: openFor, saveNote: saveNote, closePlan: closePlan, reopenPlan: reopenPlan, deletePlan: deletePlan, goTrades: goTrades, onTradeAdded: onTradeAdded,
              clearTradeBanner: clearTradeBanner, toast: toast };
 })();
