@@ -408,6 +408,32 @@
         .plx-pop-sum { margin-top: 8px; font-size: .86em; line-height: 1.55; }
         .plx-pop-sum .g { color: var(--success); } .plx-pop-sum .b { color: var(--danger); }
         @media (max-width: 640px) { .plx-pop-chart { height: 240px; } }
+        .plx-ax-c { min-width: 360px; width: 40%; }
+        .plx-hax { position: relative; width: 100%; user-select: none; }
+        .plx-hax-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--border-color); border-radius: 2px; }
+        .plx-hax-band { position: absolute; height: 12px; border-radius: 4px; box-sizing: border-box; border: 1px solid; min-width: 4px; }
+        .plx-hax-band.in { outline: 2px solid rgba(255,255,255,.35); }
+        .plx-hax-px { position: absolute; width: 0; height: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid var(--text-main); }
+        .plx-hax-avg { position: absolute; width: 3px; height: 16px; margin-left: -1px; background: #2f80ff; border-radius: 2px; }
+        .plx-hax-sl, .plx-hax-tp { position: absolute; width: 2px; height: 14px; margin-left: -1px; }
+        .plx-hax-sl { background: #f6465d; } .plx-hax-tp { background: #0ecb81; }
+        .plx-hax-l { position: absolute; white-space: nowrap; font-size: 11px; line-height: 14px; }
+        @media (max-width: 760px) {                                  /* telefon: wiersz planu jako karta (spółka | sytuacja, oś na całą szerokość, budżet | szczegóły) */
+            .plx-table thead { display: none; } .plx-table, .plx-table tbody { display: block; width: 100%; }
+            .plx-table tr.plx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding: 12px 4px; border-bottom: 1px solid var(--border-color); }
+            .plx-table tr.plx-row td { display: block; border: 0; padding: 0; min-width: 0; max-width: none; }
+            .plx-table tr.plx-row td.plx-ax-c { grid-column: 1 / -1; width: auto; padding: 2px 0; }
+            .plx-table tr.plx-row td:last-child { text-align: right; align-self: end; }
+        }
+        .plx-warnb { border: 1px solid #f0883e; background: rgba(240,136,62,.1); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: .9em; }
+        .plx-warnb.high { border-color: #f6465d; background: rgba(246,70,93,.1); }
+        .plx-setp { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg-card); }
+        .plx-setp[hidden] { display: none; }
+        .plx-setp-r { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+        .plx-setp-r input { width: 130px; }
+        .plx-setp-i { font-size: .86em; line-height: 1.55; margin: 6px 0; }
+        .plx-setp-i .bad { color: var(--danger); font-weight: 700; }
+        .plx-chart.plx-pick { cursor: crosshair; outline: 2px dashed var(--accent); outline-offset: 2px; }
         .plx-evk { margin-top: 8px; font-size: .8em; color: var(--text-muted); }
         .plx-evk > div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 3px; }
         .plx-evk i { display: inline-block; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
@@ -1504,6 +1530,7 @@
             <div class="dbx-panel-head">
                 <div><h3>Plany inwestycyjne</h3><div class="db-help">Plan tworzy się automatycznie przy pierwszej transakcji spółki i obejmuje wszystkie jej strefy z Form. Budżet w % kapitału i w walucie spółki, według limitów rodzaju spółki (Baza danych → Serwis).</div></div>
             </div>
+            <div id="plx-baskets"></div>
             <div class="plx-bar">
                 <div class="plx-seg" id="plx-filter">
                     <button type="button" data-f="open" class="on" onclick="Planer.setFilter('open')" title="Plany, w których wykonano już co najmniej jedno zagranie (transakcję)">Otwarte <span class="plx-n"></span></button>
@@ -1515,7 +1542,7 @@
             </div>
             <div class="hp-table-wrap">
                 <table class="hp-table dbx-table plx-table">
-                    <thead><tr><th>Spółka</th><th>Sytuacja</th><th>Strefy i budżety</th><th>Budżet spółki</th><th></th></tr></thead>
+                    <thead><tr><th>Spółka</th><th>Sytuacja</th><th>Oś cen</th><th>Budżet spółki</th><th></th></tr></thead>
                     <tbody id="plx-tbody"><tr><td colspan="5" class="hp-empty">Ładowanie…</td></tr></tbody>
                 </table>
             </div>
@@ -6134,7 +6161,7 @@ window.Planer = (function () {
         try {
             const d = await api("/api/planner/plans?status=all");           // jedno zapytanie; filtry liczone w przeglądarce
             if (my !== st.seq) return;
-            st.all = d.plans; syncBar(); render();
+            st.all = d.plans; st.baskets = d.baskets || []; syncBar(); render();
             if (st.all.some(p => p.phase === "OPEN")) loadSit();
         } catch (e) { if (my === st.seq) tb.innerHTML = '<tr><td colspan="5" class="hp-empty plx-err">' + esc(e.message) + "</td></tr>"; }
     }
@@ -6142,7 +6169,8 @@ window.Planer = (function () {
         const c = p.company, max = c.max_pct, m = p.money;
         if (max == null) return '<div class="plx-bud">' + pctA(c.used_pct, m) + ' <small>bez limitu</small></div>';
         const used = Math.min(100, Math.max(0, (c.used_pct || 0) / max * 100)), res = Math.min(100 - used, Math.max(0, (p.reserved_pct || 0) / max * 100));
-        return '<div class="plx-bud">' + pctA(c.used_pct, m) + ' <small>z ' + pct(max) + (amt(max, m) ? " (" + amt(max, m) + ")" : "") + '</small><div class="plx-track"><div class="plx-fill ' + ((c.used_pct || 0) > max ? "over" : "") + '" style="width:' + used + '%"></div><div class="plx-fill res" style="left:' + used + '%;width:' + res + '%"></div></div></div>';
+        const peers = c.issuer_peers && c.issuer_peers.length ? '<div class="db-help" title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet">łącznie z ' + c.issuer_peers.map(x => esc(x.ticker) + " " + pct(x.used_pct, 1)).join(", ") + "</div>" : "";
+        return '<div class="plx-bud">' + peers + pctA(c.used_pct, m) + ' <small>z ' + pct(max) + (amt(max, m) ? " (" + amt(max, m) + ")" : "") + '</small><div class="plx-track"><div class="plx-fill ' + ((c.used_pct || 0) > max ? "over" : "") + '" style="width:' + used + '%"></div><div class="plx-fill res" style="left:' + used + '%;width:' + res + '%"></div></div></div>';
     }
     // ---------- Sytuacja planu (GET /api/planner/situation): czy kurs jest w strefie, jak reaguje, czy niżej jest strefa i czy zostaje budżet ----------
     st.sit = st.sit || {};
@@ -6190,8 +6218,66 @@ window.Planer = (function () {
         box.innerHTML = sitPanel(s);
         if (!s) { try { const d = await api("/api/planner/situation?plan_id=" + st.detail.id); s = (d.items || [])[0]; if (s) st.sit[s.plan_id] = s; } catch (e) { s = { error: e.message }; } const b2 = $("#plx-sit"); if (b2) b2.innerHTML = sitPanel(s); }
     }
+    // ---------- oś pozioma planu w liście: kurs, średnia cena zakupu, SL, TP oraz najbliższa strefa w górę i w dół (skala logarytmiczna) ----------
+    const cp = v => num(v, v >= 1000 ? 0 : v >= 100 ? 1 : 2);
+    function axisLayout(items, W) {                                                    // etykiety w rzędach bez nakładania; W = szacowana szerokość osi w px
+        const cw = 6.3 / W * 100, ends = [], out = [];
+        items.slice().sort((a, b) => a.x - b.x).forEach(it => {
+            const w = Math.max(it.text.length * cw, 4), left = Math.min(Math.max(it.x - w / 2, 0), Math.max(100 - w, 0));
+            let r = 0; while (r < 3 && ends[r] != null && ends[r] + 1.2 > left) r++;
+            ends[r] = Math.max(ends[r] == null ? 0 : ends[r], left + w); out.push(Object.assign({}, it, { left: left, row: r }));
+        });
+        return { items: out, rows: ends.length };
+    }
+    function axisModel(p) {
+        const s = p.summary || {}, px = s.price; if (!(px > 0)) return null;
+        const zs = (p.legs || []).filter(l => !l.missing && l.start != null && l.end != null).map(l => ({ lo: Math.min(l.start, l.end), hi: Math.max(l.start, l.end), side: l.side, score: l.score }));
+        const inZ = zs.find(z => px >= z.lo && px <= z.hi) || null;
+        const up = zs.filter(z => z.lo > px).sort((a, b) => a.lo - b.lo)[0] || null, dn = zs.filter(z => z.hi < px).sort((a, b) => b.hi - a.hi)[0] || null;
+        const near = v => v > 0 && v >= px / 1.6 && v <= px * 1.6;                      // dalsze poziomy rysujemy na brzegu osi ze strzałką
+        const vals = [px];
+        [s.avg_price, s.sl, s.tp].forEach(v => { if (near(v)) vals.push(v); });
+        [inZ, up, dn].forEach(z => { if (z) { if (near(z.lo)) vals.push(z.lo); if (near(z.hi)) vals.push(z.hi); } });
+        const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+        let a = Math.log(lo), b = Math.log(hi); const pad = Math.max((b - a) * 0.05, 0.004); a -= pad; b += pad;
+        const xp = v => Math.min(100, Math.max(0, (Math.log(Math.max(v, 1e-9)) - a) / (b - a) * 100));
+        return { s: s, px: px, inZ: inZ, up: up, dn: dn, xp: xp, near: near, rel: v => spct((v / px - 1) * 100, 1) };
+    }
+    function axisHtml(p) {
+        const m = axisModel(p); if (!m) return '<span class="db-help">brak kursu</span>';
+        const s = m.s, px = m.px, xp = m.xp, rgb = z => SC_RGB(z.score, z.side);
+        const bands = [], marks = [], top = [], bot = [];
+        const zoneBand = (z, kind, label) => {
+            const x1 = xp(z.lo), x2 = xp(z.hi), c = rgb(z), text = label + " " + cp(z.lo) + "–" + cp(z.hi) + (kind === "in" ? "" : " (" + m.rel(kind === "up" ? z.lo : z.hi) + ")");
+            bands.push('<i class="plx-hax-band ' + kind + '" style="left:' + x1 + "%;width:" + Math.max(x2 - x1, 0.8) + "%;background:rgba(" + c + ",.28);border-color:rgba(" + c + ',.95)" title="' + esc(text + (z.score != null ? " · Score " + num(z.score, 1) : "")) + '"></i>');
+            bot.push({ x: (x1 + x2) / 2, text: text, color: "rgb(" + c + ")" });
+        };
+        if (m.inZ) zoneBand(m.inZ, "in", "w strefie");
+        if (m.up) zoneBand(m.up, "up", "▲");
+        if (m.dn) zoneBand(m.dn, "dn", "▼");
+        marks.push('<i class="plx-hax-px" style="left:' + xp(px) + '%" title="Kurs ' + esc(price(px)) + '"></i>');
+        top.push({ x: xp(px), text: "kurs " + cp(px), color: "var(--text-main)" });
+        const lvl = (v, cls, name, color) => {
+            if (!(v > 0)) return;
+            const out = !m.near(v), x = out ? (v > px ? 100 : 0) : xp(v), text = name + " " + cp(v) + " (" + m.rel(v) + ")" + (out ? (v > px ? " ▶" : " ◀") : "");
+            if (!out) marks.push('<i class="' + cls + '" style="left:' + x + '%" title="' + esc(name + " " + price(v)) + '"></i>');
+            (cls === "plx-hax-avg" ? top : bot).push({ x: x, text: text, color: color });
+        };
+        lvl(s.avg_price, "plx-hax-avg", "śr.", "#2f80ff"); lvl(s.sl, "plx-hax-sl", "SL", "#f6465d"); lvl(s.tp, "plx-hax-tp", "TP", "#0ecb81");
+        const W = window.innerWidth <= 760 ? Math.max(window.innerWidth - 36, 280) : 380, lt = axisLayout(top, W), lb = axisLayout(bot, W), RH = 14, ytop = Math.max(lt.rows, 1) * RH + 12, H = ytop + 12 + Math.max(lb.rows, 1) * RH + 2;
+        const lab = (it, y) => '<span class="plx-hax-l" style="left:' + it.left + "%;top:" + y + "px;color:" + it.color + '">' + esc(it.text) + "</span>";
+        return '<div class="plx-hax" style="height:' + H + 'px"><div class="plx-hax-line" style="top:' + ytop + 'px"></div>' +
+            bands.map(b => b.replace('style="', 'style="top:' + (ytop - 5) + 'px;')).join("") +
+            marks.map(mk => mk.replace('style="', 'style="top:' + (mk.indexOf("plx-hax-px") > 0 ? ytop - 9 : mk.indexOf("plx-hax-avg") > 0 ? ytop - 7 : ytop - 6) + 'px;')).join("") +
+            lt.items.map(it => lab(it, ytop - 10 - (it.row + 1) * RH)).join("") + lb.items.map(it => lab(it, ytop + 10 + it.row * RH)).join("") + "</div>";
+    }
+    function basketsHtml() {
+        return (st.baskets || []).filter(b => b.level).map(b => '<div class="plx-warnb ' + b.level + '"><b>⚠ Koszyk ' + esc(b.name) + ": " + pct(b.used_pct, 1) + " kapitału</b> " +
+            '<span class="db-help">(' + b.tickers.slice(0, 6).map(t => esc(t.ticker) + " " + pct(t.used_pct, 1)).join(", ") + ") – spadek całego koszyka uderzy we wszystkie te pozycje naraz. Ostrzeżenie, bez blokady.</span></div>").join("");
+    }
     function render() {
         const tb = $("#plx-tbody"), q = st.q, ph = FILTER_PHASE[st.filter];
+        const bb = $("#plx-baskets"); if (bb) bb.innerHTML = basketsHtml();
         st.plans = st.all.filter(p => !ph || p.phase === ph);
         const list = st.plans.filter(p => !q || p.ticker.toLowerCase().includes(q) || String(p.name || "").toLowerCase().includes(q));
         if (!list.length) {
@@ -6201,12 +6287,11 @@ window.Planer = (function () {
             return;
         }
         tb.innerHTML = list.map(p => {
-            const zones = p.legs.map(l => '<span class="plx-zchip ' + (l.side === "LONG" ? "long" : "short") + '" title="Budżet w strefie">' + arrow(l.side) + " " + num(l.start, 2) + "–" + num(l.end, 2) + " · " + pct(l.planned_pct) + (amt(l.planned_pct, p.money) ? " ≈ " + amt(l.planned_pct, p.money) : "") + "</span>").join("");
             return '<tr class="plx-row" data-id="' + p.id + '"><td><span class="hp-tk sd-link" data-tk="' + esc(p.ticker) + '">' + esc(p.ticker) + '</span><div class="hp-name">' + esc(p.name) + "</div>" +
                 '<div class="plx-meta">' + kindBadge(p.kind, p.kind_label) + " " + phaseBadge(p.phase) + ' <small class="db-help" title="Transakcje planu">' + p.open_trade_count + " otw. / " + p.trade_count +
                 (p.company.max_trades != null ? " (limit " + p.company.max_trades + ")" : "") + "</small></div></td>" +
                 '<td class="plx-sit-c" data-sit="' + p.id + '">' + sitCell(p) + "</td>" +
-                '<td><div class="plx-zchips">' + (zones || '<span class="db-help">—</span>') + "</div></td>" +
+                '<td class="plx-ax-c">' + axisHtml(p) + "</td>" +
                 "<td>" + budCell(p) + "</td>" +
                 '<td class="hp-r"><button class="hp-btn" type="button">Szczegóły</button></td></tr>';
         }).join("");
@@ -6338,7 +6423,8 @@ window.Planer = (function () {
             kpi("Strefy", (s.zones_reachable != null ? s.zones_reachable : "—") + ' <small class="db-help">do uśredniania</small>', "pod kursem bez pozycji: " + (s.zones_below != null ? s.zones_below : "—") + " · z pozycją: " + (s.zones_with_position || 0) +
                 "<br>wolnych wejść: " + (s.trades_left == null ? "bez limitu" : s.trades_left + (c.max_trades != null ? " z " + c.max_trades : ""))) +
             kpi("Budżet spółki", bl == null ? "bez limitu" : bl >= 0 ? pctA(bl, p.money) : '<span class="plx-neg">przekroczony o ' + pct(-bl) + "</span>",
-                (s.budget_used_pct != null ? "wykorzystano " + pct(s.budget_used_pct) + (s.budget_max_pct != null ? " z " + pct(s.budget_max_pct) : "") : "") + (p.remaining_after_pct != null ? "<br>po zainwestowaniu planu: " + pct(p.remaining_after_pct) : "")) +
+                (s.budget_used_pct != null ? "wykorzystano " + pct(s.budget_used_pct) + (s.budget_max_pct != null ? " z " + pct(s.budget_max_pct) : "") : "") +
+                (c.issuer_peers && c.issuer_peers.length ? '<br><span title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet i jeden limit wejść">łącznie z ' + c.issuer_peers.map(x => esc(x.ticker) + " " + pct(x.used_pct, 1)).join(", ") + "</span>" : "") + (p.remaining_after_pct != null ? "<br>po zainwestowaniu planu: " + pct(p.remaining_after_pct) : "")) +
             "</div>";
     }
     // ---------- oś cen planu: strefy (zostało / % od kursu), kurs, średnia, zakupy, SL i TP ostatniej inwestycji, ostatnia zamknięta świeca ----------
@@ -6352,7 +6438,7 @@ window.Planer = (function () {
     const evSize = r => r <= 0 ? 0.6 : r === 1 ? 0.9 : r <= 3 ? 1.3 : r <= 6 ? 1.7 : 2.2;                  // rozmiar znacznika zależy od liczby powtórzeń w kolejnych dniach
     const dmy = iso => iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : "";
     let chart = null, chartInfo = null, chartReq = 0;
-    function chartDestroy() { popDestroy(); cctx = null; if (chart) { try { chart.remove(); } catch (x) {} chart = null; } }
+    function chartDestroy() { setCancel(true); popDestroy(); cctx = null; if (chart) { try { chart.remove(); } catch (x) {} chart = null; } }
     function zoneBand(lo, hi, rgb, label, strong) {                                                         // strefa jako pas na całą szerokość wykresu
         const prim = { series: null, attached(a) { this.series = a.series; }, detached() { this.series = null; }, updateAllViews() {}, paneViews() { return [view]; } };
         const view = { zOrder: () => "bottom", renderer: () => ({ draw() {}, drawBackground(target) {
@@ -6429,8 +6515,10 @@ window.Planer = (function () {
             chartDestroy(); el.dataset.built = key;
             const evs = journalEvents(p.trades);
             const scKey = zones.some(z => z.l.score != null) ? '<div class="plx-map-key" id="plx-score-key"><b>Kolor strefy = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>powyżej 0 – 2</span><span><i style="background:var(--text-muted)"></i>0</span><span>mocniejsze tło i pasek = jest pozycja</span></div>' : "";
-            el.innerHTML = '<div class="plx-chart-bar"><b>Wykres</b>' + [["1d", "1D"], ["1w", "1W"], ["4h", "4H"]].map(a => '<button type="button" class="sd-chip' + (a[0] === tf ? " sd-on sd-long" : "") + '" data-plx-tf="' + a[0] + '">' + a[1] + "</button>").join("") + '<span class="db-help" id="plx-chart-sub"></span></div>' +
-                '<div id="plx-chart" class="plx-chart"><div class="db-help">Wczytuję świece…</div></div><div class="plx-hover" id="plx-hover"></div><div class="plx-pop" id="plx-pop" hidden></div>' +
+            el.innerHTML = '<div class="plx-chart-bar"><b>Wykres</b>' + [["1d", "1D"], ["1w", "1W"], ["4h", "4H"]].map(a => '<button type="button" class="sd-chip' + (a[0] === tf ? " sd-on sd-long" : "") + '" data-plx-tf="' + a[0] + '">' + a[1] + "</button>").join("") +
+                ((s.n_open || 0) > 0 && p.status === "OPEN" ? ' <button type="button" class="sd-chip" data-plx-set="sl" title="Kliknij ten przycisk, a potem poziom na wykresie: nowy SL dla otwartych transakcji spółki (zmiana także w zakładce Transakcje)">🎯 Ustaw SL</button><button type="button" class="sd-chip" data-plx-set="tp" title="Kliknij ten przycisk, a potem poziom na wykresie: nowy TP dla otwartych transakcji spółki (zmiana także w zakładce Transakcje)">🎯 Ustaw TP</button>' : "") +
+                '<span class="db-help" id="plx-chart-sub"></span></div>' +
+                '<div id="plx-chart" class="plx-chart"><div class="db-help">Wczytuję świece…</div></div><div class="plx-hover" id="plx-hover"></div><div class="plx-setp" id="plx-setp" hidden></div><div class="plx-pop" id="plx-pop" hidden></div>' +
                 '<div class="plx-map-key" id="plx-lkey"><span><b style="color:' + CH.buy + '">▲</b> zakup</span><span><b style="color:' + CH.long + '">▼</b> sprzedaż z zyskiem</span><span><b style="color:' + CH.short + '">▼</b> sprzedaż ze stratą</span><span><i style="background:' + CH.avg + ';height:4px"></i>cena średnia</span><span><i style="background:' + CH.price + ';height:2px"></i>kurs</span><span><i style="background:' + CH.sl + ';height:2px"></i>SL</span><span><i style="background:' + CH.tp + ';height:2px"></i>TP</span></div>' + scKey +
                 '<div class="plx-map-list" id="plx-zlist">' + zoneRows(zones, px, m) + "</div>" +
                 (evs.length ? '<div class="plx-evk" id="plx-ev-key"><b>Dziennik transakcji – zdarzenia</b> (pas pod wykresem: znacznik w dniu pierwszego wystąpienia, rozmiar = liczba powtórzeń w kolejnych dniach)<div>' +
@@ -6552,6 +6640,99 @@ window.Planer = (function () {
         popInfo = { kind: kind, id: t.id, date: d, tf: j.tf, bars: n, markers: mk.map(m => m.text), entryIdx: sell ? (ei >= 0 ? ei : null) : mi, saleIdx: sell ? mi : null, tpIdx: tpI, slIdx: slI, alerts: alerts.length, entryTime: mi >= 0 ? fT(bars[mi].t) : null };
     }
     let popInfo = null;
+    // ---------- wybór SL / TP z wykresu: klik w poziom -> panel z potwierdzeniem -> /api/trades/set-levels (te same pola co w zakładce Transakcje) ----------
+    let setMode = null, setPick = null, pickLine = null, lastSet = null;
+    const pxDec = v => v >= 10 ? 2 : v >= 1 ? 3 : 4, roundPx = v => Number(Number(v).toFixed(pxDec(v)));
+    const SETNAME = { sl: "SL", tp: "TP" }, SETCOL = { sl: "#f6465d", tp: "#0ecb81" };
+    function openTradesOf(p) { return (p.trades || []).filter(t => t.status === "OPEN"); }
+    function wrongSide(t, mode, v) { const long = t.side !== "SHORT"; return mode === "sl" ? (long ? v >= t.buy_price : v <= t.buy_price) : (long ? v <= t.buy_price : v >= t.buy_price); }
+    function setHint(v) {
+        const h = $("#plx-hover"), p = st.detail; if (!h || !p) return; const s = p.summary || {};
+        h.innerHTML = '<b>Ustaw ' + SETNAME[setMode] + "</b>: " + (v > 0 ? "<b>" + price(v) + "</b>" + (s.price ? " · " + spct((v / s.price - 1) * 100, 1) + " od kursu" : "") + (s.avg_price ? " · " + spct((v / s.avg_price - 1) * 100, 1) + " od średniej" : "") + " – kliknij, aby wybrać poziom" : "kliknij na wykresie poziom, który ma zostać " + SETNAME[setMode]);
+    }
+    function setCancel(silent) {
+        if (pickLine && cctx && cctx.candle) { try { cctx.candle.removePriceLine(pickLine); } catch (x) {} }
+        pickLine = null; setPick = null; setMode = null;
+        const b = $("#plx-chart"); if (b) b.classList.remove("plx-pick");
+        document.querySelectorAll("[data-plx-set]").forEach(x => x.classList.remove("sd-on", "sd-long"));
+        const pn = $("#plx-setp"); if (pn) { pn.hidden = true; pn.innerHTML = ""; }
+        if (!silent) { const h = $("#plx-hover"); if (h) h.innerHTML = "Najedź na świecę lub dotknij jej: data, kurs i zdarzenia z dziennika."; }
+    }
+    function setStart(mode) {
+        if (!cctx || !cctx.candle) return;
+        if (setMode === mode) { setCancel(); return; }
+        setCancel(true); setMode = mode;
+        const b = $("#plx-chart"); if (b) b.classList.add("plx-pick");
+        const btn = document.querySelector('[data-plx-set="' + mode + '"]'); if (btn) btn.classList.add("sd-on", "sd-long");
+        setHint(null);
+    }
+    function pickAt(param) {
+        if (!cctx || !cctx.candle || !param || !param.point) return;
+        const v = cctx.candle.coordinateToPrice(param.point.y); if (!(v > 0)) return;
+        const bar = param.time != null ? cctx.byT[param.time] : null;
+        setPickValue(roundPx(v), bar);
+    }
+    function setPickValue(v, bar) {
+        setPick = { v: v, bar: bar || (setPick && setPick.bar) || null };
+        if (pickLine) { try { cctx.candle.removePriceLine(pickLine); } catch (x) {} }
+        pickLine = cctx.candle.createPriceLine({ price: v, color: SETCOL[setMode], lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: "nowy " + SETNAME[setMode] });
+        setPanel();
+    }
+    function setInfo(v) {
+        const p = st.detail, s = p.summary || {}, mode = setMode, tr = openTradesOf(p), cur = {};
+        tr.forEach(t => { const k = t[mode] ? price(t[mode]) : "brak"; cur[k] = (cur[k] || 0) + 1; });
+        const bad = tr.filter(t => wrongSide(t, mode, v)), avg = s.avg_price;
+        let h = "Dotyczy <b>" + tr.length + "</b> " + (tr.length === 1 ? "otwartej transakcji" : "otwartych transakcji") + " spółki " + esc(p.ticker) + ". Obecnie " + SETNAME[mode] + ": " + Object.keys(cur).map(k => "<b>" + k + "</b> (" + cur[k] + ")").join(", ") + ".";
+        h += "<br>Nowy poziom: " + (s.price ? spct((v / s.price - 1) * 100, 1) + " od kursu" : "") + (avg ? " · " + spct((v / avg - 1) * 100, 1) + " od średniej ceny zakupu" : "") + ".";
+        const nsl = mode === "sl" ? v : s.sl, ntp = mode === "tp" ? v : s.tp;
+        if (avg && nsl && ntp && nsl < avg && ntp > avg) h += " R:R od średniej po zmianie: <b>" + num((ntp - avg) / (avg - nsl), 2) + "</b>.";
+        if (bad.length) h += '<br><span class="bad">Uwaga: ' + (mode === "sl" ? "SL" : "TP") + " leży po złej stronie ceny zakupu w " + bad.length + " z " + tr.length + " transakcji (#" + bad.slice(0, 6).map(t => t.id).join(", #") + (bad.length > 6 ? "…" : "") + ").</span>";
+        h += '<br><span class="db-help">Zapis zmienia też kolumnę ' + SETNAME[mode] + " w zakładce Transakcje (to samo pole co przycisk „Zapisz” przy TP/SL spółki).</span>";
+        return h;
+    }
+    function setPanel() {
+        const pn = $("#plx-setp"), p = st.detail; if (!pn || !p || !setMode || !setPick) return;
+        const mode = setMode, b = setPick.bar, n = openTradesOf(p).length, dec = pxDec(setPick.v);
+        const chips = [{ v: setPick.v, t: "kliknięty poziom" }];
+        if (b) { if (mode === "sl") { chips.push({ v: b.l, t: "minimum świecy" }, { v: Math.min(b.o, b.c), t: "dół korpusu" }); } else { chips.push({ v: b.h, t: "maksimum świecy" }, { v: Math.max(b.o, b.c), t: "góra korpusu" }); } }
+        pn.hidden = false;
+        pn.innerHTML = '<div class="plx-pop-h"><div><b style="color:' + SETCOL[mode] + '">Nowy ' + SETNAME[mode] + "</b> · " + esc(p.ticker) + '</div><button type="button" class="hp-btn" data-plx-setx>✕</button></div>' +
+            '<div class="plx-setp-r"><label>Poziom <input type="number" id="plx-setv" step="any" value="' + setPick.v.toFixed(dec) + '"></label>' +
+            chips.map(c => '<button type="button" class="sd-chip" data-plx-setchip="' + roundPx(c.v) + '">' + c.t + " " + price(roundPx(c.v)) + "</button>").join("") + "</div>" +
+            '<div class="plx-setp-i" id="plx-seti">' + setInfo(setPick.v) + "</div>" +
+            '<div class="plx-setp-r"><button type="button" class="hp-btn hp-primary" id="plx-setsave" data-plx-setsave>Zapisz ' + SETNAME[mode] + " dla " + n + " transakcji" + '</button><button type="button" class="hp-btn" data-plx-setx>Anuluj</button><span id="plx-setmsg" class="db-help"></span></div>';
+    }
+    async function refreshDetail() {
+        const p0 = st.detail; if (!p0) return;
+        const o = document.getElementById("plx-detail"), pnl = o && o.firstChild, s1 = o ? o.scrollTop : 0, s2 = pnl ? pnl.scrollTop : 0;
+        const d = await api("/api/planner/plan?id=" + encodeURIComponent(p0.id));
+        st.detail = JSON.parse(JSON.stringify(d.plan)); st.detail.ctx = null; chartDestroy(); drawDetail();
+        if (o) { o.scrollTop = s1; const q = o.firstChild; if (q) q.scrollTop = s2; }
+    }
+    async function setSave() {
+        const p = st.detail, mode = setMode; if (!p || !mode || !setPick) return;
+        const inp = $("#plx-setv"), v = parseFloat(String(inp ? inp.value : setPick.v).replace(",", "."));
+        if (!(v > 0)) { const m = $("#plx-setmsg"); if (m) m.textContent = "Podaj dodatni poziom."; return; }
+        const btn = $("#plx-setsave"); if (btn) { btn.disabled = true; btn.textContent = "Zapisuję…"; }
+        try {
+            const body = { ticker: p.ticker }; body[mode] = v;
+            const r = await api("/api/trades/set-levels", body);
+            lastSet = { mode: mode, v: v, updated: r.updated, warnings: r.warnings || [] };
+            setCancel(true);
+            await refreshDetail();
+            if (typeof window.fetchTradesEntries === "function") { try { window.fetchTradesEntries(true); } catch (x) {} }     // zakładka Transakcje pokazuje to samo
+            load();
+            toast("Zapisano " + SETNAME[mode] + " " + price(v) + " dla " + r.updated + " otwartych transakcji" + (lastSet.warnings.length ? " (uwaga: " + lastSet.warnings.length + " po złej stronie ceny zakupu)" : "") + ".", 5000);
+        } catch (e) { const m = $("#plx-setmsg"); if (m) m.innerHTML = '<span class="bad" style="color:var(--danger)">' + esc(e.message || e) + "</span>"; if (btn) { btn.disabled = false; btn.textContent = "Zapisz ponownie"; } }
+    }
+    document.addEventListener("click", e => {
+        const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+        const b = t.closest("[data-plx-set]"); if (b) { setStart(b.dataset.plxSet); return; }
+        if (t.closest("[data-plx-setx]")) { setCancel(); return; }
+        const c = t.closest("[data-plx-setchip]"); if (c && setMode && cctx) { setPickValue(parseFloat(c.dataset.plxSetchip), setPick && setPick.bar); return; }
+        if (t.closest("[data-plx-setsave]")) setSave();
+    });
+    document.addEventListener("input", e => { if (e.target && e.target.id === "plx-setv" && setMode) { const v = parseFloat(String(e.target.value).replace(",", ".")); const i = $("#plx-seti"); if (i && v > 0) i.innerHTML = setInfo(v); } });
     async function buildChart(p, s, zones, evs, tf) {
         const box = $("#plx-chart"); if (!box) return;
         const my = ++chartReq, stale = () => my !== chartReq || $("#plx-chart") !== box, sub = $("#plx-chart-sub"), px = s.price, trades = p.trades || [];
@@ -6625,13 +6806,15 @@ window.Planer = (function () {
         const hv = () => $("#plx-hover"); if (hv()) hv().innerHTML = idle();
         chart.subscribeCrosshairMove(param => {
             const h = hv(); if (!h) return;
+            if (setMode) { if (param && param.point) setHint(candle.coordinateToPrice(param.point.y)); return; }
             const b = param && param.time != null ? byT[param.time] : null;
             if (!b) { h.innerHTML = idle(); return; }
             h.innerHTML = "<b>" + (tf === "4h" ? fD.format(b.t * 1000) + " " + fT.format(b.t * 1000) : fD.format(b.t * 1000)) + "</b> · O " + price(b.o) + " · H " + price(b.h) + " · L " + price(b.l) + " · C " + price(b.c) + (dayInfo[b.t] ? "<br>" + dayInfo[b.t].join("<br>") : "");
         });
-        cctx = { evs: evs, pts: pts, tz: tz };
+        cctx = { evs: evs, pts: pts, tz: tz, candle: candle, byT: byT };
         chart.subscribeClick(param => {
             if (!param || !param.point) return;
+            if (setMode) { pickAt(param); return; }
             let id = param.hoveredObjectId != null ? String(param.hoveredObjectId) : "";
             if (!/^[bse]:/.test(id)) id = nearPt(param.point);
             if (id) openPop(id);
@@ -6770,6 +6953,9 @@ window.Planer = (function () {
     document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-plan]"); if (t) { e.preventDefault(); if (typeof openModule === "function") openModule("planner-module", "Planer"); openPlan(t.dataset.plan); } });
 
     return { chartInfo: () => chartInfo, popInfo: () => popInfo, openPop: id => openPop(id),
+        setInfo: () => ({ mode: setMode, pick: setPick ? setPick.v : null, last: lastSet }),
+        priceAtY: y => cctx && cctx.candle ? cctx.candle.coordinateToPrice(y) : null, yAtPrice: v => cctx && cctx.candle ? cctx.candle.priceToCoordinate(v) : null,
+        axisModel: axisModel,
         markerPoint: id => cctx && cctx.pts[id] ? ptXY(cctx.pts[id]) : null,
         open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
              openPlan: openPlan, openFor: openFor, saveNote: saveNote, closePlan: closePlan, reopenPlan: reopenPlan, deletePlan: deletePlan, goTrades: goTrades, onTradeAdded: onTradeAdded,
