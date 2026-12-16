@@ -393,6 +393,16 @@
         .plx-h { font-size: 1em; font-weight: 650; margin: 4px 0 2px; }
         .plx-map { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; overflow: hidden; }
         .plx-map-svg { display: block; width: 100%; height: auto; }
+        .plx-chart-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: .9em; }
+        .plx-chart { width: 100%; height: 460px; }
+        .plx-hover { min-height: 2.6em; margin-top: 6px; font-size: .82em; color: var(--text-muted); line-height: 1.4; }
+        .plx-hover b { color: var(--text-main); }
+        .plx-evk { margin-top: 8px; font-size: .8em; color: var(--text-muted); }
+        .plx-evk > div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 3px; }
+        .plx-evk i { display: inline-block; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+        .plx-evk small { opacity: .8; }
+        .plx-map-list i.plx-zsw { width: 14px; height: 10px; }
+        @media (max-width: 640px) { .plx-chart { height: 340px; } }
         .plx-sum { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
         @media (max-width: 640px) { .plx-sum { grid-template-columns: 1fr 1fr; gap: 8px; } .plx-sum .plx-kpi { padding: 9px 10px; } .plx-sum .v { font-size: 1.05em; } .plx-sum .s { font-size: .74em; } }
         .plx-axis-list { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: .85em; } .plx-axis-list span { color: var(--text-muted); }
@@ -1425,7 +1435,7 @@
 
     <nav class="bottom-nav" aria-label="Szybki dostęp">
         <button class="nav-item" data-bn="focuslist-module" onclick="openModule('focuslist-module', 'Radar zagrań')"><span>👁️</span>Radar zagrań</button>
-        <button class="nav-item" data-bn="focus2-module" onclick="openModule('focus2-module', 'Focus')"><span>🎯</span>Focus</button>
+        <button class="nav-item" data-bn="form-module" onclick="openModule('form-module', 'Form')"><span>📝</span>Form</button>
         <button class="nav-item" data-bn="tradeslist-module" onclick="openModule('tradeslist-module', 'Transakcje')"><span>📊</span>Transakcje</button>
         <button class="nav-item" data-bn="planner-module" onclick="openModule('planner-module', 'Planer')"><span>🧭</span>Planer</button>
     </nav>
@@ -6081,7 +6091,7 @@ window.Planer = (function () {
     const pctA = (v, m, d) => { const a = amt(v, m); return pct(v, d) + (a ? ' <small class="plx-amt">≈ ' + a + "</small>" : ""); };
     const MD = () => (st.detail && st.detail.money) || null;
 
-    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, secOpen: { watch: false, zones: false } };
+    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, chartTf: "1d", secOpen: { watch: false, zones: false } };
     document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("plx-sec")) st.secOpen[d.dataset.sec] = d.open; }, true);
     const PHASE = { OPEN: ["plx-st-open", "OTWARTY"], PREPARED: ["plx-st-prep", "PRZYGOTOWANY"], CLOSED: ["plx-st-closed", "ZAMKNIĘTY"] };
     const phaseBadge = ph => { const x = PHASE[ph] || PHASE.OPEN; return '<span class="plx-status ' + x[0] + '">' + x[1] + "</span>"; };
@@ -6203,7 +6213,7 @@ window.Planer = (function () {
         return o;
     }
     function showOverlay(id, html) { const o = overlay(id); o.firstChild.innerHTML = html; o.classList.add("open"); document.body.style.overflow = "hidden"; return o; }
-    function closeOverlay(id) { const o = document.getElementById(id); if (o) o.classList.remove("open"); if (!document.querySelector(".plx-overlay.open")) document.body.style.overflow = ""; }
+    function closeOverlay(id) { if (id === "plx-detail") chartDestroy(); const o = document.getElementById(id); if (o) o.classList.remove("open"); if (!document.querySelector(".plx-overlay.open")) document.body.style.overflow = ""; }
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay("plx-detail"); });
 
     // ---------- szczegóły planu ----------
@@ -6280,7 +6290,7 @@ window.Planer = (function () {
             '<div id="plx-sum">' + summaryHtml(p) + "</div>" +
             (open_ ? '<div class="plx-h">Sytuacja</div><div id="plx-sit"></div>' : "") +
             (p.capital_known ? "" : '<div class="plx-warn">Nie udało się wyliczyć kapitału - procenty budżetu są niedostępne.</div>') +
-            '<div class="plx-h">Oś planu <span class="db-help">· skala logarytmiczna</span></div><div id="plx-map" class="plx-map"></div>' +
+            '<div class="plx-h">Wykres planu <span class="db-help">· skala logarytmiczna</span></div><div id="plx-map" class="plx-map"></div>' +
             (p.unassigned_pct > 0 ? '<div class="plx-warn">Transakcje poza strefami: ' + pct(p.unassigned_pct) + " kapitału (cena zakupu daleko od stref z Form i brak powiązanego zagrania).</div>" : "") +
             '<div class="plx-h">Transakcje w planie (z zakładki Transakcje)</div>' +
             (trades ? '<div class="hp-table-wrap"><table class="hp-table"><thead><tr><th>Data</th><th>Kierunek</th><th>Cena zakupu</th><th>Zaangażowano</th><th>Wynik</th><th>Status</th></tr></thead><tbody>' + trades + "</tbody></table></div>"
@@ -6321,96 +6331,180 @@ window.Planer = (function () {
             "</div>";
     }
     // ---------- oś cen planu: strefy (zostało / % od kursu), kurs, średnia, zakupy, SL i TP ostatniej inwestycji, ostatnia zamknięta świeca ----------
-    let mapRz = null;
-    window.addEventListener("resize", () => { clearTimeout(mapRz); mapRz = setTimeout(() => { if (document.querySelector("#plx-map")) drawMap(); }, 150); });
-    function spread(items, top, bot, h) {                 // rozsuwa etykiety w pionie (bez nakładania), w granicach [top, bot]
-        items.sort((a, b) => a.y - b.y);
-        let yb = top - h; items.forEach(it => { it.ly = Math.max(it.y, yb + h); yb = it.ly; });
-        let lim = bot; for (let i = items.length - 1; i >= 0; i--) { if (items[i].ly > lim) items[i].ly = lim; lim = items[i].ly - h; }
-        return items;
+    // ---------- wykres planu: świece, strefy (kolor = Score z Form), zakupy i sprzedaże, cena średnia, zdarzenia z dziennika transakcji ----------
+    const SC_RGB = (sc, side) => sc == null ? (side === "SHORT" ? "246,70,93" : "14,203,129") : sc >= 3.5 ? "14,203,129" : sc >= 2 ? "252,213,53" : sc > 0 ? "240,136,62" : "132,142,156";
+    const CH = { long: "#0ecb81", short: "#f6465d", price: "#cdd6f4", avg: "#2f80ff", sl: "#f6465d", tp: "#0ecb81", buy: "#ffb454" };
+    const EV_COL = { "Core": "#8b98ad", "Zwiad": "#c792ea", "Uśrednienie (Fundamenty)": "#ffcb6b", "Uśrednienie (Technika)": "#7fdbff", "Piramidowanie": "#a3e635", "Ewakuacja (Fundamenty)": "#ff5370",
+        "Ewakuacja (Strach)": "#ff8a65", "Przyspieszony TP": "#82aaff", "Zrealizowany TP/SL": "#b0bac9", "Zdarzenie newsowe": "#f5d76e", "Wejście w ostatnim kwadransie": "#4dd0e1" };
+    const EV_PAL = ["#ff79c6", "#50fa7b", "#bd93f9", "#ffb86c", "#8be9fd", "#f1fa8c"];
+    const evColor = k => EV_COL[k] || EV_PAL[[...k].reduce((a, ch) => a + ch.charCodeAt(0), 0) % EV_PAL.length];
+    const evSize = r => r <= 0 ? 0.6 : r === 1 ? 0.9 : r <= 3 ? 1.3 : r <= 6 ? 1.7 : 2.2;                  // rozmiar znacznika zależy od liczby powtórzeń w kolejnych dniach
+    const dmy = iso => iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : "";
+    let chart = null, chartInfo = null, chartReq = 0;
+    function chartDestroy() { if (chart) { try { chart.remove(); } catch (x) {} chart = null; } }
+    function zoneBand(lo, hi, rgb, label, strong) {                                                         // strefa jako pas na całą szerokość wykresu
+        const prim = { series: null, attached(a) { this.series = a.series; }, detached() { this.series = null; }, updateAllViews() {}, paneViews() { return [view]; } };
+        const view = { zOrder: () => "bottom", renderer: () => ({ draw() {}, drawBackground(target) {
+            if (!prim.series) return;
+            target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, verticalPixelRatio: vr, horizontalPixelRatio: hr }) => {
+                const y1 = prim.series.priceToCoordinate(hi), y2 = prim.series.priceToCoordinate(lo); if (y1 == null || y2 == null) return;
+                const top = Math.min(y1, y2) * vr, h = Math.max(Math.abs(y2 - y1) * vr, 2), edge = Math.max(vr, 1);
+                ctx.fillStyle = "rgba(" + rgb + "," + (strong ? 0.3 : 0.14) + ")"; ctx.fillRect(0, top, bitmapSize.width, h);
+                ctx.fillStyle = "rgba(" + rgb + ",0.65)"; ctx.fillRect(0, top, bitmapSize.width, edge); ctx.fillRect(0, top + h - edge, bitmapSize.width, edge);
+                if (strong) ctx.fillRect(0, top, 4 * hr, h);
+                ctx.font = "700 " + (11 * vr) + "px sans-serif"; ctx.fillStyle = "rgb(" + rgb + ")"; ctx.fillText(label, 8 * hr, top + Math.min(13 * vr, h - 2 * vr > 12 * vr ? 13 * vr : h - 2));
+            });
+        } }) };
+        return prim;
+    }
+    function tzMs(tz, ts) {                                                                                 // przesunięcie strefy czasowej (ms) w chwili ts
+        const q = {}; new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ts)).forEach(x => { q[x.type] = x.value; });
+        return Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour, +q.minute, +q.second) - Math.floor(ts / 1000) * 1000;
+    }
+    const localUnix = (d, hh, mm, ss, tz) => { const a = d.split("-").map(Number), g = Date.UTC(a[0], a[1] - 1, a[2], hh, mm, ss); return Math.floor((g - tzMs(tz, g)) / 1000); };
+    function barIdx(bars, tf, tz, d, tm) {                                                                  // świeca, w której wypadł dzień d (ostatnia świeca zaczęta nie później niż koniec dnia)
+        if (!d || !bars.length) return -1;
+        let ts;
+        if (tf === "4h" && tm && /^\d{1,2}:\d{2}/.test(tm)) { const a = tm.split(":").map(Number); ts = localUnix(d, a[0], a[1], 0, "Europe/Warsaw"); }
+        else ts = localUnix(d, 23, 59, 59, tz);
+        let lo = 0, hi = bars.length - 1, ans = -1;
+        while (lo <= hi) { const mid = (lo + hi) >> 1; if (bars[mid].t <= ts) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+        return ans;
+    }
+    function journalEvents(trades) {                                                                        // zdarzenia z dziennika transakcji: rodzaj transzy, powód wyjścia, flagi newsa i ostatniego kwadransa
+        const by = {};
+        const add = (label, d, t) => { if (!label || !d) return; (by[label] = by[label] || { label: label, items: [] }).items.push({ date: d, t: t }); };
+        (trades || []).forEach(t => {
+            add(t.tranche_type, t.buy_date, t);
+            if (t.news_event) add("Zdarzenie newsowe", t.buy_date, t);
+            if (t.last_15_min) add("Wejście w ostatnim kwadransie", t.buy_date, t);
+            if (t.exit_reason) add(t.exit_reason, t.sell_date, t);
+        });
+        return Object.keys(by).map(k => { const e = by[k]; e.items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            e.first = e.items[0].date; e.total = e.items.length; e.later = e.items.filter(i => i.date > e.first).length; return e; })
+            .sort((a, b) => a.first < b.first ? -1 : a.first > b.first ? 1 : a.label.localeCompare(b.label));
+    }
+    document.addEventListener("click", e => {
+        const b = e.target && e.target.closest ? e.target.closest("[data-plx-tf]") : null; if (!b) return;
+        st.chartTf = b.dataset.plxTf; const el = $("#plx-map"); if (el) { el.dataset.built = ""; drawMap(); }
+    });
+    function zoneRows(zones, px, m) {
+        return zones.map(z => {
+            const sc_ = z.l.score, col = "rgb(" + SC_RGB(sc_, z.l.side) + ")", a = z.l.available;
+            const dist = px ? (z.hi < px ? (z.hi / px - 1) * 100 : z.lo > px ? (z.lo / px - 1) * 100 : 0) : null;
+            const left = a && a.pct != null ? (a.pct > 0.05 ? "zostało " + pct(a.pct, 1) + (amt(a.pct, m) ? " ≈ " + amt(a.pct, m) : "") : "zostało 0% (" + (AV_NAME[a.binding] || a.binding) + ")") : "bez limitu";
+            return '<div data-zone="S' + z.n + '"><i class="plx-zsw" style="background:' + col + '"></i><b style="color:' + col + '">S' + z.n + " · " + price(z.lo) + "–" + price(z.hi) + (z.l.side === "SHORT" ? " (podaż)" : "") + (sc_ != null ? " · ★" + num(sc_, 1) : "") + "</b> <span>" +
+                (dist == null ? "" : dist === 0 ? "kurs w strefie · " : spct(dist, 1) + " od kursu · ") + left + ((z.l.used_pct || 0) > 1e-9 ? " · zainwestowano " + pct(z.l.used_pct, 1) : "") + "</span></div>";
+        }).join("");
+    }
+    function candleNoteHtml(p, zones, w, lb) {
+        if (!lb) return w ? "" : p.status === "OPEN" ? '<div class="db-help">Ostatnia świeca i zmiana dzienna pojawią się po analizie strażnika…</div>' : "";
+        const inZ = zones.find(z => lb.l <= z.hi && lb.h >= z.lo), wl = inZ && w ? w.legs.find(x => x.entry_id === inZ.l.entry_id) : null;
+        const sc = wl ? (WSTATE[wl.state] || ["#848e9c", wl.state]) : null;
+        return '<div class="plx-candle"><b>🕯 Ostatnia zamknięta świeca ' + esc(lb.date) + "</b>: O " + price(lb.o) + " · H " + price(lb.h) + " · L " + price(lb.l) + " · C " + price(lb.c) + (lb.change_pct != null ? ' <span style="color:' + pnlCol(lb.change_pct) + '">' + spct(lb.change_pct) + "</span>" : "") +
+            (inZ ? "<br>W strefie <b>S" + inZ.n + " " + price(inZ.lo) + "–" + price(inZ.hi) + "</b>" + (sc ? ': <span style="color:' + sc[0] + '">' + esc(sc[1]) + "</span>" + (wl.why ? " – " + esc(wl.why) : "") : "") +
+                (wl && wl.signals.length ? '<div class="plx-candle-sig">' + wl.signals.map(x => (WICON[x.kind] || "⚪") + " " + esc(x.text)).join("<br>") + "</div>" : "")
+                : '<br><span class="db-help">Świeca poza strefami planu.</span>') + "</div>";
     }
     function drawMap() {
         const el = $("#plx-map"); if (!el) return;
         const p = st.detail; if (!p) return;
-        const s = p.summary || {}, w = st.watch && st.watch.plan_id === p.id ? st.watch : null, lb = w && w.last_bar, m = p.money;
+        const s = p.summary || {}, w = st.watch && st.watch.plan_id === p.id ? st.watch : null, lb = w && w.last_bar, m = p.money, px = s.price;
         const zones = p.legs.filter(l => !l.missing && l.start != null && l.end != null).map(l => ({ l, lo: Math.min(l.start, l.end), hi: Math.max(l.start, l.end) })).sort((a, b) => b.hi - a.hi);
         zones.forEach((z, i) => { z.n = i + 1; });
-        if (!zones.length && !s.price) { el.innerHTML = '<div class="db-help">Plan nie ma stref z Form.</div>'; return; }
-        const px = s.price, W = Math.max(300, (el.clientWidth || 824) - 24), mob = W < 640, big = W > 1300;
-        const H = mob ? 430 : big ? 580 : 500, top = 16, bot = H - 16, fz = mob ? 10.5 : big ? 14 : 12.5, lh = fz * 1.35;
-        const ax = Math.round(W * (mob ? 0.62 : 0.40)), zw = mob ? 22 : 56, cx = ax - zw - (mob ? 14 : 26);
-        const vals = [px, s.avg_price, s.sl, s.tp].concat(...zones.map(z => [z.lo, z.hi]), (s.buys || []).map(b => b.price), lb ? [lb.h, lb.l] : []).filter(v => v > 0 && isFinite(v));
-        // skala logarytmiczna ze skracaniem pustych odcinków: odstęp między kolejnymi poziomami do GAP_T (~6%) w pełnej proporcji,
-        // dłuższy – skrócony do ok. ¼ zakresu reszty osi i oznaczony przerwą „≈ +x%” (daleki TP nie ściska stref, kursu i średniej)
-        const GAP_T = Math.log(1.06), knots = [...new Set(vals.map(v => Math.log(v)))].sort((a, b) => a - b), disp = [0], breaks = [];
-        const gaps = knots.slice(1).map((k, i) => k - knots[i]), core = gaps.filter(x => x <= GAP_T).reduce((a, x) => a + x, 0);
-        const brk = gp => Math.min(GAP_T, Math.max(0.015, 0.25 * core)) + 0.02 * (gp - GAP_T);          // przerwa: ok. ¼ zakresu reszty osi
-        for (let i = 1; i < knots.length; i++) { const gp = gaps[i - 1]; disp.push(disp[i - 1] + (gp <= GAP_T ? gp : brk(gp)));
-            if (gp > GAP_T) breaks.push({ a: knots[i - 1], b: knots[i], pct: (Math.exp(gp) - 1) * 100 }); }
-        const dTot = disp[disp.length - 1] || 0.03, dpad = dTot * 0.07 || 0.02;
-        const dOf = lv => { if (lv <= knots[0]) return lv - knots[0]; for (let i = 1; i < knots.length; i++) if (lv <= knots[i]) return disp[i - 1] + (lv - knots[i - 1]) / (knots[i] - knots[i - 1]) * (disp[i] - disp[i - 1]); return dTot + lv - knots[knots.length - 1]; };
-        const Y = v => top + (dTot + dpad - dOf(Math.log(v))) / (dTot + 2 * dpad) * (bot - top);
-        let lo = Math.exp(knots[0] - dpad), hi = Math.exp(knots[knots.length - 1] + dpad);
-        const inBreak = v => breaks.some(b => Math.log(v) > b.a + GAP_T * 0.5 && Math.log(v) < b.b - GAP_T * 0.5);
-        const T = (x, y, t, fill, o) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" style="fill:' + fill + ";font-size:" + ((o && o.fs) || fz) + "px" + (o && o.w ? ";font-weight:" + o.w : "") + '"' + (o && o.a ? ' text-anchor="' + o.a + '"' : "") + ">" + esc(t) + "</text>";
-        const L = (x1, y1, x2, y2, col, wd, dash, op) => '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" style="stroke:' + col + ";stroke-width:" + wd + (dash ? ";stroke-dasharray:" + dash : "") + (op ? ";opacity:" + op : "") + '"/>';
-        const C = { long: "#0ecb81", short: "#f6465d", price: "#fcd535", avg: "#89b4fa", sl: "#f6465d", tp: "#0ecb81", buy: "#fab387", mut: "var(--text-muted)", axis: "var(--border-color)" };
-        let g = L(ax, top - 6, ax, bot + 6, C.axis, 2);
-        // podziałka osi (co „ładny” krok)
-        const r = Math.exp(knots[0]) * (Math.exp(dTot || 0.05) - 1) / (mob ? 5 : 7), mg = Math.pow(10, Math.floor(Math.log10(r))), stp = [1, 2, 2.5, 5, 10].map(k => k * mg).find(k => k >= r) || r, dg = stp >= 1 ? 0 : stp >= 0.1 ? 1 : 2;
-        let lastY = 1e9;
-        for (let v = Math.ceil(lo / stp) * stp, n_ = 0; v <= hi && n_ < 2000; v += stp, n_++) { if (inBreak(v)) continue; const y = Y(v); if (lastY - y < 18) continue; lastY = y;
-            g += L(ax - 4, y, ax + 4, y, C.mut, 1, "", .6) + (zones.some(z => v >= z.lo - stp * .15 && v <= z.hi + stp * .15) ? "" : T(ax + 7, y + 3.5, num(v, dg), C.mut, { fs: fz - 2.5 })); }
-        breaks.forEach(b => { const ya = Y(Math.exp(b.a)), yb = Y(Math.exp(b.b)), ym = (ya + yb) / 2;
-            g += '<rect x="' + (ax - 7) + '" y="' + (ym - 6).toFixed(1) + '" width="14" height="12" style="fill:var(--bg-main)"/>' +
-                '<path d="M' + (ax - 8) + " " + (ym - 2).toFixed(1) + " l5 -4 l6 8 l5 -4 M" + (ax - 8) + " " + (ym + 4).toFixed(1) + ' l5 -4 l6 8 l5 -4" style="fill:none;stroke:var(--text-muted);stroke-width:1.3"/>' +
-                T(ax + 12, ym + 4, "≈ " + spct(b.pct, 0) + (zones.some(z => ym >= Math.min(Y(z.hi), Y(z.lo)) - 2 && ym <= Math.max(Y(z.hi), Y(z.lo)) + 2) ? "" : " (skrócone)"), C.mut, { fs: fz - 2.5 }); });
-        // strefy na osi + opisy po prawej
-        const right = [];
-        zones.forEach(z => {
-            const sc_ = z.l.score, col = sc_ == null ? (z.l.side === "LONG" ? C.long : C.short) : qdScoreColor(sc_), y1 = Y(z.hi), y2 = Y(z.lo), hasPos = (z.l.used_pct || 0) > 1e-9, a = z.l.available;
-            g += '<rect x="' + (ax - zw) + '" y="' + y1.toFixed(1) + '" width="' + (zw * 2) + '" height="' + Math.max(3, y2 - y1).toFixed(1) + '" rx="3" style="fill:' + col + ";fill-opacity:" + (hasPos ? .32 : .16) + ";stroke:" + col + ';stroke-opacity:.6"/>' +
-                (hasPos ? '<rect x="' + (ax - zw) + '" y="' + y1.toFixed(1) + '" width="4" height="' + Math.max(3, y2 - y1).toFixed(1) + '" style="fill:' + col + '"/>' : "") + T(ax - zw + 7, (y1 + y2) / 2 + fz * .35, "S" + z.n, col, { w: 700, fs: fz - 1 });
-            const dist = px ? (z.hi < px ? (z.hi / px - 1) * 100 : z.lo > px ? (z.lo / px - 1) * 100 : 0) : null;
-            const left = a && a.pct != null ? (a.pct > 0.05 ? "zostało " + pct(a.pct, 1) + (amt(a.pct, m) ? " ≈ " + amt(a.pct, m) : "") : "zostało 0% (" + (AV_NAME[a.binding] || a.binding) + ")") : "bez limitu";
-            right.push({ d: (sc_ != null ? "★" + num(sc_, 1) + " · " : "") + (dist == null ? "" : dist === 0 ? "w strefie" : spct(dist, 1)) + (a && a.pct != null ? " · " + pct(a.pct, 0) : ""), y: (y1 + y2) / 2, col, t: "S" + z.n + " · " + price(z.lo) + "–" + price(z.hi) + (z.l.side === "SHORT" ? " (podaż)" : "") + (sc_ != null ? " · Score " + num(sc_, 1) : "") + (hasPos ? " · pozycja " + pct(z.l.used_pct, 1) : ""),
-                sub: (dist == null ? "" : dist === 0 ? "kurs w strefie · " : spct(dist, 1) + " od kursu · ") + left });
-        });
-        // poziomy i zakupy po lewej
-        const leftL = [];
-        const lvl = (v, col, wd, dash, t, sub) => { if (!(v > 0)) return; g += L(cx - 10, Y(v), ax + zw + 6, Y(v), col, wd, dash); leftL.push({ y: Y(v), col, t: t + " " + price(v), sub }); };
-        lvl(s.tp, C.tp, 2, "", "TP", s.gain_at_tp_pln != null ? spln(s.gain_at_tp_pln) + (mob ? "" : " · ostatnia inwestycja") : "");
-        lvl(px, C.price, 2, "6 4", "Kurs", w && w.day_change && w.day_change.pct != null ? spct(w.day_change.pct) + " dziś" : "");
-        lvl(s.avg_price, C.avg, 2.5, "", mob ? "Śr." : "Średnia", s.n_open ? (mob ? "" : s.n_open + " otw. transakcji · ") + "kurs " + spct((px / s.avg_price - 1) * 100) : "");
-        lvl(s.sl, C.sl, 2, "", "SL", s.loss_at_sl_pln != null ? spln(s.loss_at_sl_pln) + (mob ? "" : " · ostatnia inwestycja") : "");
-        (s.buys || []).forEach(b => { const y = Y(b.price); g += '<path d="M' + (ax - zw - 4) + " " + y.toFixed(1) + " l-8 -5 v10 z\" style=\"fill:" + C.buy + '"><title>' + esc("Zakup " + b.date + " po " + price(b.price)) + "</title></path>";
-            leftL.push({ y, col: C.buy, t: (mob ? "▸ " : "▸ zakup ") + price(b.price), sub: b.date, small: true }); });
-        // ostatnia zamknięta świeca dzienna
-        let candleNote = "";
-        if (lb) {
-            const up = lb.c >= lb.o, col = up ? C.long : C.short, bx = cx, yo = Y(Math.max(lb.o, lb.c)), yc = Y(Math.min(lb.o, lb.c));
-            g += L(bx, Y(lb.h), bx, Y(lb.l), col, 1.5) + '<rect x="' + (bx - 6) + '" y="' + yo.toFixed(1) + '" width="12" height="' + Math.max(1.5, yc - yo).toFixed(1) + '" style="fill:' + col + '"><title>' + esc("Świeca " + lb.date + ": O " + price(lb.o) + " H " + price(lb.h) + " L " + price(lb.l) + " C " + price(lb.c)) + "</title></rect>" +
-                T(bx, Y(lb.l) + fz + 2, mob ? lb.date.slice(5) : "świeca " + lb.date.slice(5), C.mut, { a: "middle", fs: fz - 2.5 });
-            const inZ = zones.find(z => lb.l <= z.hi && lb.h >= z.lo), wl = inZ && w ? w.legs.find(x => x.entry_id === inZ.l.entry_id) : null;
-            const sc = wl ? (WSTATE[wl.state] || ["#848e9c", wl.state]) : null;
-            candleNote = '<div class="plx-candle"><b>🕯 Ostatnia zamknięta świeca ' + esc(lb.date) + "</b>: O " + price(lb.o) + " · H " + price(lb.h) + " · L " + price(lb.l) + " · C " + price(lb.c) + (lb.change_pct != null ? ' <span style="color:' + pnlCol(lb.change_pct) + '">' + spct(lb.change_pct) + "</span>" : "") +
-                (inZ ? "<br>W strefie <b>S" + inZ.n + " " + price(inZ.lo) + "–" + price(inZ.hi) + "</b>" + (sc ? ': <span style="color:' + sc[0] + '">' + esc(sc[1]) + "</span>" + (wl.why ? " – " + esc(wl.why) : "") : "") +
-                    (wl && wl.signals.length ? '<div class="plx-candle-sig">' + wl.signals.map(x => (WICON[x.kind] || "⚪") + " " + esc(x.text)).join("<br>") + "</div>" : "")
-                    : '<br><span class="db-help">Świeca poza strefami planu.</span>') + "</div>";
+        if (!zones.length && !px && !(p.trades || []).length) { el.innerHTML = '<div class="db-help">Plan nie ma stref z Form.</div>'; return; }
+        const tf = st.chartTf || "1d", key = p.id + ":" + tf;
+        if (!(el.dataset.built === key && $("#plx-chart"))) {                                               // wykres budujemy raz na plan i interwał; po wczytaniu strażnika odświeżamy tylko opis świecy
+            chartDestroy(); el.dataset.built = key;
+            const evs = journalEvents(p.trades);
+            const scKey = zones.some(z => z.l.score != null) ? '<div class="plx-map-key" id="plx-score-key"><b>Kolor strefy = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>powyżej 0 – 2</span><span><i style="background:var(--text-muted)"></i>0</span><span>mocniejsze tło i pasek = jest pozycja</span></div>' : "";
+            el.innerHTML = '<div class="plx-chart-bar"><b>Wykres</b>' + [["1d", "1D"], ["1w", "1W"], ["4h", "4H"]].map(a => '<button type="button" class="sd-chip' + (a[0] === tf ? " sd-on sd-long" : "") + '" data-plx-tf="' + a[0] + '">' + a[1] + "</button>").join("") + '<span class="db-help" id="plx-chart-sub"></span></div>' +
+                '<div id="plx-chart" class="plx-chart"><div class="db-help">Wczytuję świece…</div></div><div class="plx-hover" id="plx-hover"></div>' +
+                '<div class="plx-map-key" id="plx-lkey"><span><b style="color:' + CH.buy + '">▲</b> zakup</span><span><b style="color:' + CH.long + '">▼</b> sprzedaż z zyskiem</span><span><b style="color:' + CH.short + '">▼</b> sprzedaż ze stratą</span><span><i style="background:' + CH.avg + ';height:4px"></i>cena średnia</span><span><i style="background:' + CH.price + ';height:2px"></i>kurs</span><span><i style="background:' + CH.sl + ';height:2px"></i>SL</span><span><i style="background:' + CH.tp + ';height:2px"></i>TP</span></div>' + scKey +
+                '<div class="plx-map-list" id="plx-zlist">' + zoneRows(zones, px, m) + "</div>" +
+                (evs.length ? '<div class="plx-evk" id="plx-ev-key"><b>Dziennik transakcji – zdarzenia</b> (pas pod wykresem: znacznik w dniu pierwszego wystąpienia, rozmiar = liczba powtórzeń w kolejnych dniach)<div>' +
+                    evs.map(e => '<span data-ev="' + esc(e.label) + '"><i style="background:' + evColor(e.label) + ";width:" + Math.round(6 + evSize(e.later) * 4) + "px;height:" + Math.round(6 + evSize(e.later) * 4) + 'px"></i>' + esc(e.label) + " <small>od " + dmy(e.first) + " · " + (e.later ? "powtórzeń w kolejnych dniach: " + e.later : "bez powtórzeń") + "</small></span>").join("") + "</div></div>" : "") +
+                '<div id="plx-note"></div>';
+            buildChart(p, s, zones, evs, tf);
         }
-        // etykiety bez nakładania: lewa kolumna (poziomy, zakupy), prawa (strefy)
-        const lx = cx - 22, rx = ax + zw + 14;
-        spread(leftL, top + 4, bot - 4, lh * 2).forEach(it => {
-            g += L(lx + 4, it.ly, cx - 10, it.y, it.col, 1, "", .45) + T(lx, it.ly - (it.sub ? 1 : -fz * .35), it.t, it.col, { a: "end", w: it.small ? 500 : 650, fs: it.small ? fz - 1.5 : fz }) + (it.sub ? T(lx, it.ly + fz * .95, it.sub, C.mut, { a: "end", fs: fz - 2.5 }) : "");
+        const nb = $("#plx-note"); if (nb) nb.innerHTML = candleNoteHtml(p, zones, w, lb);
+    }
+    async function buildChart(p, s, zones, evs, tf) {
+        const box = $("#plx-chart"); if (!box) return;
+        const my = ++chartReq, stale = () => my !== chartReq || $("#plx-chart") !== box, sub = $("#plx-chart-sub"), px = s.price, trades = p.trades || [];
+        chartInfo = null;
+        if (typeof LightweightCharts === "undefined") { box.innerHTML = '<div class="plx-warn">Biblioteka wykresów nie została wczytana (sprawdź połączenie z internetem).</div>'; return; }
+        let j;
+        try { j = await api("/api/candles?ticker=" + encodeURIComponent(p.ticker) + "&tf=" + tf + "&limit=" + (tf === "1w" ? 520 : tf === "4h" ? 1500 : 700)); }
+        catch (e) { if (!stale()) box.innerHTML = '<div class="plx-warn">Nie udało się pobrać świec: ' + esc(e.message || e) + "</div>"; return; }
+        if (stale()) return;
+        const bars = (j.bars || []).filter(b => b && b.o != null && b.c != null);
+        if (!bars.length) { box.innerHTML = '<div class="plx-warn">Brak świec do wykresu.</div>'; return; }
+        box.innerHTML = "";
+        const tz = j.timezone || "UTC", n = bars.length, last = bars[n - 1].c, pr = last >= 100 ? 2 : last >= 10 ? 2 : last >= 1 ? 3 : 4;
+        const fT = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }), fD = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, day: "2-digit", month: "2-digit" });
+        const near = v => v > 0 && (!px || (v >= px * 0.55 && v <= px * 1.8));
+        const lv = [px, s.avg_price, s.sl, s.tp].filter(near).concat(...zones.map(z => [z.lo, z.hi]).map(a => a.filter(near)));
+        const lo = lv.length ? Math.min.apply(null, lv) : null, hi = lv.length ? Math.max.apply(null, lv) : null;
+        const H = box.clientHeight || 400, nl = evs.length, evPx = nl ? nl * 16 + 12 : 0, bottomFrac = Math.min(0.45, evPx / H + (nl ? 0.04 : 0.08));
+        chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: "#848e9c", fontSize: 11 },
+            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } },
+            rightPriceScale: { mode: 1, borderColor: "rgba(132,142,156,0.25)", scaleMargins: { top: 0.06, bottom: bottomFrac } },
+            timeScale: { borderColor: "rgba(132,142,156,0.25)", rightOffset: 6, timeVisible: tf === "4h", tickMarkFormatter: (t, type) => type >= 3 ? fT.format(t * 1000) : fD.format(t * 1000) },
+            localization: { timeFormatter: t => (tf === "4h" ? fD.format(t * 1000) + " " + fT.format(t * 1000) : fD.format(t * 1000)) }, crosshair: { mode: 0 } });
+        const candle = chart.addCandlestickSeries({ upColor: CH.long, downColor: CH.short, borderUpColor: CH.long, borderDownColor: CH.short, wickUpColor: CH.long, wickDownColor: CH.short, priceLineVisible: false,
+            priceFormat: { type: "price", precision: pr, minMove: Math.pow(10, -pr) },
+            autoscaleInfoProvider: orig => { const r = orig(); if (r && r.priceRange && lo != null) { r.priceRange.minValue = Math.min(r.priceRange.minValue, lo); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, hi); return r; } return r || (lo != null ? { priceRange: { minValue: lo, maxValue: hi } } : null); } });
+        candle.setData(bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+        const byT = {}; bars.forEach(b => { byT[b.t] = b; });
+        // strefy: kolor wg Score z Form, mocniejsze tło gdy jest w nich pozycja
+        const zinfo = zones.map(z => { const rgb = SC_RGB(z.l.score, z.l.side), strong = (z.l.used_pct || 0) > 1e-9;
+            candle.attachPrimitive(zoneBand(z.lo, z.hi, rgb, "S" + z.n + (z.l.score != null ? " ★" + num(z.l.score, 1) : ""), strong)); return { n: z.n, lo: z.lo, hi: z.hi, rgb: rgb, strong: strong, score: z.l.score }; });
+        // poziomy: cena średnia (niebieska, gruba), kurs, SL, TP
+        const titles = [], out = [];
+        const PL = (v, color, title, style, wd) => { if (!(v > 0)) return; if (!near(v)) { out.push(title + " " + price(v) + (px ? " (" + spct((v / px - 1) * 100, 0) + ")" : "")); return; }
+            candle.createPriceLine({ price: v, color: color, lineWidth: wd, lineStyle: style, axisLabelVisible: true, title: title }); titles.push(title); };
+        PL(s.avg_price, CH.avg, "średnia", 0, 3); PL(px, CH.price, "kurs", 2, 1); PL(s.sl, CH.sl, "SL", 2, 2); PL(s.tp, CH.tp, "TP", 2, 2);
+        // zakupy i sprzedaże na świecach
+        const mk = [], dayInfo = {}, note = (t, x) => { (dayInfo[t] = dayInfo[t] || []).push(x); }, showPrice = trades.length <= 6;
+        let skipped = 0, buys = 0, sells = 0;
+        trades.forEach(t => {
+            const i = barIdx(bars, tf, tz, t.buy_date, t.buy_time); if (i < 0) { skipped++; return; }
+            const long = t.side !== "SHORT", bt = bars[i].t; buys++;
+            mk.push({ time: bt, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: CH.buy, size: 1.2, text: showPrice ? num(t.buy_price, pr) : "" });
+            note(bt, '<span style="color:' + CH.buy + '">' + (long ? "▲ Zakup " : "▼ Short ") + "</span>" + price(t.buy_price) + " (#" + t.id + (t.tranche_type ? ", " + esc(t.tranche_type) : "") + (t.last_15_min ? ", ostatni kwadrans" : "") + ")");
+            if (t.sell_date && t.status !== "OPEN") { const k = barIdx(bars, tf, tz, t.sell_date, null);
+                if (k >= 0) { const col = (t.return_pct || 0) >= 0 ? CH.long : CH.short; sells++;
+                    mk.push({ time: bars[k].t, position: long ? "aboveBar" : "belowBar", shape: long ? "arrowDown" : "arrowUp", color: col, size: 1, text: "" });
+                    note(bars[k].t, '<span style="color:' + col + '">' + (long ? "▼ Sprzedaż " : "▲ Pokrycie ") + "</span>#" + t.id + (t.sell_price ? " po " + price(t.sell_price) : "") + (t.return_pct != null ? " (" + spct(t.return_pct, 1) + ")" : "") + (t.exit_reason ? ", " + esc(t.exit_reason) : "")); } }
         });
-        spread(right, top + 4, bot - 4, mob ? lh * 1.2 : lh * 2).forEach(it => {
-            g += L(ax + zw + 2, it.y, rx - 3, it.ly, it.col, 1, "", .45) + (mob ? T(rx, it.ly + fz * .35, it.t.split(" · ")[0] + " " + it.d, it.col, { w: 650 })
-                : T(rx, it.ly - 1, it.t, it.col, { w: 650 }) + T(rx, it.ly + fz * .95, it.sub, C.mut, { fs: fz - 2 }));
+        mk.sort((a, b) => a.time - b.time); candle.setMarkers(mk);
+        // pasy zdarzeń z dziennika transakcji: jeden pas na rodzaj zdarzenia, znacznik w dniu pierwszego wystąpienia
+        const lanes = [];
+        evs.forEach((e, idx) => {
+            const i = barIdx(bars, tf, tz, e.first, null); if (i < 0) return;
+            const ser = chart.addLineSeries({ priceScaleId: "plxev", color: "rgba(0,0,0,0)", lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false,
+                autoscaleInfoProvider: () => ({ priceRange: { minValue: -0.6, maxValue: nl - 0.4 } }) });
+            ser.setData([{ time: bars[i].t, value: nl - 1 - idx }]);
+            ser.setMarkers([{ time: bars[i].t, position: "inBar", shape: "circle", color: evColor(e.label), size: evSize(e.later), text: e.total > 1 ? "×" + e.total : "" }]);
+            note(bars[i].t, '<span style="color:' + evColor(e.label) + '">● ' + esc(e.label) + "</span> – pierwszy raz, " + (e.later ? e.later + " powtórzeń w kolejnych dniach" : "bez powtórzeń w kolejnych dniach"));
+            lanes.push({ label: e.label, first: e.first, later: e.later, total: e.total, size: evSize(e.later), color: evColor(e.label) });
         });
-        const zlist = mob ? '<div class="db-help">S# · ★Score z Form · % od kursu · zostało na strefę (% kapitału)</div>' : "";
-        const scKey = zones.some(z => z.l.score != null) ? '<div class="plx-map-key" id="plx-score-key"><b>Kolor strefy = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>poniżej 2</span><span><i style="background:var(--text-muted)"></i>0</span></div>' : "";
-        el.innerHTML = '<svg class="plx-map-svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Oś cen planu">' + g + "</svg>" + scKey + zlist + candleNote +
-            (w ? "" : p.status === "OPEN" ? '<div class="db-help">Ostatnia świeca i zmiana dzienna pojawią się po analizie strażnika…</div>' : "");
+        if (lanes.length) chart.priceScale("plxev").applyOptions({ visible: false, scaleMargins: { top: Math.max(0.5, 1 - evPx / H), bottom: 0.012 } });     // po utworzeniu serii: skala istnieje
+        // okno czasowe: od pierwszej transakcji planu (z zapasem) do dziś, najmniej ok. 60 świec
+        const firstBuy = trades.map(t => t.buy_date).filter(Boolean).sort()[0], fi = firstBuy ? barIdx(bars, tf, tz, firstBuy, null) : -1, pad = tf === "1w" ? 6 : tf === "4h" ? 40 : 20;
+        const minWin = tf === "1w" ? 40 : 60, from = fi >= 0 ? Math.max(0, Math.min(fi - pad, n - minWin)) : Math.max(0, n - (tf === "1w" ? 52 : 120));
+        chart.timeScale().setVisibleLogicalRange({ from: from, to: n + 6 });
+        const idle = () => "Najedź na świecę lub dotknij jej: data, kurs i zdarzenia z dziennika.";
+        const hv = () => $("#plx-hover"); if (hv()) hv().innerHTML = idle();
+        chart.subscribeCrosshairMove(param => {
+            const h = hv(); if (!h) return;
+            const b = param && param.time != null ? byT[param.time] : null;
+            if (!b) { h.innerHTML = idle(); return; }
+            h.innerHTML = "<b>" + (tf === "4h" ? fD.format(b.t * 1000) + " " + fT.format(b.t * 1000) : fD.format(b.t * 1000)) + "</b> · O " + price(b.o) + " · H " + price(b.h) + " · L " + price(b.l) + " · C " + price(b.c) + (dayInfo[b.t] ? "<br>" + dayInfo[b.t].join("<br>") : "");
+        });
+        if (sub) sub.textContent = n + " świec" + (out.length ? " · poza zakresem wykresu: " + out.join(", ") : "") + (skipped ? " · " + skipped + " transakcji starszych niż wczytane świece" : "");
+        chartInfo = { tf: tf, bars: n, buys: buys, sells: sells, skipped: skipped, zones: zinfo, lines: titles, outOfRange: out, lanes: lanes, avg: s.avg_price || null, markers: mk.length };
     }
     // ---------- strażnik planu: stany stref, sygnały siły/słabości i propozycje dokładek (po zamknięciu sesji) ----------
     const WSTATE = { W_DRODZE: ["#848e9c", "W drodze – bez analizy"], PRZY_STREFIE: ["#fcd535", "Przy strefie"], UTKNAL: ["#89b4fa", "Utknął (>3 mies.)"], UNIEWAZNIONE: ["#fcd535", "Strefa złamana"], CEL: ["#0ecb81", "Cel"] };
@@ -6542,7 +6636,7 @@ window.Planer = (function () {
     function onTradeAdded() { clearTradeBanner(); const m = document.getElementById("planner-module"); if (m && m.style.display === "block") load(); }
     document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-plan]"); if (t) { e.preventDefault(); if (typeof openModule === "function") openModule("planner-module", "Planer"); openPlan(t.dataset.plan); } });
 
-    return { open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
+    return { chartInfo: () => chartInfo, open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
              openPlan: openPlan, openFor: openFor, saveNote: saveNote, closePlan: closePlan, reopenPlan: reopenPlan, deletePlan: deletePlan, goTrades: goTrades, onTradeAdded: onTradeAdded,
              clearTradeBanner: clearTradeBanner, toast: toast };
 })();
@@ -8552,27 +8646,15 @@ window.Invest = (function () {
 })();
 </script>
 <script>
-/* Strona główna – „Do zrobienia dziś”: kartki planów i przeglądy TP (zapisane sygnały strażnika), spółki przy strefach z Form (radar),
-   wpisy Focus bez transakcji, otwarte transakcje bez punktów EOD. Każda pozycja prowadzi do miejsca, w którym się działa. */
+/* Strona główna – „Do zrobienia dziś”: alerty z Sytuacji planów (te same stany, które wysyłają powiadomienia): SL ostateczny do rozstrzygnięcia, TP osiągnięty,
+   strefa do wyznaczenia. Wpis znika sam, gdy stan planu się zmieni; sortowanie wg Score z Form, „Wycisz” chowa wpis na tydzień. */
 window.HomeTodo = (function () {
     "use strict";
     const $ = s => document.querySelector(s);
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const num = (v, d) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("pl-PL", { minimumFractionDigits: d, maximumFractionDigits: d });
     const price = v => v == null ? "–" : num(v, Math.abs(v) < 10 ? 4 : 2);
-    const COL = { red: "var(--danger)", orange: "#f0883e", yellow: "#fcd535", tp: "var(--success)" };
-    const NEAR = 2.0;              // „przy strefie”: w strefie albo do 2% od punktu wejścia
     let seq = 0, data = {};
-    const OPD_KEY = "td.opdfilter";
-    const optGet = () => { try { return localStorage.getItem(OPD_KEY) || "all"; } catch (e) { return "all"; } };
-    const optSet = v => { try { localStorage.setItem(OPD_KEY, v); } catch (e) {} };
-    function opdBroken(opd, mode) { return !!opd && opd.kind && (mode === "any" || (mode === "close" && opd.kind === "close")); }          // OPD przebity w ostatnich 5 sesjach
-    function opdBadge(opd) {
-        if (!opd) return "";
-        if (opd.kind === "close") return ' · <span class="td-opd-close" title="Zamknięcie świecy poniżej OPD w ostatnich ' + opd.days + ' sesjach">🔴 OPD ' + price(opd.level) + ' przebity zamknięciem ' + esc(opd.close_date) + "</span>";
-        if (opd.kind === "wick") return ' · <span class="td-opd-wick" title="Knot poniżej OPD w ostatnich ' + opd.days + ' sesjach, zamknięcie utrzymane nad poziomem">🟡 OPD ' + price(opd.level) + " przebity knotem " + esc(opd.wick_date) + "</span>";
-        return " · OPD " + price(opd.level) + (opd.manual ? " (ręczny)" : "");
-    }
     async function get(path) { const r = await fetch(API_BASE_URL + path); const d = await r.json().catch(() => ({})); if (!r.ok || (d && d.status === "error")) throw new Error((d && d.message) || "HTTP " + r.status); return d; }
     let meta = { entries: {}, byTicker: {}, snoozed: {}, ok: false }, snzOpen = false;
     const SNZ_DAYS = 7;
@@ -8606,22 +8688,20 @@ window.HomeTodo = (function () {
     function wrap(inner, key, label, extra) {
         return '<div class="td-wrap">' + inner + (extra || "") + (meta.ok ? '<button type="button" class="td-x td-snz" data-td-snooze="' + esc(key) + '" data-td-label="' + esc(label) + '" title="Ukryj ten wpis na ' + SNZ_DAYS + ' dni (wróci sam albo przywrócisz go na dole listy)" aria-label="Wycisz na ' + SNZ_DAYS + ' dni">🔕<span class="td-snzt"> Wycisz</span></button>' : "") + "</div>";
     }
-    const ckey = (kind, c) => kind + ":" + c.plan_id + ":" + (c.entry_id || "");
+    const GROUPS = [
+        { states: ["SL_OSTATECZNY"], title: "Stop loss – decyzja", color: "#f6465d", icon: "🛑" },
+        { states: ["TP"], title: "Take profit – realizacja", color: "var(--success)", icon: "🎯" },
+        { states: ["WYZNACZ", "BRAK_STREF"], title: "Wyznacz strefę", color: "#f0883e", icon: "📐" }
+    ];
+    const skey = x => "sit:" + x.plan_id + ":" + x.state;
     async function load() {
         const my = ++seq, box = $("#hp-todo"); if (!box) return;
-        const all = await Promise.allSettled([get("/api/planner/cards"), get("/api/entry/radar"), get("/api/focus/evals?days=14"), get("/api/trades/entries"), get("/api/home/todo-meta")]);
-        const [cards, radar, focus, trades, metaR] = all;
+        const [sit, metaR] = await Promise.allSettled([get("/api/planner/situation"), get("/api/home/todo-meta")]);
         if (my !== seq) return;
-        const today = new Date().toISOString().slice(0, 10);
         setMeta(metaR.status === "fulfilled" ? metaR.value : null);
-        data = {
-            cards: cards.status === "fulfilled" ? cards.value.items || [] : [],
-            radar: radar.status === "fulfilled" ? radar.value.rows || [] : [],
-            focus: focus.status === "fulfilled" ? (focus.value.evals || []).filter(f => !(f.trade_ids || []).length) : [],
-            eod: trades.status === "fulfilled" && Array.isArray(trades.value) ? trades.value.filter(t => t.status === "OPEN" && !t.archived && t.eod_score == null && String(t.buy_date || "") < today) : []
-        };
-        const errs = all.slice(0, 4).filter(x => x.status === "rejected").map(x => x.reason.message);
-        const err = $("#hp-err-todo"); if (err) { err.hidden = !errs.length || errs.length < 4; err.textContent = errs.length ? "Część danych niedostępna: " + errs.join("; ") : ""; }
+        const ok = sit.status === "fulfilled", items = ok ? sit.value.items || [] : [];
+        data = { ok: ok, sits: items.filter(x => x && !x.error && x.state), failed: items.filter(x => x && x.error).length };
+        const err = $("#hp-err-todo"); if (err) { err.hidden = ok && !data.failed; err.textContent = !ok ? "Sytuacja planów niedostępna: " + sit.reason.message : data.failed ? data.failed + " planów bez wyniku analizy." : ""; }
         render();
     }
     function item(attrs, color, icon, title, sub, go) {
@@ -8629,36 +8709,21 @@ window.HomeTodo = (function () {
     }
     function render() {
         const box = $("#hp-todo"); if (!box) return;
-        const g = [], d = data;
-        const vis = (kind, c) => !snoozedKey(ckey(kind, c));
-        const mc = c => metaOf(c.entry_id, c.ticker);
-        const cards = byScore(d.cards.filter(c => c.kind === "card" && vis("card", c)), mc), tps = byScore(d.cards.filter(c => c.kind === "tp_review" && vis("tp_review", c)), mc), sls = byScore(d.cards.filter(c => c.kind === "sl_review" && vis("sl_review", c)), mc);
-        const lab = (c, grp) => c.ticker + (c.entry_id ? " · " + c.entry_id : "") + " — " + grp;
-        if (cards.length) g.push('<div class="td-group"><h4>Kartki planów</h4>' + cards.map(c => wrap(item('data-td-plan="' + c.plan_id + '"', COL[c.level], c.icon, "<b>" + esc(c.ticker) + "</b>" + esc(c.label) + (c.entry_id ? " · " + esc(c.entry_id) : "") + badges(mc(c)), esc(String(c.text || "").replace(c.icon + " " + c.label + ": ", "")) + (c.bar_date ? " · sesja " + esc(c.bar_date) : ""), "Plan →"), ckey("card", c), lab(c, "Kartki planów"))).join("") + "</div>");
-        if (sls.length) g.push('<div class="td-group"><h4>SL złamany – przegląd (decyzja z kontekstu)</h4>' + sls.map(c => wrap(item('data-td-plan="' + c.plan_id + '"', c.label.indexOf("zmniejsz") >= 0 ? "#f6465d" : c.label.indexOf("czekaj") >= 0 ? "#fcd535" : "#0ecb81", "🛡", "<b>" + esc(c.ticker) + "</b>" + esc(c.label.replace("Przegląd SL: ", "")) + (c.entry_id ? " · " + esc(c.entry_id) : "") + badges(mc(c)), esc(c.text || "") + (c.bar_date ? " · sesja " + esc(c.bar_date) : ""), "Plan →"), ckey("sl_review", c), lab(c, "przegląd SL"))).join("") + "</div>");
-        if (tps.length) g.push('<div class="td-group"><h4>Take profit osiągnięty – przegląd</h4>' + tps.map(c => wrap(item('data-td-plan="' + c.plan_id + '"', COL.tp, "🎯", "<b>" + esc(c.ticker) + "</b>" + esc(c.entry_id || "") + badges(mc(c)), esc(c.text || ""), "Plan →"), ckey("tp_review", c), lab(c, "przegląd TP"))).join("") + "</div>");
-        const mode = optGet(), nearKey = (r, p) => "near:" + r.ticker + ":" + p.entry_id;
-        const nearAll = byScore(d.radar.map(r => { const pls = (r.plays || []).filter(p => !snoozedKey(nearKey(r, p))); return { r: r, p: pls.find(p => p.in_zone) || pls.find(p => p.distance_pct != null && Math.abs(p.distance_pct) <= NEAR) }; }).filter(x => x.p), x => metaOf(x.p.entry_id, x.r.ticker));
-        const nearVis = nearAll.filter(x => !opdBroken(x.p.opd, mode)), hidden = nearAll.length - nearVis.length;
-        if (nearAll.length) g.push('<div class="td-group"><h4>Przy strefach z Form</h4><div class="td-filter"><label for="td-opd-filter">Przebity OPD (ostatnie 5 sesji):</label><select id="td-opd-filter">' +
-            [["all", "pokaż wszystkie"], ["close", "ukryj przebite zamknięciem"], ["any", "ukryj przebite knotem lub zamknięciem"]].map(o => '<option value="' + o[0] + '"' + (o[0] === mode ? " selected" : "") + ">" + o[1] + "</option>").join("") +
-            "</select>" + (hidden ? "<span>(ukryto " + hidden + ")</span>" : "") + "</div>" + nearVis.map(x => wrap(item('data-td-eval="' + esc(x.r.ticker) + '" data-entry="' + esc(x.p.entry_id) + '"', "var(--accent-hover)", "📍",
-            "<b>" + esc(x.r.ticker) + "</b>" + (x.p.in_zone ? "w strefie" : (x.p.distance_pct > 0 ? "+" : "") + num(x.p.distance_pct, 1) + "% od wejścia") + badges(metaOf(x.p.entry_id, x.r.ticker)),
-            esc(x.p.entry_id) + " · strefa " + price(x.p.zone[0]) + "–" + price(x.p.zone[1]) + " · wejście " + price(x.p.entry) + (x.p.rr ? " · R:R " + num(x.p.rr, 1) : "") + opdBadge(x.p.opd), "Oceń →"), nearKey(x.r, x.p), x.r.ticker + " · " + x.p.entry_id + " — przy strefach z Form")).join("") + "</div>");
-        const focus = byScore(d.focus.filter(f => !snoozedKey("focus:" + f.id)), f => metaOf(f.entry_id, f.ticker));
-        if (focus.length) g.push('<div class="td-group"><h4>Focus bez transakcji (' + focus.length + ')</h4>' + focus.slice(0, 6).map(f => { const sm = f.summary || {};
-            return wrap(item('data-td-fe="' + f.id + '"', "#89b4fa", "💾", "<b>" + esc(f.ticker) + "</b>" + esc(f.verdict || "") + badges(metaOf(f.entry_id, f.ticker)), esc(f.entry_id || "") + " · " + (f.points != null ? num(f.points, 1) + "/" + num(f.max_points || 15, 0) + " pkt · " : "") + "rek. " + (f.recommended_pct == null ? "–" : num(f.recommended_pct, 1) + "%") + (sm.recommended_ccy != null ? " ≈ " + Math.round(sm.recommended_ccy).toLocaleString("pl-PL") + " " + esc(sm.currency || "") : "") + " · " + new Date(f.created_at).toLocaleDateString("pl-PL"), "Transakcja →"),
-                "focus:" + f.id, f.ticker + (f.entry_id ? " · " + f.entry_id : "") + " — Focus bez transakcji", '<button type="button" class="td-x" data-td-fe-del="' + f.id + '" title="Usuń wpis Focus (bez transakcji)">✕</button>'); }).join("") +
-            (focus.length > 6 ? '<button type="button" class="td-more" data-td-more-focus>+ ' + (focus.length - 6) + " więcej w zakładce Focus →</button>" : "") + "</div>");
-        const eod = byScore(d.eod.filter(t => !snoozedKey("eod:" + t.id)), t => metaOf(null, t.ticker));
-        if (eod.length) g.push('<div class="td-group"><h4>Brak oceny końca dnia (EOD)</h4>' + eod.slice(0, 8).map(t => wrap(item('data-td-eod="' + t.id + '"', "#cba6f7", "🌙", "<b>" + esc(t.ticker) + "</b>#" + t.id + badges(metaOf(null, t.ticker)), "zakup " + esc(t.buy_date || "") + " – policz punkty 0–5 po sesji", "EOD →"), "eod:" + t.id, t.ticker + " #" + t.id + " — brak oceny EOD")).join("") + "</div>");
-        const n = cards.length + tps.length + sls.length + nearAll.length + focus.length + eod.length;
-        const sk = Object.keys(meta.snoozed).sort((a, b) => String(meta.snoozed[a].until).localeCompare(String(meta.snoozed[b].until)));
-        const note = '<div class="ev-muted td-sortnote">' + (meta.ok ? "Wpisy w grupach są posortowane wg Score z Form (od najwyższego); ★ = priorytet w Form, * = Score najlepszego zagrania spółki. „🔕 Wycisz” chowa wpis na " + SNZ_DAYS + " dni." : "Score z Form i wyciszanie są chwilowo niedostępne – lista bez sortowania.") + "</div>";
+        const mc = x => metaOf(null, x.ticker);
+        let n = 0, red = false;
+        const g = GROUPS.map(gr => {
+            const rows = byScore((data.sits || []).filter(x => gr.states.indexOf(x.state) >= 0 && !snoozedKey(skey(x))), mc);
+            if (!rows.length) return "";
+            n += rows.length; if (gr.states[0] === "SL_OSTATECZNY") red = true;
+            return '<div class="td-group" data-td-group="' + gr.states[0] + '"><h4>' + gr.title + " (" + rows.length + ")</h4>" + rows.map(x => wrap(item('data-td-plan="' + x.plan_id + '"', gr.color, gr.icon,
+                "<b>" + esc(x.ticker) + "</b>" + esc(x.state_label) + badges(mc(x)), esc(x.headline || ""), "Otwórz plan →"), skey(x), x.ticker + " — " + gr.title)).join("") + "</div>";
+        }).filter(Boolean);
+        const sk = Object.keys(meta.snoozed).filter(k => k.indexOf("sit:") === 0).sort((a, b) => String(meta.snoozed[a].until).localeCompare(String(meta.snoozed[b].until)));
+        const note = '<div class="ev-muted td-sortnote">' + (meta.ok ? "Posortowane wg Score z Form (od najwyższego); ★ = priorytet. Wpis znika, gdy stan planu się zmieni. „🔕 Wycisz” chowa go na " + SNZ_DAYS + " dni." : "Score z Form i wyciszanie są chwilowo niedostępne – lista bez sortowania.") + "</div>";
         const snz = sk.length ? '<details class="td-snoozed"' + (snzOpen ? " open" : "") + "><summary>🔕 Wyciszone na tydzień (" + sk.length + ')</summary>' + sk.map(k => '<div class="td-snrow"><span class="td-snl">' + esc(meta.snoozed[k].label || k) + '</span><span class="ev-muted">do ' + fmtDay(meta.snoozed[k].until) + '</span><button type="button" class="td-more" data-td-unsnooze="' + esc(k) + '">Przywróć</button></div>').join("") +
             '<button type="button" class="td-more" data-td-unsnooze-all>Przywróć wszystkie</button></details>' : "";
-        box.innerHTML = (g.length ? note + g.join("") : '<div class="td-ok">✓ Nic pilnego – brak kartek, spółek przy strefach i zaległych ocen.</div>') + snz;
-        const pk = $("#hp-peek-todo"); if (pk) pk.textContent = n ? n + (n === 1 ? " sprawa" : n < 5 ? " sprawy" : " spraw") + (cards.some(c => c.level === "red") ? " · 🟥" : "") : "nic pilnego";
+        box.innerHTML = (g.length ? note + g.join("") : data.ok ? '<div class="td-ok">✓ Nic do zrobienia – żaden plan nie wymaga decyzji o SL, TP ani nowej strefy.</div>' : '<div class="hp-empty">Brak danych o planach.</div>') + snz;
+        const pk = $("#hp-peek-todo"); if (pk) pk.textContent = n ? n + (n === 1 ? " sprawa" : n < 5 ? " sprawy" : " spraw") + (red ? " · 🟥" : "") : data.ok ? "nic pilnego" : "";
     }
     async function snoozeCall(path, body, optimistic) {
         const backup = JSON.stringify(meta.snoozed);
@@ -8679,19 +8744,8 @@ window.HomeTodo = (function () {
         if (unb) { const key = unb.dataset.tdUnsnooze; snzOpen = true; snoozeCall("/api/home/todo/unsnooze", { key: key }, () => { delete meta.snoozed[key]; }); return; }
         if (t.closest("[data-td-unsnooze-all]")) { snzOpen = true; snoozeCall("/api/home/todo/unsnooze", { all: true }, () => { meta.snoozed = {}; }); return; }
         const pl = t.closest("[data-td-plan]"); if (pl) { openModule("planner-module", "Planer"); if (window.Planer) Planer.openPlan(pl.dataset.tdPlan); return; }
-        const ev = t.closest("[data-td-eval]"); if (ev) { if (window.Wejscie) Wejscie.evaluate(ev.dataset.tdEval, ev.dataset.entry); return; }
-        const del = t.closest("[data-td-fe-del]");
-        if (del) { e.stopPropagation(); const id = del.dataset.tdFeDel, f = data.focus.find(x => String(x.id) === id);
-            if (!confirm("Usunąć wpis Focus" + (f ? " " + f.ticker + " " + (f.entry_id || "") : "") + " #" + id + "? Transakcji z niego nie ma, więc nic innego się nie zmieni.")) return;
-            fetch(API_BASE_URL + "/api/focus/evals/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: isNaN(+id) ? id : +id }) })
-                .then(r => r.json().catch(() => ({}))).then(d => { if (d.status === "error") throw new Error(d.message || "błąd"); data.focus = data.focus.filter(x => String(x.id) !== id); render(); })
-                .catch(err => alert("Nie udało się usunąć wpisu: " + err.message)); return; }
-        if (t.closest("[data-td-more-focus]")) { openModule("focus2-module", "Focus"); return; }
-        const fe = t.closest("[data-td-fe]"); if (fe) { const f = data.focus.find(x => String(x.id) === fe.dataset.tdFe); if (f) prefillTradeFromPlay(f.ticker, f.entry_id, { entry_score: f.score, entry_eval: f.entry_eval, summary: f.summary }, f.id); return; }
-        if (t.closest("[data-td-eod]")) { openModule("eod-module", "Koniec dnia (EOD)"); return; }
         if (t.closest("#hp-refresh")) load();
     });
-    document.addEventListener("change", e => { if (e.target && e.target.id === "td-opd-filter") { optSet(e.target.value); render(); } });
     document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("td-snoozed")) snzOpen = e.target.open; }, true);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
     return { load: load };
