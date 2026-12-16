@@ -6271,7 +6271,7 @@ window.Planer = (function () {
         breaks.forEach(b => { const ya = Y(Math.exp(b.a)), yb = Y(Math.exp(b.b)), ym = (ya + yb) / 2;
             g += '<rect x="' + (ax - 7) + '" y="' + (ym - 6).toFixed(1) + '" width="14" height="12" style="fill:var(--bg-main)"/>' +
                 '<path d="M' + (ax - 8) + " " + (ym - 2).toFixed(1) + " l5 -4 l6 8 l5 -4 M" + (ax - 8) + " " + (ym + 4).toFixed(1) + ' l5 -4 l6 8 l5 -4" style="fill:none;stroke:var(--text-muted);stroke-width:1.3"/>' +
-                T(ax + 12, ym + 4, "≈ " + spct(b.pct, 0) + " (skrócone)", C.mut, { fs: fz - 2.5 }); });
+                T(ax + 12, ym + 4, "≈ " + spct(b.pct, 0) + (zones.some(z => ym >= Math.min(Y(z.hi), Y(z.lo)) - 2 && ym <= Math.max(Y(z.hi), Y(z.lo)) + 2) ? "" : " (skrócone)"), C.mut, { fs: fz - 2.5 }); });
         // strefy na osi + opisy po prawej
         const right = [];
         zones.forEach(z => {
@@ -6609,7 +6609,7 @@ window.Wejscie = (function () {
         const tz = j.timezone || "UTC", fT = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }), fD = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, day: "2-digit", month: "2-digit" });
         const lv = [p.zone[0], p.zone[1], p.entry, p.stop_loss, d.price].filter(v => v > 0), lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv);
         evChart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: "#848e9c", fontSize: 11 },
-            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } }, rightPriceScale: { borderColor: "rgba(132,142,156,0.25)" },
+            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } }, rightPriceScale: { borderColor: "rgba(132,142,156,0.25)", scaleMargins: { top: 0.1, bottom: 0.14 } },
             timeScale: { borderColor: "rgba(132,142,156,0.25)", rightOffset: 6, timeVisible: tf !== "1d", tickMarkFormatter: (t, type) => type >= 3 ? fT.format(t * 1000) : fD.format(t * 1000) },
             localization: { timeFormatter: t => (tf === "1d" ? fD.format(t * 1000) : fD.format(t * 1000) + " " + fT.format(t * 1000)) }, crosshair: { mode: 0 } });
         const candle = evChart.addCandlestickSeries({ upColor: "#0ecb81", downColor: "#f6465d", borderUpColor: "#0ecb81", borderDownColor: "#f6465d", wickUpColor: "#0ecb81", wickDownColor: "#f6465d", priceLineVisible: false,
