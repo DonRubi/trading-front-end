@@ -488,6 +488,11 @@
         .ev-w { color: var(--text-muted); font-size: 0.75em; margin-left: 6px; } .ev-score { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .ev-cman { color: var(--accent-hover); } .ev-cond.manual { border-color: rgba(252,213,53,.45); } .ev-cbtns { display: flex; gap: 2px; } .ev-cedit { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; } .ev-info { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 1.1em; padding: 0 4px; }
         .ev-desc { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--accent); font-size: 0.86em; line-height: 1.5; background: rgba(201,148,0,.06); } .ev-scale { color: var(--text-muted); margin-top: 4px; font-size: .92em; }
         .ev-sum { border: 1px solid var(--border-color); border-left: 5px solid var(--accent); border-radius: 12px; background: var(--bg-main); padding: 12px 14px; margin-top: 4px; } .ev-sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .ev-st { min-width: 0; } .ev-st .l { color: var(--text-muted); font-size: .72em; text-transform: uppercase; letter-spacing: .06em; } .ev-st .v { font-size: 1.8em; font-weight: 800; line-height: 1.15; margin-top: 2px; } .ev-st .v small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin-left: 2px; } .ev-st .s { color: var(--text-muted); font-size: .78em; margin-top: 2px; }
+        .ev-lastq { margin: 8px 0; padding: 7px 12px; border-radius: 10px; font-size: .88em; border: 1px solid var(--border-color); color: var(--text-muted); }
+        .ev-lastq.on { border-color: var(--success); color: var(--success); background: rgba(14,203,129,.08); font-weight: 600; }
+        .ev-chart-wrap { margin: 10px 0; } .ev-chart-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: .84em; }
+        #ev-chart { width: 100%; height: 280px; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-main); position: relative; }
+        @media (max-width: 600px) { #ev-chart { height: 230px; } }
         .ev-vol { margin-top: 10px; font-size: .88em; color: var(--text-muted); } .ev-vol b { font-variant-numeric: tabular-nums; }
         .ev-lev { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(246,70,93,.14); border: 1px solid var(--danger); color: var(--danger); font-weight: 700; font-size: .92em; } .ev-man { margin-top: 8px; font-size: .85em; } .ev-man summary, .ev-rkd summary { cursor: pointer; color: var(--text-muted); } .ev-man > div { margin-top: 6px; } .ev-rkd { margin: 6px 0; } .ev-rkd summary { font-size: .88em; } .ev-rkd .ev-note { margin-top: 6px; }
         @media (max-width: 640px) { .ev-sum-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .ev-st .v { font-size: 1.45em; } }
@@ -1243,6 +1248,7 @@
                     <label>Maks. punktów za moment wejścia<input type="number" id="sc-entry" min="0" max="20" step="0.5"></label>
                     <label>Maks. punktów za koniec dnia<input type="number" id="sc-eod" min="0" max="20" step="0.5"></label>
                     <label title="Spółki oznaczone jako priorytet (Inwestycja/Spekulacja · priorytet) dostają tyle punktów gratis do punktów budżetowych (bez przekraczania maksimum).">Bonus za spółkę z priorytetem (pkt)<input type="number" id="sc-prio" min="0" max="5" step="0.5"></label>
+                    <label title="Ostatni kwadrans sesji: gdy ocena wejścia (0–100) jest powyżej 50, dodaje tyle punktów procentowych (maks. 100). 0 = wyłączony. Badanie 2026-12 (docs/KONTEKST.md pkt 25): przewaga głównie mechaniczna (świeca dnia prawie gotowa), realnie ok. 1–2 pp mniej stopów w 3 dni – wartość to Twoja decyzja.">Bonus ostatniego kwadransa (pp oceny wejścia)<input type="number" id="sc-lastq" min="0" max="30" step="1"></label>
                     <label title="Gdy ocena momentu wejścia (0–100) jest niższa, dostępny budżet = 0 niezależnie od punktów Form. 0 = bramka wyłączona. Zalecane ok. 50.">Bramka: min. ocena wejścia (0–100)<input type="number" id="sc-gate" min="0" max="100" step="5"></label>
                     <label title="Opcjonalnie: strata przy SL jednej transakcji nie większa niż ten % kapitału bieżącego – przy dalekim SL pozycja jest mniejsza. Domyślnie 0 = wyłączone (wielkość z Planera).">Ryzyko na transakcję (% kapitału)<input type="number" id="sc-risk" min="0" max="10" step="0.25"></label>
                     <label title="Opcjonalnie: suma strat wszystkich otwartych pozycji, gdyby doszły do SL. Nowe wejście dostaje najwyżej wolną część. Domyślnie 0 = wyłączone.">Maks. ryzyko portfela do SL (%)<input type="number" id="sc-heat" min="0" max="100" step="0.5"></label>
@@ -2017,7 +2023,7 @@
         function fillScoring(r) {
             document.getElementById('sc-wentry').innerHTML = Object.keys(r.entry_weights || {}).map(k => scWRow('entry', k, scLabels.entry[k] || k, r.entry_weights[k])).join('');
             document.getElementById('sc-weod').innerHTML = Object.keys(r.eod_weights || {}).map(k => scWRow('eod', k, scLabels.eod[k] || k, r.eod_weights[k])).join('');
-            document.getElementById('sc-mult').value = r.form_mult; document.getElementById('sc-entry').value = r.entry_max; document.getElementById('sc-eod').value = r.eod_max; document.getElementById('sc-gate').value = r.entry_gate_score || 0; document.getElementById('sc-prio').value = r.priority_bonus != null ? r.priority_bonus : 1;
+            document.getElementById('sc-mult').value = r.form_mult; document.getElementById('sc-entry').value = r.entry_max; document.getElementById('sc-eod').value = r.eod_max; document.getElementById('sc-gate').value = r.entry_gate_score || 0; document.getElementById('sc-lastq').value = r.last_quarter_bonus || 0; document.getElementById('sc-prio').value = r.priority_bonus != null ? r.priority_bonus : 1;
             document.getElementById('sc-risk').value = r.risk_pct != null ? r.risk_pct : 1; document.getElementById('sc-heat').value = r.heat_max_pct != null ? r.heat_max_pct : 8; document.getElementById('sc-exp').value = r.max_exposure_pct != null ? r.max_exposure_pct : 150;
             document.getElementById('sc-ddr').value = r.dd_reduce_pct != null ? r.dd_reduce_pct : 10; document.getElementById('sc-dds').value = r.dd_stop_pct != null ? r.dd_stop_pct : 20; document.getElementById('sc-cont').value = r.tiers_continuous === false ? 'false' : 'true';
             document.getElementById('sc-tiers').innerHTML = r.tiers.map(scTierRow).join('');
@@ -2069,7 +2075,7 @@
         function resetScoring() { if (scoringDefaults) fillScoring(scoringDefaults); }
         async function saveScoring() {
             const msg = document.getElementById('sc-msg');
-            const rules = { form_mult: document.getElementById('sc-mult').value, entry_max: document.getElementById('sc-entry').value, eod_max: document.getElementById('sc-eod').value, entry_gate_score: document.getElementById('sc-gate').value, priority_bonus: document.getElementById('sc-prio').value,
+            const rules = { form_mult: document.getElementById('sc-mult').value, entry_max: document.getElementById('sc-entry').value, eod_max: document.getElementById('sc-eod').value, entry_gate_score: document.getElementById('sc-gate').value, last_quarter_bonus: document.getElementById('sc-lastq').value, priority_bonus: document.getElementById('sc-prio').value,
                 risk_pct: document.getElementById('sc-risk').value, heat_max_pct: document.getElementById('sc-heat').value, max_exposure_pct: document.getElementById('sc-exp').value, dd_reduce_pct: document.getElementById('sc-ddr').value, dd_stop_pct: document.getElementById('sc-dds').value, tiers_continuous: document.getElementById('sc-cont').value === 'true',
                 tiers: [...document.querySelectorAll('#sc-tiers tr')].map(tr => ({ min_pct: tr.querySelector('[data-k=min_pct]').value, budget_pct: tr.querySelector('[data-k=budget_pct]').value })), entry_weights: {}, eod_weights: {} };
             document.querySelectorAll('#scoring-panel [data-w]').forEach(i => { rules[i.dataset.w === 'entry' ? 'entry_weights' : 'eod_weights'][i.dataset.k] = i.value; });
@@ -6269,12 +6275,12 @@ window.Planer = (function () {
         // strefy na osi + opisy po prawej
         const right = [];
         zones.forEach(z => {
-            const col = z.l.side === "LONG" ? C.long : C.short, y1 = Y(z.hi), y2 = Y(z.lo), hasPos = (z.l.used_pct || 0) > 1e-9, a = z.l.available;
+            const sc_ = z.l.score, col = sc_ == null ? (z.l.side === "LONG" ? C.long : C.short) : qdScoreColor(sc_), y1 = Y(z.hi), y2 = Y(z.lo), hasPos = (z.l.used_pct || 0) > 1e-9, a = z.l.available;
             g += '<rect x="' + (ax - zw) + '" y="' + y1.toFixed(1) + '" width="' + (zw * 2) + '" height="' + Math.max(3, y2 - y1).toFixed(1) + '" rx="3" style="fill:' + col + ";fill-opacity:" + (hasPos ? .32 : .16) + ";stroke:" + col + ';stroke-opacity:.6"/>' +
                 (hasPos ? '<rect x="' + (ax - zw) + '" y="' + y1.toFixed(1) + '" width="4" height="' + Math.max(3, y2 - y1).toFixed(1) + '" style="fill:' + col + '"/>' : "") + T(ax - zw + 7, (y1 + y2) / 2 + fz * .35, "S" + z.n, col, { w: 700, fs: fz - 1 });
             const dist = px ? (z.hi < px ? (z.hi / px - 1) * 100 : z.lo > px ? (z.lo / px - 1) * 100 : 0) : null;
             const left = a && a.pct != null ? (a.pct > 0.05 ? "zostało " + pct(a.pct, 1) + (amt(a.pct, m) ? " ≈ " + amt(a.pct, m) : "") : "zostało 0% (" + (AV_NAME[a.binding] || a.binding) + ")") : "bez limitu";
-            right.push({ d: (dist == null ? "" : dist === 0 ? "w strefie" : spct(dist, 1)) + (a && a.pct != null ? " · " + pct(a.pct, 0) : ""), y: (y1 + y2) / 2, col, t: "S" + z.n + " · " + price(z.lo) + "–" + price(z.hi) + (z.l.side === "SHORT" ? " (podaż)" : "") + (hasPos ? " · pozycja " + pct(z.l.used_pct, 1) : ""),
+            right.push({ d: (sc_ != null ? "★" + num(sc_, 1) + " · " : "") + (dist == null ? "" : dist === 0 ? "w strefie" : spct(dist, 1)) + (a && a.pct != null ? " · " + pct(a.pct, 0) : ""), y: (y1 + y2) / 2, col, t: "S" + z.n + " · " + price(z.lo) + "–" + price(z.hi) + (z.l.side === "SHORT" ? " (podaż)" : "") + (sc_ != null ? " · Score " + num(sc_, 1) : "") + (hasPos ? " · pozycja " + pct(z.l.used_pct, 1) : ""),
                 sub: (dist == null ? "" : dist === 0 ? "kurs w strefie · " : spct(dist, 1) + " od kursu · ") + left });
         });
         // poziomy i zakupy po lewej
@@ -6308,8 +6314,9 @@ window.Planer = (function () {
             g += L(ax + zw + 2, it.y, rx - 3, it.ly, it.col, 1, "", .45) + (mob ? T(rx, it.ly + fz * .35, it.t.split(" · ")[0] + " " + it.d, it.col, { w: 650 })
                 : T(rx, it.ly - 1, it.t, it.col, { w: 650 }) + T(rx, it.ly + fz * .95, it.sub, C.mut, { fs: fz - 2 }));
         });
-        const zlist = mob ? '<div class="db-help">S# · % od kursu · zostało na strefę (% kapitału)</div>' : "";
-        el.innerHTML = '<svg class="plx-map-svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Oś cen planu">' + g + "</svg>" + zlist + candleNote +
+        const zlist = mob ? '<div class="db-help">S# · ★Score z Form · % od kursu · zostało na strefę (% kapitału)</div>' : "";
+        const scKey = zones.some(z => z.l.score != null) ? '<div class="plx-map-key" id="plx-score-key"><b>Kolor strefy = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>poniżej 2</span><span><i style="background:var(--text-muted)"></i>0</span></div>' : "";
+        el.innerHTML = '<svg class="plx-map-svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Oś cen planu">' + g + "</svg>" + scKey + zlist + candleNote +
             (w ? "" : p.status === "OPEN" ? '<div class="db-help">Ostatnia świeca i zmiana dzienna pojawią się po analizie strażnika…</div>' : "");
     }
     // ---------- strażnik planu: stany stref, sygnały siły/słabości i propozycje dokładek (po zamknięciu sesji) ----------
@@ -6559,10 +6566,62 @@ window.Wejscie = (function () {
             o.addEventListener("mousedown", e => { if (e.target === o) close(); }); }
         return o;
     }
-    function close() { const o = document.getElementById("ev-overlay"); if (o) o.classList.remove("open"); if (!document.querySelector(".plx-overlay.open")) document.body.style.overflow = ""; }
+    function close() { evChartDestroy(); const o = document.getElementById("ev-overlay"); if (o) o.classList.remove("open"); if (!document.querySelector(".plx-overlay.open")) document.body.style.overflow = ""; }
     document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-    function show(html) { const o = overlay(); o.firstChild.innerHTML = html; o.classList.add("open"); document.body.style.overflow = "hidden"; }
+    function show(html) { evChartDestroy(); const o = overlay(); o.firstChild.innerHTML = html; o.classList.add("open"); document.body.style.overflow = "hidden"; }
 
+    // ---------- wykres w oknie oceny: świece, strefa zagrania, punkt wejścia, aktualny kurs oraz SL i TP ----------
+    let evChart = null, evChartInfo = null;
+    function evChartDestroy() { if (evChart) { try { evChart.remove(); } catch (x) {} evChart = null; } }
+    function evBand(lo, hi, rgb, label) {
+        const prim = { series: null, request: null, attached(a) { this.series = a.series; this.request = a.requestUpdate; }, detached() { this.series = null; this.request = null; }, updateAllViews() {}, paneViews() { return [view]; } };
+        const view = { zOrder: () => "bottom", renderer: () => ({ draw() {}, drawBackground(target) {
+            if (!prim.series) return;
+            target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, verticalPixelRatio: vr, horizontalPixelRatio: hr }) => {
+                const y1 = prim.series.priceToCoordinate(hi), y2 = prim.series.priceToCoordinate(lo); if (y1 == null || y2 == null) return;
+                const top = Math.min(y1, y2) * vr, h = Math.max(Math.abs(y2 - y1) * vr, 1), edge = Math.max(vr, 1);
+                ctx.fillStyle = "rgba(" + rgb + ",0.18)"; ctx.fillRect(0, top, bitmapSize.width, h);
+                ctx.fillStyle = "rgba(" + rgb + ",0.6)"; ctx.fillRect(0, top, bitmapSize.width, edge); ctx.fillRect(0, top + h - edge, bitmapSize.width, edge);
+                ctx.font = "600 " + (11 * vr) + "px sans-serif"; ctx.fillStyle = "rgb(" + rgb + ")"; ctx.fillText(label, 6 * hr, top + 13 * vr);
+            });
+        } }) };
+        return prim;
+    }
+    function evChartHtml(d) {
+        if (d.as_of) return "";                          // ocena historyczna: wykres „na teraz” byłby mylący
+        const tf = ov.ctf || "1h";
+        return '<div class="ev-chart-wrap"><div class="ev-chart-bar"><b>Wykres</b>' + [["1h", "1H"], ["4h", "4H"], ["1d", "1D"]].map(a => '<button type="button" class="sd-chip' + (a[0] === tf ? " sd-on sd-long" : "") + '" data-ev-ctf="' + a[0] + '">' + a[1] + "</button>").join("") +
+            '<span class="ev-muted">strefa · wejście · kurs · SL / TP</span></div><div id="ev-chart"></div></div>';
+    }
+    async function drawEvChart(d) {
+        const box = document.getElementById("ev-chart"); if (!box || d.as_of) return;
+        evChartDestroy(); evChartInfo = null;
+        const p = d.play, tf = ov.ctf || "1h", my = ov.chartReq = (ov.chartReq || 0) + 1, stale = () => my !== ov.chartReq || document.getElementById("ev-chart") !== box;
+        if (typeof LightweightCharts === "undefined") { box.innerHTML = '<div class="ev-empty ev-bad">Biblioteka wykresów nie została wczytana.</div>'; return; }
+        box.innerHTML = '<div class="ev-empty">Wczytuję wykres…</div>';
+        let j;
+        try { j = await api("/api/candles?ticker=" + encodeURIComponent(d.ticker) + "&tf=" + tf + "&limit=400"); }
+        catch (e) { if (!stale()) box.innerHTML = '<div class="ev-empty ev-bad">Nie udało się pobrać świec: ' + esc(e.message || e) + "</div>"; return; }
+        const bars = (j.bars || []).filter(b => b && b.o != null && b.c != null);
+        if (stale()) return;
+        if (!bars.length) { box.innerHTML = '<div class="ev-empty ev-bad">Brak świec do wykresu.</div>'; return; }
+        box.innerHTML = "";
+        const tz = j.timezone || "UTC", fT = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }), fD = new Intl.DateTimeFormat("pl-PL", { timeZone: tz, day: "2-digit", month: "2-digit" });
+        const lv = [p.zone[0], p.zone[1], p.entry, p.stop_loss, d.price].filter(v => v > 0), lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv);
+        evChart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: "#848e9c", fontSize: 11 },
+            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } }, rightPriceScale: { borderColor: "rgba(132,142,156,0.25)" },
+            timeScale: { borderColor: "rgba(132,142,156,0.25)", rightOffset: 6, timeVisible: tf !== "1d", tickMarkFormatter: (t, type) => type >= 3 ? fT.format(t * 1000) : fD.format(t * 1000) },
+            localization: { timeFormatter: t => (tf === "1d" ? fD.format(t * 1000) : fD.format(t * 1000) + " " + fT.format(t * 1000)) }, crosshair: { mode: 0 } });
+        const candle = evChart.addCandlestickSeries({ upColor: "#0ecb81", downColor: "#f6465d", borderUpColor: "#0ecb81", borderDownColor: "#f6465d", wickUpColor: "#0ecb81", wickDownColor: "#f6465d", priceLineVisible: false,
+            autoscaleInfoProvider: orig => { const r = orig(); if (r && r.priceRange) { r.priceRange.minValue = Math.min(r.priceRange.minValue, lo); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, hi); return r; } return { priceRange: { minValue: lo, maxValue: hi } }; } });
+        candle.setData(bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+        const long = p.side === "LONG", rgb = long ? "14,203,129" : "246,70,93", titles = [];
+        candle.attachPrimitive(evBand(p.zone[0], p.zone[1], rgb, "STREFA " + price(p.zone[0]) + "–" + price(p.zone[1])));
+        const PL = (v, color, title, style, w) => { if (v > 0) { candle.createPriceLine({ price: v, color: color, lineWidth: w || 1, lineStyle: style, axisLabelVisible: true, title: title }); titles.push(title); } };
+        PL(p.entry, "#fcd535", "wejście", 0, 2); PL(d.price, "#cdd6f4", "kurs", 2, 1); PL(p.stop_loss, "#f6465d", "SL", 2, 1); PL(p.take_profit, "#0ecb81", "TP", 2, 1);
+        const n = bars.length; evChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 120), to: n + 6 });
+        evChartInfo = { tf: tf, bars: n, zone: p.zone.slice(), entry: p.entry, price: d.price, sl: p.stop_loss, tp: p.take_profit, lines: titles, side: p.side };
+    }
     async function playsOf(ticker) {
         if (!rd.loaded) { try { rd.rows = (await api("/api/entry/radar")).rows || []; rd.loaded = true; } catch (e) {} }
         const r = rd.rows.find(x => x.ticker === ticker);
@@ -6659,6 +6718,9 @@ window.Wejscie = (function () {
                     " · obsunięcie " + (pf.drawdown_pct != null ? num(pf.drawdown_pct, 1) + "%" : "–") + ((pf.no_sl || []).length ? " · bez SL: " + esc(pf.no_sl.join(", ")) : "") + "</span></div></details>";
             }
         }
+        const lq = d.last_quarter;
+        const lastQ = lq ? '<div class="ev-lastq' + (lq.applied ? " on" : "") + '" id="ev-lastq">⏱ Ostatni kwadrans sesji (' + lq.minutes_left + " min do zamknięcia): " +
+            (lq.applied ? "bonus +" + num(lq.bonus_pp, 0) + " pp (ocena " + num(lq.score_before, 1) + " → " + num(d.score, 1) + ")" : "bonus nieaktywny – " + esc(lq.reason || "")) + "</div>" : "";
         const co = b.company || {};
         const companyLine = '<div class="ev-muted" style="margin:6px 0">Maks. budżet spółki: <input id="ev-maxb" type="number" step="0.1" min="0.1" max="100" value="' + (co.max_pct != null ? co.max_pct : "") + '" style="width:80px"> % <button class="hp-btn" style="padding:2px 8px" data-ev-maxb>Zapisz</button>' +
             ' · zaangażowano ' + pct(co.used_pct) + (co.max_pct != null ? " z " + pct(co.max_pct) : "") + (co.max_trades != null ? " · wolnych wejść " + co.trades_left + " z " + co.max_trades : "") + "</div>";
@@ -6670,11 +6732,12 @@ window.Wejscie = (function () {
             (d.blocked ? "Kurs przebił stop loss – zagranie unieważnione." : "Średnia ważona " + d.conditions.filter(c => c.score != null).length + " z " + d.conditions.length + " warunków (brak danych nie zawyża wyniku).") +
             (d.score_auto != null ? '<div class="ev-muted">✎ ' + d.conditions.filter(c => c.manual).length + ' warunk. poprawione ręcznie · automat: <b>' + Math.round(d.score_auto) + '/100</b> <a href="#" data-ev-call style="color:var(--accent-hover)">przywróć automat</a></div>' : "") +
             '</div></div><div class="ev-big">' + (d.score == null ? "–" : Math.round(d.score)) + '<small>/100</small></div></div>' +
-            (d.as_of ? '<div class="ev-asof-banner">⏱ Ocena historyczna z chwili <b>' + esc(d.as_of.replace("T", " ")) + '</b> (czas polski) – świece po tej chwili są odcięte, a budżet liczony bez transakcji z tego dnia i późniejszych.</div>' : "") +
+            lastQ + (d.as_of ? '<div class="ev-asof-banner">⏱ Ocena historyczna z chwili <b>' + esc(d.as_of.replace("T", " ")) + '</b> (czas polski) – świece po tej chwili są odcięte, a budżet liczony bez transakcji z tego dnia i późniejszych.</div>' : "") +
             optionsHtml(d) +
             '<div class="plx-kpis"><div class="plx-kpi"><div class="l">Zagranie</div><div class="v">' + arrow(p.side) + " " + price(p.zone[0]) + "–" + price(p.zone[1]) + '</div><div class="s">' + (inZone ? "kurs w strefie" : "kurs poza strefą") + " · typ wejścia: <b>" + (p.entry_type === "wybicie" ? "wybicie" : "korekta") + "</b></div></div>" +
             '<div class="plx-kpi"><div class="l">Punkt wejścia</div><div class="v">' + price(p.entry) + '</div><div class="s">' + (p.entry_is_zone_mid ? "środek strefy (brak punktu w Form)" : "odległość " + spct(dist)) + "</div></div>" +
             '<div class="plx-kpi"><div class="l">TP / SL</div><div class="v">' + price(p.take_profit) + " / " + price(p.stop_loss) + '</div><div class="s">R:R ' + (rr ? num(rr, 1) : "–") + '<br>TP: ' + esc(p.tp_source || "Form") + (p.tp_zone ? " " + price(p.tp_zone[0]) + "–" + price(p.tp_zone[1]) : "") + ' · SL: ' + esc(p.sl_source || "Form") + "</div></div></div>" +
+            evChartHtml(d) +
             (d.coverage != null && d.coverage < 0.7 ? '<div class="ev-note">⚠ Ocena opiera się na ' + Math.round(d.coverage * 100) + '% wag – brakuje danych do części warunków (np. CVD, świece), więc wynik może być zawyżony.</div>' : "") +
             '<div id="ev-zq"></div>' +
             '<div class="plx-h">Warunki w chwili wejścia <span class="ev-muted">(ⓘ – co oznacza dany warunek)</span></div><div class="ev-conds">' + d.conditions.map((c, i) => /^nie dotyczy/.test(c.detail || "") ? "" : condRow(c, i)).join("") + "</div>" +
@@ -6683,10 +6746,17 @@ window.Wejscie = (function () {
             '<div class="plx-actions"><button class="hp-btn" data-ev-focus>💾 Zapisz w Focus</button><button class="hp-btn ev-go" data-ev-trade>Zapisz w Focus i dodaj transakcję →</button><span id="ev-focus-msg" class="ev-muted"></span>' +
             (b.plan_id ? '<a href="#" class="plx-tag" data-plan="' + b.plan_id + '">otwórz plan</a>' : '<button class="hp-btn" data-ev-plan="' + esc(d.ticker) + '">Przygotuj plan</button>') + "</div>");
         if (window.FormZones) FormZones.zoneQualityBlock(d.ticker, p.entry_id).then(html => { const el = $("#ev-zq"); if (el && ov.data === d) el.innerHTML = html; });
+        drawEvChart(d);
     }
     document.addEventListener("click", e => {
         const t = e.target; if (!t.closest) return;
         if (t.closest("[data-ev-close]")) { close(); return; }
+        const ct = t.closest("[data-ev-ctf]");
+        if (ct && ov.data) {                                       // interwał wykresu w oknie oceny (bez ponownej oceny wejścia)
+            ov.ctf = ct.dataset.evCtf;
+            document.querySelectorAll("[data-ev-ctf]").forEach(b => { b.classList.toggle("sd-on", b === ct); b.classList.toggle("sd-long", b === ct); });
+            drawEvChart(ov.data); return;
+        }
         if (t.closest("[data-ev-refresh]") && ov.data) { evaluate(ov.data.ticker, ov.data.play.entry_id); return; }
         if (t.closest("[data-ev-now]") && ov.data) { const prev = ov.opts[optKey(ov.data.ticker, ov.data.play.entry_id)] || {}; evaluate(ov.data.ticker, ov.data.play.entry_id, { ...prev, as_of: "" }); return; }
         if (t.closest("[data-ev-man]") && ov.data) {             // ręczna korekta punktów za moment wejścia (automatyka = rekomendacja)
@@ -6748,7 +6818,7 @@ window.Wejscie = (function () {
         close();
         if (typeof prefillTradeFromPlay === "function") prefillTradeFromPlay(d.ticker, d.play.entry_id, compact(d), fe && fe.id);
     }
-    return { loadRadar: loadRadar, setFilter: setFilter, evaluate: evaluate, close: close };
+    return { loadRadar: loadRadar, setFilter: setFilter, evaluate: evaluate, close: close, chartInfo: () => evChartInfo };
 })();
 </script>
 <script>
@@ -7699,7 +7769,7 @@ window.Measure = (function () {
         const params = (M.type === "fibo" || M.type === "trendline" || M.type === "megaphone") ? { log: !!M.opts.log } : M.type === "one2one" ? Object.assign({ log: !!M.opts.log1 }, fTpSl) : M.type === "elliott" ? Object.assign({ wave: M.opts.wave || "auto" }, fTpSl) : (M.type === "path" || M.type === "xabcd" || M.type === "rgr") ? { tp: parseFloat($("#form-tp").value) || null, sl: parseFloat($("#form-sl").value) || null } :
             M.type === "vwap" ? Object.assign({}, M.opts.vwap) : (T.external ? { items: M.items.filter(i => i.url) } : {});
         M.lastParams = params;
-        const body = { ticker: M.ticker, tf: M.tf, type: M.type, zone: z, entry: parseFloat($("#form-entry").value) || null, anchors: M.anchors, params: params };
+        const body = { ticker: M.ticker, tf: M.tf, type: M.type, zone: z, entry: parseFloat($("#form-entry").value) || null, sl: fTpSl.sl, anchors: M.anchors, params: params };
         const box = $("#fz-result"); box.innerHTML = '<div class="ev-empty">Weryfikuję…</div>';
         try {
             const res = await fetch(API_BASE_URL + "/api/form/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -7743,7 +7813,7 @@ window.Measure = (function () {
             if (d.type === "external") params.items = d.items || params.items || [];
             try {
                 const res = await fetch(API_BASE_URL + "/api/form/verify", { method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ ticker: M.ticker, tf: d.tf || "1d", type: d.type, zone: z, entry: entry, anchors: d.anchors || [], params: params }) });
+                    body: JSON.stringify({ ticker: M.ticker, tf: d.tf || "1d", type: d.type, zone: z, entry: entry, sl: sl, anchors: d.anchors || [], params: params }) });
                 const r = await res.json(); if (!res.ok || r.status === "error") throw new Error(r.message || "HTTP " + res.status);
                 const old = q01(d);
                 const nd = Object.assign({}, d, { verdict: r.verdict, quality: r.quality, facts: (r.facts || []).map(f => f.text), lifecycle: r.lifecycle || d.lifecycle, verified_at: new Date().toISOString(),
@@ -8150,7 +8220,7 @@ window.ReasonChart = (function () {
         const k = key(e, d, tf); if (S.res[k]) return S.res[k];
         const z = zoneOf(e), entry = parseFloat(e.entry_point) || (z.lo + z.hi) / 2;
         const res = await fetch(API_BASE_URL + "/api/form/verify", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ticker: e.ticker, tf: tf, type: d.type, zone: z, entry: entry, anchors: d.anchors || [], params: d.params || {} }) });
+            body: JSON.stringify({ ticker: e.ticker, tf: tf, type: d.type, zone: z, entry: entry, sl: parseFloat(e.stop_loss) || null, anchors: d.anchors || [], params: d.params || {} }) });
         const r = await res.json().catch(() => ({})); if (!res.ok || r.status === "error") throw new Error(r.message || "HTTP " + res.status);
         return (S.res[k] = r);
     }
