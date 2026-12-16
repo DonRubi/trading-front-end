@@ -7075,18 +7075,31 @@ window.Wejscie = (function () {
         const over = (a, b) => b.sun ? cc(a, b) + cr(b, a) : cc(a, b) + cr(a, b) + cr(b, a) + rr2(a, b);        // a = kandydat (ma etykietę), b = już ustawiony (albo Słońce)
         const placed = [{ sun: true, x: cx, y: cy, fr: sunR + 6 }], MAXA = 84;
         const at = (p, a) => ({ x: cx + p.side * p.u * RX * Math.cos(a), y: cy + p.u * RY * Math.sin(a) });
-        const byR = pl.slice().sort((a, b) => b.r - a.r || a.u - b.u);
-        const cnt = { "-1": 0, "1": 0 };
-        byR.forEach(p => {
-            const i = cnt[p.side]++, pref = (((i * 0.618) % 1) * 2 - 1) * MAXA * Math.PI / 180; let best = null;
+        const byR = pl.slice().sort((a, b) => b.r - a.r || a.u - b.u), sunSh = placed[0];
+        const search = (p, others, pref) => {                    // najlepszy kąt na orbicie planety względem już ustawionych (kara za nakładanie >> kara za odejście od kąta preferowanego)
+            let best = null;
             for (let g = -MAXA; g <= MAXA; g += 1) {
                 const a = g * Math.PI / 180, c = at(p, a), sh = shape(p, c.x, c.y); let pen = Math.abs(a - pref) * 2;
-                for (const q of placed) pen += over(sh, q) * 1000;
+                for (const q of others) pen += over(sh, q) * 1000;
                 pen += Math.max(0, 2 - sh.rx0, sh.rx1 + 2 - W, 2 - (sh.y - p.r), sh.ry1 + 2 - H, sh.fr - sh.x + 2, sh.x + sh.fr + 2 - W) * 1000;
                 if (!best || pen < best.pen) best = { pen: pen, a: a, c: c, sh: sh };
             }
-            p.x = best.c.x; p.y = best.c.y; p.angle = best.a; p.overlap = best.pen >= 1000; placed.push(best.sh);
+            return best;
+        };
+        const cnt = { "-1": 0, "1": 0 };
+        byR.forEach(p => {                                       // przebieg 1: zachłannie od największych
+            const i = cnt[p.side]++, pref = (((i * 0.618) % 1) * 2 - 1) * MAXA * Math.PI / 180, b = search(p, placed, pref);
+            p.x = b.c.x; p.y = b.c.y; p.angle = b.a; p.pen = b.pen; p.sh = b.sh; placed.push(b.sh);
         });
+        for (let pass = 0; pass < 6 && byR.some(p => p.pen >= 1000); pass++) {   // kolejne przebiegi: planeta z nałożeniem może zająć inne miejsce, a sąsiedzi ustąpić
+            byR.slice().sort((a, b) => b.pen - a.pen).forEach(p => {
+                if (p.pen < 1000) return;
+                const others = [sunSh].concat(byR.filter(q => q !== p).map(q => q.sh)), b = search(p, others, p.angle);
+                if (b.pen < p.pen) { p.x = b.c.x; p.y = b.c.y; p.angle = b.a; p.pen = b.pen; p.sh = b.sh; }
+            });
+            byR.forEach(p => { if (p.pen >= 1000) return; const others = [sunSh].concat(byR.filter(q => q !== p).map(q => q.sh)), b = search(p, others, p.angle); if (b.pen < p.pen - 1e-9) { p.x = b.c.x; p.y = b.c.y; p.angle = b.a; p.pen = b.pen; p.sh = b.sh; } });
+        }
+        byR.forEach(p => { p.overlap = p.pen >= 1000; });
         return { planets: pl, sun: { x: cx, y: cy, r: sunR }, RX: RX, RY: RY, u0: u0, W: W, H: H, k: k, fs: fs, scale: S };
     }
     const ringVals = S => [S / 20, S / 4, S / 2, S];
@@ -7094,8 +7107,10 @@ window.Wejscie = (function () {
         const box = $("#ev-radar-body"); if (!box) return;
         const S = +rd.sscale || 20, all = filterRows(true), rows = all.filter(r => r.nearest.distance_pct != null && Math.abs(r.nearest.distance_pct) <= S);
         const outN = all.length - rows.length, W = Math.max(Math.round(box.clientWidth || 900), 300), phone = W < 620;
-        const H = phone ? Math.round(Math.min(Math.max(W * 1.5, 480), 700)) : Math.round(Math.min(Math.max(W * 0.5, 440), 640));
-        const L = solarLayout(rows, S, W, H, phone); solarInfo = L;
+        let H = phone ? Math.round(Math.min(Math.max(W * 1.5, 480), 700)) : Math.round(Math.min(Math.max(W * 0.5, 440), 640));
+        let L = solarLayout(rows, S, W, H, phone);
+        for (let tries = 0; tries < 4 && L.planets.some(p => p.overlap); tries++) { H = Math.round(H * 1.1); L = solarLayout(rows, S, W, H, phone); }       // gdy na orbitach brak miejsca: wyższy układ (odległości zostają proporcjonalne)
+        solarInfo = L;
         if (rd.sel && !rows.some(r => r.ticker === rd.sel)) rd.sel = null;
         const left = rows.filter(r => r.nearest.distance_pct < 0).length, right = rows.length - left;
         let h = '<div class="ev-count">' + rows.length + " z " + rd.rows.length + " spółek w zasięgu ±" + S + "% · pod wejściem (lewo): <b>" + left + "</b> · nad wejściem (prawo): <b>" + right + "</b>" +
@@ -7198,7 +7213,7 @@ window.Wejscie = (function () {
         if (p && window.Planer) Planer.openFor(p.dataset.evPlan);
     });
     function setFilter(k, v) { rd[k] = v; drawRadar(); }
-    function solarModel() { return solarInfo ? { scale: solarInfo.scale, W: solarInfo.W, H: solarInfo.H, sun: solarInfo.sun, planets: solarInfo.planets.map(p => ({ ticker: p.ticker, d: p.d, side: p.side, u: p.u, rr: p.rr, score: p.score, prio: p.prio, r: p.r, un: p.un, x: p.x, y: p.y })) } : null; }
+    function solarModel() { return solarInfo ? { scale: solarInfo.scale, W: solarInfo.W, H: solarInfo.H, sun: solarInfo.sun, planets: solarInfo.planets.map(p => ({ ticker: p.ticker, d: p.d, side: p.side, u: p.u, rr: p.rr, score: p.score, prio: p.prio, r: p.r, un: p.un, x: p.x, y: p.y, overlap: !!p.overlap, label: p.label, angle: p.angle })) } : null; }
 
     // ---------- okno oceny wejścia ----------
     const ov = { data: null, plays: [], req: 0, opts: {} };
