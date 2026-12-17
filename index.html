@@ -110,6 +110,16 @@
         .hp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
         .hp-chart-box { position: relative; height: 300px; }
         .hp-note { color: var(--text-muted); font-size: 0.78rem; margin-top: 8px; }
+        .hp-mkts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .hp-mk { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; min-width: 0; cursor: default; }
+        .hp-mk .mk-l { color: var(--text-muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hp-mk .mk-v { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .hp-mk .mk-c { font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .hp-mk .mk-t { color: var(--text-muted); font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hp-mk.mk-elevated { border-color: #e6c229; } .hp-mk.mk-high { border-color: #ff9800; } .hp-mk.mk-panic { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }
+        .hp-mk.mk-high .mk-v { color: #ff9800; } .hp-mk.mk-panic .mk-v { color: var(--danger); }
+        .hp-mk.mk-err .mk-v { color: var(--text-muted); font-size: .85rem; }
+        @media (max-width: 720px) { .hp-mkts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-mk .mk-v { font-size: .98rem; } }
         .hp-err { color: var(--danger); font-size: 0.85rem; padding: 8px 0; }
         .hp-table-wrap { overflow-x: auto; }
         .hp-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -734,6 +744,7 @@
                             <div><div class="hp-lbl">Zalewarowanie portfela</div><div class="hp-hint" id="hp-h-lev">Nominał / kapitał</div></div></div>
                         <div class="hp-kpi"><div><div class="hp-lbl">Stopa zwrotu (TWR)</div><div class="hp-big" id="hp-v-roi">–</div><div class="hp-hint" id="hp-h-roi">Dziś: –</div></div></div>
                     </div>
+                    <div class="hp-mkts" id="hp-mkts" aria-label="Rynki: VIX, S&amp;P 500, Nasdaq 100, GPW, USDX"></div>
                     <div class="hp-note" id="hp-fx-note" hidden></div>
                     <div class="hp-err" id="hp-err-summary" hidden></div>
                 </div></div></div>
@@ -1451,6 +1462,7 @@
                 <option value="Take Profit">Take Profit</option> 
                 <option value="Stop Loss">Stop Loss</option> 
                 <option value="Planer">Planer (stany stref)</option> 
+                <option value="VIX">VIX (powyżej 25 / 30)</option> 
             </select> 
             <select id="alert-important-filter" onchange="handleAlertsFilter()">
                 <option value="ALL">Ważność (Wszystkie)</option>
@@ -4125,7 +4137,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
 
                 // 2. Typ
                 const aType = a.alert_type || 'Punkt wejścia';
-                let typeMatch = (typeFilter === 'ALL') || (aType === typeFilter) || (typeFilter === 'Wejście' && aType === 'Punkt wejścia') || (typeFilter === 'Stop Loss' && aType.indexOf('Stop Loss') === 0) || (typeFilter === 'Planer' && aType.indexOf('Planer') === 0);   // „Stop Loss (przypomnienie)” też pod filtrem Stop Loss
+                let typeMatch = (typeFilter === 'ALL') || (aType === typeFilter) || (typeFilter === 'Wejście' && aType === 'Punkt wejścia') || (typeFilter === 'Stop Loss' && aType.indexOf('Stop Loss') === 0) || (typeFilter === 'Planer' && aType.indexOf('Planer') === 0) || (typeFilter === 'VIX' && aType.indexOf('VIX') === 0);   // „Stop Loss (przypomnienie)” też pod filtrem Stop Loss
 
                 // 3. Ważne
                 let isImp = false;
@@ -4206,6 +4218,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 if(aType === 'Take Profit') typeColor = '#0ecb81'; 
                 if(aType.indexOf('Stop Loss') === 0) typeColor = '#f6465d';
                 if(aType.indexOf('Planer') === 0) typeColor = aType.indexOf('SL') > 0 ? '#ff9800' : '#e6c229';
+                if(aType.indexOf('VIX') === 0) typeColor = aType.indexOf('30') > 0 ? '#f6465d' : '#ff9800';
 
                 // --- Generowanie Nazwy Spółki ---
                 const tData = tickerDataArray.find(t => t.ticker === item.ticker);
@@ -5391,6 +5404,26 @@ window.HomePage = (function () {
             renderPositions(d.positions, d.totals);
         } catch (e) { showErr("summary", e); showErr("positions", e); $("#hp-updated").textContent = "Brak połączenia z API"; }
     }
+    // ---------- pasek rynków: VIX, S&P 500, Nasdaq 100, GPW (WIG20), USDX ----------
+    const MK_ZONE = { normal: "", elevated: "mk-elevated", high: "mk-high", panic: "mk-panic" };
+    const MK_ZONE_TXT = { normal: "", elevated: "podwyższony (powyżej 20)", high: "wysoki (powyżej 25)", panic: "panika (powyżej 30)" };
+    const mkNum = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function drawMarkets(items) {
+        $("#hp-mkts").innerHTML = items.map(m => {
+            if (m.error || m.price == null) return '<div class="hp-mk mk-err" title="' + esc(m.hint) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v">brak danych</div></div>';
+            const up = m.change_pct != null && m.change_pct >= 0, vix = m.key === "vix";
+            const cls = m.change_pct == null ? "" : (vix ? (up ? "hp-down" : "hp-up") : (up ? "hp-up" : "hp-down"));         // wzrost VIX = strach, więc czerwony
+            const d = m.as_of ? m.as_of.slice(8, 10) + "." + m.as_of.slice(5, 7) : "", hm = m.as_of ? m.as_of.slice(11) : "";
+            const when = m.today ? hm : (m.as_of ? "zamkn. " + d : "");
+            const tip = m.hint + (m.zone && MK_ZONE_TXT[m.zone] ? " · VIX " + MK_ZONE_TXT[m.zone] : "") + (m.prev != null ? " · poprzednie zamknięcie " + mkNum(m.prev) : "") + (m.as_of ? " · notowanie " + m.as_of : "");
+            return '<div class="hp-mk ' + (MK_ZONE[m.zone] || "") + '" data-mk="' + esc(m.key) + '" title="' + esc(tip) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v">' + mkNum(m.price) + '</div>' +
+                '<div class="mk-c ' + cls + '">' + (m.change_pct == null ? "–" : fmtPct(m.change_pct)) + '</div><div class="mk-t">' + esc(when) + '</div></div>';
+        }).join("");
+    }
+    async function loadMarkets() {
+        try { const d = await api("/api/home/markets"); drawMarkets(d.items || []); }
+        catch (e) { $("#hp-mkts").innerHTML = '<div class="hp-note" style="grid-column:1/-1">Rynki: brak danych (' + esc(e.message || e) + ')</div>'; }
+    }
     const STALE = { db: "Cena z bazy", db_stale: "Cena nieaktualna", buy: "Brak notowania" };
     let posRows = [], posTotals = null, posSort = { key: "weight_pct", dir: "desc" };
     try { const sv = JSON.parse(localStorage.getItem("quantdesk.home.sort")); if (sv && sv.key) posSort = sv; } catch (e) {}
@@ -5553,7 +5586,7 @@ window.HomePage = (function () {
     // ---------- start ----------
     async function refresh() {
         const b = $("#hp-refresh"); b.classList.add("hp-spin");
-        await Promise.all([loadSummary(), loadChart(), loadNotes(), loadTickerOptions()]);
+        await Promise.all([loadSummary(), loadChart(), loadNotes(), loadTickerOptions(), loadMarkets()]);
         b.classList.remove("hp-spin");
     }
     function visible() { return !document.hidden && $("#dashboard") && $("#dashboard").style.display !== "none"; }
@@ -5624,7 +5657,7 @@ window.HomePage = (function () {
             try { await post("/api/notes/clear-done", {}); notes = notes.filter(n => !n.done); editingNote = null; renderNotes(); showErr("notes", null); } catch (e) { showErr("notes", e); }
         });
         placePill(); refresh();
-        setInterval(() => { if (visible()) { loadSummary(); loadChart(); } }, 60000);
+        setInterval(() => { if (visible()) { loadSummary(); loadChart(); loadMarkets(); } }, 60000);
     }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

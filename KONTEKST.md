@@ -170,3 +170,8 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 ## Bonus VIX >= 30 w ocenie wejścia - 2026-12-17
 - **Serwis:** pole „Bonus VIX ≥ 30 (pp oceny wejścia)” (`#sc-vixb`, klucz `vix_bonus` w `/api/settings/scoring`, 0–30, 0 = wyłączony) obok bonusu ostatniego kwadransa. **Okno „Oceń wejście”:** wiersz `#ev-vixb` („📉 VIX 34,6 (≥ 30): bonus +4 pp (ocena 62,0 → 66,0)” albo powód nieaktywności) pod wierszem kwadransa; pojawia się tylko przy VIX ≥ 30.
 - **Test:** `evchart.e2e.js` (40 asercji, komputer i telefon).
+
+## Pasek rynków w Podsumowaniu i alerty VIX - 2026-12-17
+- **Start > Podsumowanie:** pod kafelkami (budżet, lewar, TWR) jest pasek 5 rynków (`#hp-mkts`, `loadMarkets()` z `/api/home/markets`, odświeżany z resztą Startu co 60 s): VIX, S&P 500, Nasdaq 100, GPW (WIG20), USDX - wartość, zmiana % od poprzedniego zamknięcia i podpis czasu („hh:mm” albo „zamkn. dd.mm”, gdy notowanie nie jest z dzisiejszej sesji). Wzrost VIX jest czerwony (strach), spadek zielony; pozostałe rynki odwrotnie. Obramowanie VIX: > 20 żółte, > 25 pomarańczowe, > 30 czerwone. Komputer: jeden rząd, telefon: 3 + 2.
+- **Historia alertów:** nowy typ „VIX (powyżej 25 / 30)” w filtrze; kolor czerwony dla „VIX > 30”, pomarańczowy dla „VIX > 25”.
+- Test: `markets.e2e.js` (demo, 36 asercji: komputer, telefon 390 i 320) i ten sam plik z `QD_KEY` na produkcji (tylko odczyt).
