@@ -167,3 +167,6 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 ## Limit ryzyka w dostępności - 2026-12-17
 - **Etykiety limitów:** `AV_NAME` (Planer) i `BIND` (Radar) znają klucze `ryzyko` („limit ryzyka”), `ryzyko portfela` i `obsunięcie` z backendu (`risk.entry_limit`; Serwis `risk_pct` = 0,5% kapitału). Radar i Planer pokazują więc ten sam limit co Ocena wejścia.
 - **Test:** `daychanges.live.js` (56 asercji; brak `#pw-state-alerts`, jest `#pw-alerts`), `radar.e2e.js` (76).
+## Bonus VIX >= 30 w ocenie wejścia - 2026-12-17
+- **Serwis:** pole „Bonus VIX ≥ 30 (pp oceny wejścia)” (`#sc-vixb`, klucz `vix_bonus` w `/api/settings/scoring`, 0–30, 0 = wyłączony) obok bonusu ostatniego kwadransa. **Okno „Oceń wejście”:** wiersz `#ev-vixb` („📉 VIX 34,6 (≥ 30): bonus +4 pp (ocena 62,0 → 66,0)” albo powód nieaktywności) pod wierszem kwadransa; pojawia się tylko przy VIX ≥ 30.
+- **Test:** `evchart.e2e.js` (40 asercji, komputer i telefon).
