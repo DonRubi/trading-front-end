@@ -441,6 +441,13 @@
         .fz-geo { color: #f0883e; font-weight: 700; cursor: help; } .fz-geo.err { color: #f6465d; }
         .plx-warnb { border: 1px solid #f0883e; background: rgba(240,136,62,.1); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: .9em; }
         .plx-warnb.high { border-color: #f6465d; background: rgba(246,70,93,.1); }
+        .plx-ds { border: 1px solid var(--border-color, #30363d); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: rgba(137,180,250,.04); }
+        .plx-ds > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; list-style: none; } .plx-ds > summary::-webkit-details-marker { display: none; }
+        .plx-ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 18px; margin-top: 8px; }
+        .plx-ds-h { font-weight: 700; margin: 4px 0; } .plx-ds-it { display: flex; gap: 8px; padding: 5px 0; border-top: 1px solid rgba(132,142,156,.18); cursor: pointer; }
+        .plx-ds-it:hover { background: rgba(137,180,250,.07); } .plx-ds-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; } .plx-ds-dot.p1 { background: #f6465d; } .plx-ds-dot.p2 { background: #fcd535; } .plx-ds-dot.p3 { background: #848e9c; }
+        .plx-ds-tt { font-size: .93em; } .plx-ds-dt { font-size: .82em; color: var(--text-muted); overflow-wrap: anywhere; } .plx-ds-go { margin-left: auto; align-self: center; font-size: .78em; color: var(--accent); white-space: nowrap; }
+        @media (max-width: 760px) { .plx-ds-grid { grid-template-columns: 1fr; } }
         .plx-setp { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg-card); }
         .plx-setp[hidden] { display: none; }
         .plx-setp-r { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
@@ -1014,11 +1021,12 @@
             <div class="hp-topbar"><div><div class="tr-title">Koniec dnia (EOD)</div><span class="hp-sub">Punkty 0–5 po zamknięciu sesji: świeca dzienna (siła/upthrust), siła względna (dzisiejsza sesja i odbicie z dołka vs indeks, linia RS 20/60), VIX, wolumen względem strefy z Form i OPD (wysiłek vs wynik), trend HTF, CVD dnia / ostatniej godziny / kwadransu oceniane ze świecą okna (najpierw dywergencja, bez fixingu GPW; z najdokładniejszych świec – 1m, gdy sesja jest kompletna, inaczej 5m), zdarzenia CVD w ciągu dnia (absorpcja i inicjatywa dużego kapitału, im bliżej zamknięcia tym ważniejsze) oraz świece 1H z godziny zakupu i z końca sesji – razem z Focus daje 20 pkt. Przy zagraniu typu „korekta do strefy” i kursie przy strefie – tryb reakcji: liczy się reakcja na strefę, nie kolor świec. Po zmianie metody: „↻ Przelicz nową metodą (60 dni)”.</span></div>
                 <div class="hp-tools"><button class="hp-btn" type="button" onclick="FocusEod.loadEod()">↻ Odśwież</button> <button class="hp-btn" type="button" title="Przelicza punkty końca dnia nową metodą dla transakcji z ostatnich 60 dni (zasięg świec 5m); ręczne korekty zostają" onclick="(async b => { b.disabled = true; b.textContent = 'Przeliczam…'; try { const r = await fetch(API_BASE_URL + '/api/service/recompute-eod', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ days: 60 }) }); const d = await r.json(); alert(d.status === 'success' ? ('Przeliczono: ' + d.scored + (d.skipped.length ? ' · pominięto: ' + d.skipped.length : '') + (d.errors.length ? ' · błędy: ' + d.errors.length : '')) : (d.message || 'Błąd')); FocusEod.loadEod(); } catch (e) { alert(e.message || e); } finally { b.disabled = false; b.textContent = '↻ Przelicz nową metodą (60 dni)'; } })(this)">↻ Przelicz nową metodą (60 dni)</button></div></div>
             <section class="hp-panel"><div class="hp-content" style="padding-top:16px">
-                <div class="tr-filters fe-filters fe-2">
+                <div class="tr-filters fe-filters fe-3">
                     <input type="search" id="eod-q" placeholder="Szukaj spółki…" oninput="FocusEod.renderEod()">
-                    <select id="eod-scope" onchange="FocusEod.renderEod()"><option value="open" selected>Otwarte transakcje</option><option value="30">Zakupy z 30 dni</option><option value="all">Wszystkie</option></select>
+                    <select id="eod-scope" onchange="FocusEod.renderEod()" title="Zakres zakupów (domyślnie ostatnie 30 dni)"><option value="30" selected>Zakupy z 30 dni</option><option value="open">Otwarte transakcje</option><option value="all">Wszystkie</option></select>
+                    <select id="eod-pts" onchange="FocusEod.renderEod()" title="Domyślnie tylko transakcje, którym nie policzono jeszcze punktów EOD (przyciskiem „Policz” albo automatycznie po zamknięciu sesji)"><option value="missing" selected>Bez policzonych punktów EOD</option><option value="done">Z policzonymi punktami</option><option value="all">Wszystkie</option></select>
                 </div>
-                <div class="hp-table-wrap"><table class="hp-table tr-table"><thead><tr><th>Zakup</th><th>Spółka</th><th>Focus (wejście)</th><th>EOD</th><th>Godzina zakupu · CVD dnia / ost. godziny</th><th>Składniki EOD</th><th>Razem</th><th>Akcje</th></tr></thead><tbody id="eod-body"><tr><td colspan="8" class="hp-empty">Ładowanie…</td></tr></tbody></table></div>
+                <div class="hp-table-wrap"><table class="hp-table tr-table"><thead><tr><th>Zakup</th><th>Spółka</th><th>Focus (wejście)</th><th>EOD</th><th>Godzina zakupu · CVD dnia / ost. godziny</th><th title="Tylko składniki EOD z wynikiem powyżej 75%">Mocne składniki EOD (&gt; 75%)</th><th>Razem</th><th>Akcje</th></tr></thead><tbody id="eod-body"><tr><td colspan="8" class="hp-empty">Ładowanie…</td></tr></tbody></table></div>
             </div></section>
         </div>
     </section>
@@ -1334,6 +1342,7 @@
                 <p class="db-help">Po złamaniu strefy lub OPD strażnik szuka kolejnej strefy poniżej kursu. Jeśli leży dalej niż poniższy odstęp (% od kursu), uznaje, że kolejnej strefy nie ma (czerwona kartka). Dla spółek fundamentalnych odstęp może być większy niż dla spekulacyjnych.</p>
                 <div class="sc-grid" id="pw-gaps"></div>
                 <label class="pw-alerts" title="Włączone: SL pozycji LONG z planu obsługuje Sytuacja planu (SL ostateczny = ustawiony SL ostatniej strefy limitu: spekulacja 2., inwestycja 3., albo brak budżetu; wcześniej tylko informacja „czekaj/wyznacz strefę”). Wyłączone albo plan się nie policzy: działa stary alert SL na każdej transakcji."><input type="checkbox" id="pw-alerts"> Alerty stanu planu zamiast alertów SL na transakcjach <span class="db-help" id="pw-alerts-msg"></span></label>
+                <label class="pw-alerts" title="Alerty na Discord o ZMIANIE STANU planu: „SL uzbrojony”, „czekaj na strefę”, „wyznacz strefę”. Domyślnie wyłączone: te stany widać w Planerze w „Podsumowaniu dnia”. SL ostateczny, SL i TP transakcji oraz przypomnienia SL przychodzą zawsze."><input type="checkbox" id="pw-state-alerts"> Alerty stanów planu na Discord (SL uzbrojony, czekaj, wyznacz strefę) <span class="db-help" id="pw-state-alerts-msg"></span></label>
                 <div class="lim-actions"><button class="btn-submit" style="width:auto; padding:10px 22px;" onclick="saveWatchSettings()">Zapisz odstępy</button><span id="pw-msg" class="db-help"></span></div>
             </div>
             <div class="dbx-panel lim-panel" id="scoring-panel">
@@ -1408,15 +1417,15 @@
             <div class="macro-header-container"> <h3>Radar zagrań</h3> </div>
             <div class="ev-muted">Spółki z aktywnymi zagraniami z Form. Odległość liczona od kursu do punktu wejścia (spółki, których kurs jest w strefie, widać niezależnie od filtra odległości). „Oceń wejście” sprawdza warunki w tej chwili i podpowiada budżet. <b>Dostępne</b> = sesja spółki trwa teraz i w strefie zagrania zostało miejsce w budżecie (limit strefy, plan, budżet spółki, liczba wejść, lewar – tak jak „Dostępne teraz” w Planerze). <b>Częściowo</b> = sesja zamknięta, ale budżet jest, więc zagranie można przygotować. <b>Niedostępne</b> = budżet wyczerpany.</div>
             <div class="ev-controls">
-                <span class="plx-seg" id="ev-view-seg" title="Tabela albo widok graficzny: Słońce to punkt wejścia, spółki krążą po orbitach"><button type="button" class="on" data-ev-view="table">▤ Tabela</button><button type="button" data-ev-view="solar">☀ Układ</button></span>
+                <span class="plx-seg" id="ev-view-seg" title="Tabela albo widok graficzny: Słońce to punkt wejścia, spółki krążą po orbitach"><button type="button" data-ev-view="table">▤ Tabela</button><button type="button" class="on" data-ev-view="solar">☀ Układ</button></span>
                 <input type="search" placeholder="Szukaj tickera lub nazwy…" oninput="Wejscie.setFilter('q', this.value)">
                 <select onchange="Wejscie.setFilter('kind', this.value)"><option value="ALL">Inwestycje i spekulacje</option><option value="inv">Inwestycja</option><option value="spec">Spekulacja</option></select>
                 <select onchange="Wejscie.setFilter('prio', this.value)"><option value="ALL">Priorytet i brak</option><option value="prio">Priorytet</option><option value="none">Brak priorytetu</option></select>
-                <select id="ev-band-filter" onchange="Wejscie.setFilter('band', this.value)"><option value="ALL">Dowolna odległość</option><option value="5" selected>do 5% od wejścia</option><option value="10">do 10% od wejścia</option><option value="20">do 20% od wejścia</option></select>
-                <select id="ev-zone-filter" onchange="Wejscie.setFilter('zone', this.value)" title="W strefie = kurs leży wewnątrz strefy któregoś zagrania spółki"><option value="in" selected>W strefie</option><option value="out">Poza strefą</option><option value="ALL">W strefie i poza</option></select>
-                <select id="ev-sol-scale" style="display:none" onchange="Wejscie.setFilter('sscale', this.value)" title="Zasięg układu: spółki, których kurs leży dalej od wejścia, nie są pokazane (w tabeli widać je przy „Dowolna odległość”)"><option value="2">Zasięg ±2%</option><option value="5">Zasięg ±5%</option><option value="10">Zasięg ±10%</option><option value="20" selected>Zasięg ±20%</option></select>
+                <select id="ev-band-filter" style="display:none" onchange="Wejscie.setFilter('band', this.value)"><option value="ALL">Dowolna odległość</option><option value="5" selected>do 5% od wejścia</option><option value="10">do 10% od wejścia</option><option value="20">do 20% od wejścia</option></select>
+                <select id="ev-zone-filter" style="display:none" onchange="Wejscie.setFilter('zone', this.value)" title="W strefie = kurs leży wewnątrz strefy któregoś zagrania spółki"><option value="in" selected>W strefie</option><option value="out">Poza strefą</option><option value="ALL">W strefie i poza</option></select>
+                <select id="ev-sol-scale" onchange="Wejscie.setFilter('sscale', this.value)" title="Zasięg układu: spółki, których kurs leży dalej od wejścia, nie są pokazane (w tabeli widać je przy „Dowolna odległość”)"><option value="2">Zasięg ±2%</option><option value="5">Zasięg ±5%</option><option value="10" selected>Zasięg ±10%</option><option value="20">Zasięg ±20%</option></select>
                 <select onchange="Wejscie.setFilter('plan', this.value)"><option value="ALL">Z planem i bez</option><option value="has">Mają plan</option><option value="none">Bez planu</option></select>
-                <select id="ev-avail-filter" onchange="Wejscie.setFilter('avail', this.value)" title="Dostępne = sesja trwa i jest budżet w strefie. Częściowo = sesja zamknięta, ale jest budżet. Niedostępne = budżet wyczerpany."><option value="ALL">Wszystkie dostępności</option><option value="available">Dostępne (sesja otwarta, jest budżet)</option><option value="partial">Częściowo (sesja zamknięta, jest budżet)</option><option value="unavailable">Niedostępne (brak budżetu)</option></select>
+                <select id="ev-avail-filter" onchange="Wejscie.setFilter('avail', this.value)" title="Dostępne = sesja trwa i jest budżet w strefie. Częściowo = sesja zamknięta, ale jest budżet. Niedostępne = budżet wyczerpany."><option value="ok" selected>Dostępne i częściowo</option><option value="ALL">Wszystkie dostępności</option><option value="available">Dostępne (sesja otwarta, jest budżet)</option><option value="partial">Częściowo (sesja zamknięta, jest budżet)</option><option value="unavailable">Niedostępne (brak budżetu)</option></select>
                 <button class="hp-btn" onclick="Wejscie.loadRadar(true)">↻ Odśwież</button>
             </div>
             <div id="ev-radar-body"></div>
@@ -1546,6 +1555,7 @@
             <div class="dbx-panel-head">
                 <div><h3>Plany inwestycyjne</h3><div class="db-help">Plan tworzy się automatycznie przy pierwszej transakcji spółki i obejmuje wszystkie jej strefy z Form. Budżet w % kapitału i w walucie spółki, według limitów rodzaju spółki (Baza danych → Serwis).</div></div>
             </div>
+            <div id="plx-daysum"></div>
             <div id="plx-baskets"></div>
             <div class="plx-bar">
                 <div class="plx-seg" id="plx-filter">
@@ -1863,7 +1873,8 @@
                 const oldLast15 = item.last_15_min || 0;
                 const auto15 = syncLast15('edit-tr-last15', item.ticker, String(item.buy_date || '').slice(0, 10), document.getElementById('edit-tr-btime').value, 'edit-tr-last15-hint');
                 const newLast15 = auto15 != null ? auto15 : (parseInt(document.getElementById('edit-tr-last15').value) || 0);
-                const newScore = (parseFloat(item.focus_score) || 0) - oldLast15 + newLast15;
+                const baseFs = parseFloat(item.focus_score) || 0;
+                const newScore = baseFs > 0 ? baseFs - oldLast15 + newLast15 : baseFs;         // transakcja bez punktów (np. sprzed Focus) zostaje bez punktów
 
                 payload = { 
                     id: currentEditId, 
@@ -2148,8 +2159,17 @@
                 catch (e) { cb.checked = !cb.checked; m.textContent = 'błąd: ' + (e.message || e); }
             };
         }
+        async function loadStateAlerts() {
+            const cb = document.getElementById('pw-state-alerts'), m = document.getElementById('pw-state-alerts-msg'); if (!cb) return;
+            try { const d = await (await fetch(`${API_BASE_URL}/api/settings/plan-state-alerts`)).json(); cb.checked = !!d.enabled; m.textContent = d.enabled ? '' : 'wyłączone – stany w Planerze, w „Podsumowaniu dnia”'; } catch (e) { m.textContent = 'nie udało się wczytać'; }
+            cb.onchange = async () => {
+                m.textContent = 'zapisuję…';
+                try { const r = await fetch(`${API_BASE_URL}/api/settings/plan-state-alerts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: cb.checked }) }); const d = await r.json(); if (!r.ok || d.status !== 'success') throw new Error(d.message || ('HTTP ' + r.status)); m.textContent = cb.checked ? 'włączone' : 'wyłączone – stany w Planerze, w „Podsumowaniu dnia”'; }
+                catch (e) { cb.checked = !cb.checked; m.textContent = 'błąd: ' + (e.message || e); }
+            };
+        }
         async function loadWatchSettings() {
-            loadPlanAlerts();
+            loadPlanAlerts(); loadStateAlerts();
             const box = document.getElementById('pw-gaps'), msg = document.getElementById('pw-msg');
             try {
                 const res = await fetch(`${API_BASE_URL}/api/planner/watch-settings`), d = await res.json();
@@ -3073,7 +3093,7 @@
         function onTradeFocusEvalChange() {
             const v = document.getElementById('trade-focus-eval').value, wrap = document.getElementById('trade-play-wrap');
             wrap.style.display = v === '__none' ? '' : 'none';
-            if (v === '__none' || !v) { window.__tradeEval = null; renderTradeEvalBox(); if (v === '__none') onTradePlayChange(); return; }
+            if (v === '__none' || !v) { document.getElementById('trade-score').value = ''; window.__tradeEval = null; renderTradeEvalBox(); if (v === '__none') onTradePlayChange(); return; }
             const f = window.__focusEvals.find(x => String(x.id) === v); if (!f) return;
             const t = f.ticker, tData = tickerDataArray.find(x => x.ticker === t), form = formEntries.find(x => x.entry_id === f.entry_id) || {};
             const ev = f.entry_eval || {};
@@ -3085,6 +3105,7 @@
             document.getElementById('trade-currency').value = (typeof getCurrencyForFrontend === 'function' ? getCurrencyForFrontend(t) : '') || 'USD';
             document.getElementById('trade-name').value = tData && tData.stock_name ? tData.stock_name : '';
             if (f.price) document.getElementById('trade-buy-price').value = Number(f.price).toFixed(4);
+            document.getElementById('trade-score').value = f.points != null ? f.points : '';       // punkty oceny Focus (Form x2 + wejście + priorytet) -> kolumna „Punkty” transakcji
             window.__tradeEval = { entry_score: f.score, entry_eval: ev, summary: f.summary || {}, entryId: f.entry_id, focusEvalId: f.id };
             renderTradeEvalBox();
         }
@@ -3444,14 +3465,18 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 // NOWOŚĆ: Logika progów i kolorów dla ostatecznego wyniku Focus
                 let fScore = parseFloat(item.focus_score) || 0;
                 let scoreColor = '#f6465d'; // Czerwony (< 15)
-                
-                if (fScore >= 20) {
-                    scoreColor = '#58a6ff'; // Niebieski (>= 20)
+                let scoreMax = '';
+                if (item.focus_eval_id) {                       // ocena Focus po przebudowie: skala 0 do maksimum z oceny (Form x2 + wejście + priorytet), progi jak progi budżetu (50 / 60 / 75% maksimum)
+                    const mx = parseFloat((item.entry_eval || {}).max_points) || 15, pc = fScore / mx * 100;
+                    scoreColor = pc >= 75 ? '#58a6ff' : pc >= 60 ? '#0ecb81' : pc >= 50 ? '#fcd535' : '#f6465d';
+                    scoreMax = `<span style="color:var(--text-muted); font-size:0.8em;">/${String(Math.round(mx * 10) / 10).replace('.', ',')}</span>`;
+                } else if (fScore >= 20) {
+                    scoreColor = '#58a6ff'; // Niebieski (>= 20), stara skala
                 } else if (fScore >= 15) {
-                    scoreColor = '#0ecb81'; // Zielony (15 - 19.99)
+                    scoreColor = '#0ecb81'; // Zielony (15 - 19.99), stara skala
                 }
 
-                const focusScoreStr = (item.focus_score !== null && item.focus_score !== undefined) ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;">⭐ ${fScore.toFixed(1)}</span>` : '-';
+                const focusScoreStr = fScore > 0 ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;" title="${item.focus_eval_id ? 'Punkty oceny Focus #' + item.focus_eval_id : 'Punkty zapisane przy transakcji (starsza skala)'}">⭐ ${fScore.toFixed(1)}</span>${scoreMax}` : '<span style="color:var(--text-muted);" title="Brak zapisanych punktów (transakcja bez oceny Focus)">–</span>';
                 const last15Str = (item.last_15_min == 1) ? '<span style="color:#0ecb81; font-weight:bold;">TAK</span>' : '<span style="color:var(--text-muted);">NIE</span>';
 
                 return `<tr class="tr-child${hidden ? ' tr-hidden' : ''}" data-grp="${grp}">
@@ -6151,7 +6176,7 @@ window.Planer = (function () {
     const pctA = (v, m, d) => { const a = amt(v, m); return pct(v, d) + (a ? ' <small class="plx-amt">≈ ' + a + "</small>" : ""); };
     const MD = () => (st.detail && st.detail.money) || null;
 
-    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, chartTf: "1d", secOpen: { watch: false, zones: false } };
+    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, chartTf: "1d", secOpen: { watch: false, zones: false, daysum: true }, day: null };
     document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("plx-sec")) st.secOpen[d.dataset.sec] = d.open; }, true);
     const PHASE = { OPEN: ["plx-st-open", "OTWARTY"], PREPARED: ["plx-st-prep", "PRZYGOTOWANY"], CLOSED: ["plx-st-closed", "ZAMKNIĘTY"] };
     const phaseBadge = ph => { const x = PHASE[ph] || PHASE.OPEN; return '<span class="plx-status ' + x[0] + '">' + x[1] + "</span>"; };
@@ -6184,7 +6209,7 @@ window.Planer = (function () {
             const d = await api("/api/planner/plans?status=all");           // jedno zapytanie; filtry liczone w przeglądarce
             if (my !== st.seq) return;
             st.all = d.plans; st.baskets = d.baskets || []; syncBar(); render();
-            if (st.all.some(p => p.phase === "OPEN")) loadSit();
+            if (st.all.some(p => p.phase === "OPEN")) { loadSit(); loadDay(); }
         } catch (e) { if (my === st.seq) tb.innerHTML = '<tr><td colspan="5" class="hp-empty plx-err">' + esc(e.message) + "</td></tr>"; }
     }
     function budCell(p) {
@@ -6293,6 +6318,39 @@ window.Planer = (function () {
             marks.map(mk => mk.replace('style="', 'style="top:' + (mk.indexOf("plx-hax-px") > 0 ? ytop - 9 : mk.indexOf("plx-hax-avg") > 0 ? ytop - 7 : ytop - 6) + 'px;')).join("") +
             lt.items.map(it => lab(it, ytop - 10 - (it.row + 1) * RH)).join("") + lb.items.map(it => lab(it, ytop + 10 + it.row * RH)).join("") + "</div>";
     }
+    // ---------- Podsumowanie dnia: sugerowane akcje na dziś, obserwacja na następną sesję, uzupełnienia (EOD, strefy, SL/TP) ----------
+    const DS_GO = { planner: "Plan ›", form: "Form ›", eod: "EOD ›", radar: "Radar ›", trades: "Transakcje ›" };
+    const DS_MOD = { form: ["form-module", "Form"], eod: ["eod-module", "Koniec dnia (EOD)"], radar: ["focuslist-module", "Radar zagrań"], trades: ["tradeslist-module", "Transakcje"] };
+    async function loadDay(force) {
+        const box = $("#plx-daysum"); if (!box) return;
+        if (!st.day || force) box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum" open><summary><b>Podsumowanie dnia</b> <span class="db-help">liczę…</span></summary></details>';
+        try { st.day = await api("/api/planner/day-summary"); daySumRender(); }
+        catch (e) { box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum"' + (st.secOpen.daysum ? " open" : "") + '><summary><b>Podsumowanie dnia</b></summary><div class="plx-warn">Nie udało się przygotować podsumowania: ' + esc(e.message) + ' <a href="#" data-ds-reload>spróbuj ponownie</a></div></details>'; }
+    }
+    function dsItems(list, more, empty) {
+        if (!list.length) return '<div class="db-help">' + empty + "</div>";
+        return list.map(i => '<div class="plx-ds-it" data-ds-tab="' + esc(i.tab) + '"' + (i.plan_id != null ? ' data-ds-plan="' + i.plan_id + '"' : "") + (i.ticker ? ' data-ds-tk="' + esc(i.ticker) + '"' : "") + ' title="Kliknij, aby otworzyć">' +
+            '<span class="plx-ds-dot p' + i.prio + '"></span><div><div class="plx-ds-tt">' + (i.ticker ? "<b>" + esc(i.ticker) + "</b> · " : "") + esc(i.title) + '</div><div class="plx-ds-dt">' + esc(i.detail) + '</div></div><span class="plx-ds-go">' + (DS_GO[i.tab] || "") + "</span></div>").join("") +
+            (more > list.length ? '<div class="db-help">… i ' + (more - list.length) + " więcej</div>" : "");
+    }
+    function daySumRender() {
+        const box = $("#plx-daysum"), d = st.day; if (!box || !d) return;
+        const nd = d.next_session ? new Date(d.next_session + "T12:00:00").toLocaleDateString("pl-PL", { weekday: "short", day: "2-digit", month: "2-digit" }) : "";
+        const t = d.totals || {};
+        box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum"' + (st.secOpen.daysum ? " open" : "") + '><summary><b>Podsumowanie dnia</b> <span class="db-help">' + (d.urgent ? "<b style=\"color:#f6465d\">" + d.urgent + " pilne</b> · " : "") +
+            "dziś " + (t.today || 0) + " · obserwacja " + (t.tomorrow || 0) + " · uzupełnienia " + (t.todo || 0) + ' · plany: ' + (d.plans || 0) + (d.plans_failed ? ' (<span class="plx-err">' + d.plans_failed + " bez oceny</span>)" : "") +
+            '</span><a href="#" data-ds-reload class="dbx-link" style="margin-left:auto">↻ odśwież</a></summary><div class="plx-ds-grid">' +
+            '<div><div class="plx-ds-h">Dziś: sugerowane akcje</div>' + dsItems(d.today || [], t.today, "Brak pilnych akcji.") + "</div>" +
+            '<div><div class="plx-ds-h">Następna sesja' + (nd ? " (" + esc(nd) + ")" : "") + ": obserwuj</div>" + dsItems(d.tomorrow || [], t.tomorrow, "Nic szczególnego do obserwowania.") + "</div>" +
+            '<div><div class="plx-ds-h">Do uzupełnienia</div>' + dsItems(d.todo || [], t.todo, "Wszystko uzupełnione.") + "</div></div>" +
+            '<div class="db-help" style="margin-top:6px">Sugestie z reguł Planera (Sytuacja), Radaru, kalendarza i transakcji; informacje do Twojej decyzji, nie polecenia. Czerwona kropka = pilne, żółta = ważne, szara = uzupełnienie.' + ((d.warnings || []).length ? " " + esc(d.warnings.join("; ")) : "") + "</div></details>";
+    }
+    document.addEventListener("click", e => {
+        const rl = e.target.closest && e.target.closest("[data-ds-reload]"); if (rl) { e.preventDefault(); loadDay(true); return; }
+        const it = e.target.closest && e.target.closest(".plx-ds-it"); if (!it) return;
+        if (it.dataset.dsPlan && it.dataset.dsTab === "planner") { openPlan(it.dataset.dsPlan); return; }
+        const m = DS_MOD[it.dataset.dsTab]; if (m && typeof openModule === "function") openModule(m[0], m[1]);
+    });
     function basketsHtml() {
         return (st.baskets || []).filter(b => b.level).map(b => '<div class="plx-warnb ' + b.level + '"><b>⚠ Koszyk ' + esc(b.name) + ": " + pct(b.used_pct, 1) + " kapitału</b> " +
             '<span class="db-help">(' + b.tickers.slice(0, 6).map(t => esc(t.ticker) + " " + pct(t.used_pct, 1)).join(", ") + ") – spadek całego koszyka uderzy we wszystkie te pozycje naraz. Ostrzeżenie, bez blokady.</span></div>").join("");
@@ -6979,7 +7037,7 @@ window.Planer = (function () {
         priceAtY: y => cctx && cctx.candle ? cctx.candle.coordinateToPrice(y) : null, yAtPrice: v => cctx && cctx.candle ? cctx.candle.priceToCoordinate(v) : null,
         axisModel: axisModel,
         markerPoint: id => cctx && cctx.pts[id] ? ptXY(cctx.pts[id]) : null,
-        open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"),
+        open: open, setFilter: setFilter, setQuery: setQuery, closeDetail: () => closeOverlay("plx-detail"), daySummary: () => st.day, loadDay: loadDay,
              openPlan: openPlan, openFor: openFor, saveNote: saveNote, closePlan: closePlan, reopenPlan: reopenPlan, deletePlan: deletePlan, goTrades: goTrades, onTradeAdded: onTradeAdded,
              clearTradeBanner: clearTradeBanner, toast: toast };
 })();
@@ -7009,7 +7067,7 @@ window.Wejscie = (function () {
     }
 
     // ---------- radar ----------
-    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ALL", q: "", key: "dist", dir: 1, view: "table", sscale: "20", sel: null };
+    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ok", q: "", key: "dist", dir: 1, view: "solar", sscale: "10", sel: null };       // domyślnie: widok graficzny ±10%, dostępne i częściowo dostępne
     // stan dostępności: available (sesja trwa + jest budżet), partial (sesja zamknięta, ale jest budżet), unavailable (budżet wyczerpany); brak danych z serwera (starszy backend) = nie blokujemy
     const availState = r => !r.availability ? "available" : (r.availability.state || (r.availability.available ? "available" : "unavailable"));
     const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
@@ -7031,7 +7089,7 @@ window.Wejscie = (function () {
     async function loadRadar(force) {
         const box = $("#ev-radar-body"); if (!box) return;
         if (!rd.loaded || force) box.innerHTML = '<div class="ev-empty">Ładowanie radaru…</div>';
-        try { rd.rows = (await api("/api/entry/radar")).rows || []; rd.loaded = true; drawRadar(); }
+        try { rd.rows = (await api("/api/entry/radar")).rows || []; rd.loaded = true; syncCtl(); drawRadar(); }
         catch (e) { box.innerHTML = '<div class="ev-empty ev-bad">Nie udało się wczytać radaru: ' + esc(e.message) + "</div>"; }
     }
     const absd = r => r.nearest.distance_pct == null ? 1e9 : Math.abs(r.nearest.distance_pct);
@@ -7045,7 +7103,7 @@ window.Wejscie = (function () {
             (rd.kind === "ALL" || r.kind.indexOf(rd.kind) === 0) &&
             (rd.prio === "ALL" || (rd.prio === "prio") === /_prio$/.test(r.kind)) &&
             (rd.plan === "ALL" || (rd.plan === "has") === !!r.plan) &&
-            (rd.avail === "ALL" || rd.avail === availState(r)) &&
+            (rd.avail === "ALL" || (rd.avail === "ok" ? availState(r) !== "unavailable" : rd.avail === availState(r))) &&
             (solar || rd.zone === "ALL" || (rd.zone === "in") === rowInZone(r)) &&
             (solar || band == null || rowInZone(r) || absd(r) <= band) &&
             (!q || (r.ticker + " " + r.name).toLowerCase().indexOf(q) >= 0));
@@ -8639,16 +8697,25 @@ window.FocusEod = (function () {
         catch (e) { tb.innerHTML = '<tr><td colspan="8" class="hp-empty hp-err">' + esc(e.message) + "</td></tr>"; }
     }
     function renderEod() {
-        const q = (document.getElementById("eod-q").value || "").trim().toUpperCase(), sc = document.getElementById("eod-scope").value, tb = document.getElementById("eod-body");
+        const q = (document.getElementById("eod-q").value || "").trim().toUpperCase(), sc = document.getElementById("eod-scope").value, pt = document.getElementById("eod-pts").value, tb = document.getElementById("eod-body");
         const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-        const rows = TR.filter(t => !t.archived && (!q || String(t.ticker).includes(q)) && (sc === "all" || (sc === "open" ? t.status === "OPEN" : String(t.buy_date || "") >= since)))
+        const hasEod = t => t.eod_score != null && t.eod_score !== "";                       // punkty policzone (także 0) - przyciskiem „Policz” albo automatycznie
+        const rows = TR.filter(t => !t.archived && (!q || String(t.ticker).includes(q)) && (sc === "all" || (sc === "open" ? t.status === "OPEN" : String(t.buy_date || "") >= since)) &&
+                (pt === "all" || (pt === "done") === hasEod(t)))
             .sort((a, b) => String(b.buy_date || "").localeCompare(String(a.buy_date || "")));
-        if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="hp-empty">Brak transakcji w tym zakresie.</td></tr>'; return; }
+        if (!rows.length) {
+            const dflt = sc === "30" && pt === "missing" && !q;
+            tb.innerHTML = '<tr><td colspan="8" class="hp-empty">' + (dflt ? "✓ Wszystkie zakupy z ostatnich 30 dni mają policzone punkty EOD. " : "Brak transakcji w tym zakresie. ") + '<a href="#" data-eod-all style="color:var(--accent)">Pokaż wszystkie</a></td></tr>';
+            const al = tb.querySelector("[data-eod-all]"); if (al) al.onclick = e => { e.preventDefault(); document.getElementById("eod-scope").value = "all"; document.getElementById("eod-pts").value = "all"; renderEod(); };
+            return;
+        }
         tb.innerHTML = rows.map(t => {
             const ev = t.entry_eval || {}, eod = t.eod_eval || {}, man = eod.manual, rc = eod.entry_recheck;
             const focusPts = ev.points != null ? ev.points : null, eodPts = t.eod_score != null ? parseFloat(t.eod_score) : null;
             const total = (focusPts != null || eodPts != null) ? (focusPts || 0) + (eodPts || 0) : null;
-            const comps = (eod.components || []).filter(c => c.weight > 0).map(c => '<span class="ev-chip" title="waga ' + c.weight + '">' + esc(c.label) + " " + (c.norm == null ? "–" : Math.round(c.norm * 100) + "%") + "</span>").join(" ");
+            const strong = (eod.components || []).filter(c => c.weight > 0 && c.norm != null && Math.round(c.norm * 100) > 75).sort((a, b) => b.norm - a.norm);       // tylko składniki z wynikiem powyżej 75% (wg wyświetlanego, zaokrąglonego procentu: 75% nie jest „powyżej 75%”)
+            const comps = strong.map(c => '<span class="ev-chip" title="waga ' + c.weight + '">' + esc(c.label) + " " + Math.round(c.norm * 100) + "%</span>").join(" ") ||
+                ((eod.components || []).length ? '<span class="tr-cnt" title="Żaden składnik nie przekroczył 75% (pełna lista w „Szczegóły”)">brak &gt; 75%</span>' : "");
             const byId = {}; (eod.components || []).forEach(c => { byId[c.id] = c; });
             const flow = c => !c || c.raw == null ? "–" : '<b style="color:' + (c.raw >= 0 ? "var(--success)" : "var(--danger)") + '">' + (c.raw > 0 ? "+" : "") + f1(c.raw) + "%</b>";
             const bt = t.buy_time || (eod.buy_moment ? String(eod.buy_moment.at).slice(11, 16) : "");
