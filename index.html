@@ -594,6 +594,11 @@
         .ev-chart-wrap { margin: 10px 0; } .ev-chart-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: .84em; }
         #ev-chart { width: 100%; height: 280px; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: var(--bg-main); position: relative; }
         @media (max-width: 600px) { #ev-chart { height: 230px; } }
+        .ev-h3 { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: .88em; } .ev-h3-h { font-weight: 600; margin-bottom: 4px; } .ev-h3-h small { color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+        .ev-h3-r { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--text-muted); } .ev-h3-k { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; } .ev-h3-c { padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border-color); font-size: .92em; white-space: nowrap; }
+        .ev-h3-c.y { color: var(--success); border-color: var(--success); } .ev-h3-c.n { color: var(--text-muted); } .ev-h3-c.u { color: var(--text-muted); border-style: dashed; }
+        .fz-reg-t th, .fz-reg-t td { padding: 5px 8px; white-space: nowrap; }
+        @media (max-width: 760px) { .ev-table.fz-reg-t { display: table; width: max-content; min-width: 100%; } .ev-table.fz-reg-t thead { display: table-header-group; } .ev-table.fz-reg-t tbody { display: table-row-group; width: auto; } .ev-table.fz-reg-t tr { display: table-row; border: 0; margin: 0; padding: 0; width: auto; } .ev-table.fz-reg-t td, .ev-table.fz-reg-t th { display: table-cell; width: auto; padding: 5px 8px; } } .fz-reg-note { color: var(--text-muted); font-size: .85em; margin: 6px 0; }
         .ev-vol { margin-top: 10px; font-size: .88em; color: var(--text-muted); } .ev-vol b { font-variant-numeric: tabular-nums; }
         .ev-lev { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(246,70,93,.14); border: 1px solid var(--danger); color: var(--danger); font-weight: 700; font-size: .92em; } .ev-man { margin-top: 8px; font-size: .85em; } .ev-man summary, .ev-rkd summary { cursor: pointer; color: var(--text-muted); } .ev-man > div { margin-top: 6px; } .ev-rkd { margin: 6px 0; } .ev-rkd summary { font-size: .88em; } .ev-rkd .ev-note { margin-top: 6px; }
         @media (max-width: 640px) { .ev-sum-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .ev-st .v { font-size: 1.45em; } }
@@ -829,6 +834,7 @@
                 </div>
                 <select id="fz-sortsel" class="fz-sort-m" aria-label="Sortowanie" onchange="FormZones.sortBy(this.value)"><option value="ticker:1">Sortuj: spółka A→Z</option><option value="zones:-1">Sortuj: strefy – najwięcej</option><option value="zones:1">Sortuj: strefy – najmniej</option><option value="plays:-1">Sortuj: zagrania – najwięcej</option><option value="score:-1">Sortuj: Score – najwyższy</option><option value="dist:1">Sortuj: odległość – najbliżej</option><option value="status:1">Sortuj: status</option></select>
                 <button class="hp-btn" onclick="FormZones.toggleAll()">⇕ Rozwiń / zwiń wszystkie</button>
+                <button class="hp-btn" onclick="FormZones.openRegister()" title="Każde wejście kursu w strefę z migawką Score i wynikiem w R">📒 Rejestr stref</button>
                 <button class="hp-btn ev-go" onclick="FormZones.openAdd()">＋ Dodaj nowy wpis</button>
             </div>
             <div id="fz-count" class="ev-count"></div>
@@ -1647,6 +1653,26 @@
             const p = qdPStar(rr); if (p == null) return "";
             const t = (p < 10 ? p.toFixed(1) : String(Math.round(p))).replace(".", ",") + "%";
             return '<span class="ev-muted qd-pstar" style="white-space:nowrap;font-weight:400;' + (st || "") + '" title="p* = próg opłacalności: przy tym R/R trzeba trafiać częściej niż ' + t + ' zagrań, żeby wynik był dodatni (1/(1+R/R); bez dryfu, kosztów, spreadów i luk). Wysokie R/R oznacza tylko niski próg, nie wyższą szansę trafienia.">p* ' + t + "</span>";
+        }
+        // Kontekst spadku (hipoteza H3): VIX, wiadomość/brak, płynność. INFORMACJA - waga 0, nie wpływa na Score, budżet ani alerty; dane z /api/entry/evaluate (pole h3) i /api/context/h3.
+        const QD_H3_SHORT = { drop: "spadek ≥ 10%", no_news: "bez wiadomości", liquid: "płynna", vix: "VIX ≥ 20" };
+        function qdH3Html(h) {
+            if (!h || !(h.vix || h.news || h.liquidity)) return "";
+            const f = (v, d) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("pl-PL", { minimumFractionDigits: d, maximumFractionDigits: d });
+            const e = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+            const v = h.vix, n = h.news || {}, l = h.liquidity;
+            const vixTxt = v ? 'VIX <b style="color:' + (v.extreme ? "var(--danger)" : v.elevated ? "#f0883e" : "var(--text-main)") + '" title="' + e(v.note || "") + '">' + f(v.level, 1) + "</b> " + e(v.state) : "VIX –";
+            const ntip = ["Przybliżenie z danych cenowych (luka otwarcia, skok wolumenu w dniu spadku, spadek względem indeksu) i kalendarza zdarzeń - nie czytanie wiadomości.",
+                n.adverse_pct != null ? "Ruch przeciw kierunkowi w 10 sesjach: " + f(n.adverse_pct, 1) + "%" + (n.index_adverse_pct != null ? ", indeks " + f(n.index_adverse_pct, 1) + "% (różnica " + f(n.rel_pp, 1) + " pp)" : "") : "",
+                n.drawdown_pct != null ? "Odległość od ekstremum z 20 sesji: " + f(n.drawdown_pct, 1) + "%" : "", (n.evidence || []).length ? "Ślady: " + n.evidence.join("; ") : "Brak luki i skoku wolumenu."].filter(Boolean).join(" ");
+            const ncol = n.state === "z_wiadomoscia" ? "#f0883e" : n.state === "bez_wiadomosci" ? "var(--success)" : "var(--text-main)";
+            const ltip = l ? "Mediana dziennego obrotu z " + l.sessions + " sesji: " + f(l.turnover_ccy / 1e6, 1) + " mln w walucie notowania" + (l.position_share_pct != null ? "; pozycja to " + f(l.position_share_pct, 2) + "% obrotu" : "") + ". Klasy to konwencja: ≥ 50 mln PLN płynna, ≥ 5 mln średnia." : "";
+            const liqTxt = l ? 'płynność <b title="' + e(ltip) + '">' + e(l.class || "–") + "</b>" + (l.turnover_pln != null ? " · " + f(l.turnover_pln / 1e6, l.turnover_pln >= 1e7 ? 0 : 1) + " mln PLN/dzień" : "") : "płynność –";
+            const g = h.h3 || { items: [] };
+            const chips = (g.items || []).map(i => '<span class="ev-h3-c ' + (i.ok === true ? "y" : i.ok === false ? "n" : "u") + '" title="' + e(i.label + (i.detail ? ": " + i.detail : "")) + '">' + (i.ok === true ? "✓" : i.ok === false ? "✗" : "?") + " " + (QD_H3_SHORT[i.id] || e(i.label)) + "</span>").join("");
+            return '<div class="ev-h3" title="Hipoteza H3 (literatura): odwrócenie po skrajnym spadku jest najsilniejsze, gdy spadek jest bez wiadomości, spółka płynna, a VIX podwyższony. Nie potwierdzona jeszcze na tych danych; informacja bez wpływu na ocenę, budżet i alerty."><div class="ev-h3-h">Kontekst spadku <small>informacja · waga 0</small></div>' +
+                '<div class="ev-h3-r"><span>' + vixTxt + '</span><span>wiadomość: <b style="color:' + ncol + '" title="' + e(ntip) + '">' + e(n.label || "–") + "</b></span><span>" + liqTxt + "</span></div>" +
+                (chips ? '<div class="ev-h3-k"><b>H3 ' + g.met + "/" + g.of + "</b> " + chips + "</div>" : "") + "</div>";
         }
         function qdOverlapCut(byType) {
             let cut = 0;
@@ -3489,7 +3515,6 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 // NOWOŚĆ: Logika progów i kolorów dla ostatecznego wyniku Focus
                 let fScore = parseFloat(item.focus_score) || 0;
                 let scoreColor = '#f6465d'; // Czerwony (< 15)
-                let scoreMax = '';
                 let scoreTitle = '';
                 if (item.focus_eval_id) {                       // ocena Focus po przebudowie: wejście (Form x2 + moment wejścia + priorytet, maks. 15) + koniec dnia (0-5) = razem z 20; bez policzonego EOD tylko część wejściowa z 15
                     const mx = parseFloat((item.entry_eval || {}).max_points) || 15, eodMax = parseFloat((item.eod_eval || {}).max_points) || 5;
@@ -3498,7 +3523,6 @@ async function handleTradeAutomation(tradeId, tradeData) {
                     if (hasEodPts) fScore = entryPts + eodPts;
                     const maxTot = hasEodPts ? mx + eodMax : mx, pc = fScore / maxTot * 100;
                     scoreColor = pc >= 75 ? '#58a6ff' : pc >= 60 ? '#0ecb81' : pc >= 50 ? '#fcd535' : '#f6465d';
-                    scoreMax = `<span style="color:var(--text-muted); font-size:0.8em;">/${String(Math.round(maxTot * 10) / 10).replace('.', ',')}</span>`;
                     scoreTitle = 'Punkty oceny Focus #' + item.focus_eval_id + ': wejście ' + entryPts.toFixed(1) + '/' + mx + (hasEodPts ? ' + koniec dnia ' + eodPts.toFixed(1) + '/' + eodMax + ' = ' + fScore.toFixed(1) + '/' + maxTot : ' (koniec dnia jeszcze nie policzony; razem będzie z ' + (mx + eodMax) + ')');
                 } else if (fScore >= 20) {
                     scoreColor = '#58a6ff'; // Niebieski (>= 20), stara skala
@@ -3506,7 +3530,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
                     scoreColor = '#0ecb81'; // Zielony (15 - 19.99), stara skala
                 }
 
-                const focusScoreStr = fScore > 0 ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;" title="${item.focus_eval_id ? scoreTitle : 'Punkty zapisane przy transakcji (starsza skala)'}">⭐ ${fScore.toFixed(1)}</span>${scoreMax}` : '<span style="color:var(--text-muted);" title="Brak zapisanych punktów (transakcja bez oceny Focus)">–</span>';
+                const focusScoreStr = fScore > 0 ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;" title="${item.focus_eval_id ? scoreTitle : 'Punkty zapisane przy transakcji (starsza skala)'}">${fScore.toFixed(1)}</span>` : '<span style="color:var(--text-muted);" title="Brak zapisanych punktów (transakcja bez oceny Focus)">–</span>';
                 const last15Str = (item.last_15_min == 1) ? '<span style="color:#0ecb81; font-weight:bold;">TAK</span>' : '<span style="color:var(--text-muted);">NIE</span>';
 
                 return `<tr class="tr-child${hidden ? ' tr-hidden' : ''}" data-grp="${grp}">
@@ -6206,7 +6230,7 @@ window.Planer = (function () {
     const pctA = (v, m, d) => { const a = amt(v, m); return pct(v, d) + (a ? ' <small class="plx-amt">≈ ' + a + "</small>" : ""); };
     const MD = () => (st.detail && st.detail.money) || null;
 
-    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, chartTf: "1d", secOpen: { watch: false, zones: false, daysum: true }, day: null };
+    let st = { filter: "open", q: "", all: [], plans: [], seq: 0, detail: null, chartTf: "1d", secOpen: { watch: false, zones: false, daysum: false }, day: null };
     document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("plx-sec")) st.secOpen[d.dataset.sec] = d.open; }, true);
     const PHASE = { OPEN: ["plx-st-open", "OTWARTY"], PREPARED: ["plx-st-prep", "PRZYGOTOWANY"], CLOSED: ["plx-st-closed", "ZAMKNIĘTY"] };
     const phaseBadge = ph => { const x = PHASE[ph] || PHASE.OPEN; return '<span class="plx-status ' + x[0] + '">' + x[1] + "</span>"; };
@@ -6360,7 +6384,7 @@ window.Planer = (function () {
     const DS_MOD = { form: ["form-module", "Form"], eod: ["eod-module", "Koniec dnia (EOD)"], radar: ["focuslist-module", "Radar zagrań"], trades: ["tradeslist-module", "Transakcje"] };
     async function loadDay(force) {
         const box = $("#plx-daysum"); if (!box) return;
-        if (!st.day || force) box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum" open><summary><b>Podsumowanie dnia</b> <span class="db-help">liczę…</span></summary></details>';
+        if (!st.day || force) box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum"' + (st.secOpen.daysum ? " open" : "") + '><summary><b>Podsumowanie dnia</b> <span class="db-help">liczę…</span></summary></details>';
         try { st.day = await api("/api/planner/day-summary"); daySumRender(); }
         catch (e) { box.innerHTML = '<details class="plx-ds plx-sec" data-sec="daysum"' + (st.secOpen.daysum ? " open" : "") + '><summary><b>Podsumowanie dnia</b></summary><div class="plx-warn">Nie udało się przygotować podsumowania: ' + esc(e.message) + ' <a href="#" data-ds-reload>spróbuj ponownie</a></div></details>'; }
     }
@@ -7452,7 +7476,7 @@ window.Wejscie = (function () {
             tile("Risk / Reward", rr != null ? num(rr, 1) : "–", (loss != null ? "−" + num(loss, 1) + "% / " + (gain != null ? "+" + num(gain, 1) + "%" : "–") : "brak SL") + (rr != null ? " · " + qdPStarHtml(rr) : "") + avgLine({ ticker: d.ticker || p.ticker }),  qdRrColor(rr), "R:R = (TP − wejście) / (wejście − SL); pod spodem strata do SL i zysk do TP w % ceny wejścia") +
             tile("Wynik z Radaru", (d.score == null ? "–" : Math.round(d.score) + "<small>/100</small>") + (man ? " ✎" : ""), esc(d.verdict) + " · " + num(sc.entry_points, 1) + " / " + num(sc.entry_max, 0) + " pkt", vc, man ? "Poprawione ręcznie (rekomendacja " + num(sc.entry_points_auto, 1) + " pkt)" : "Ocena momentu wejścia z warunków powyżej") +
             tile("Razem do budżetu", num(sc.points, 1) + "<small>/" + num(sc.max_points, 0) + "</small>", num(sc.pct, 0) + "%" + (sc.priority ? " · priorytet +" + num(sc.priority_bonus, 0) : ""), pctColor(sc.pct), "Punkty z Form × mnożnik + moment wejścia + priorytet") + "</div>" +
-            volLine +
+            volLine + qdH3Html(d.h3) +
             (lev ? '<div class="ev-lev">⚠ Dźwignia odradzana: strata do SL −' + num(loss, 1) + "% (powyżej " + LEV_WARN_PCT + "%)</div>" : "") +
             '<details class="ev-man"' + (man ? " open" : "") + '><summary>✎ Popraw wynik z Radaru ręcznie</summary><div><input id="ev-man" type="number" step="0.1" min="0" max="' + sc.entry_max + '" value="' + (man ? sc.entry_manual : "") + '" placeholder="' + num(sc.entry_points_auto, 1) + '" style="width:70px"> <input id="ev-man-note" type="text" placeholder="dlaczego zmieniasz" value="' + esc(sc.entry_note || "") + '" style="width:150px"> <button class="hp-btn" style="padding:2px 8px" data-ev-man>Popraw</button></div></details></div>';
     }
@@ -7757,13 +7781,13 @@ window.FormZones = (function () {
         tickers.forEach(t => {
             const openT = S.openT.has(t.ticker), n = t.near, nz = t.nearZone;
             h += '<tr class="fz-tk' + (openT ? " open" : "") + '" data-fz-ttoggle="' + esc(t.ticker) + '"><td><span class="fz-chev">▸</span><a class="sd-link" data-tk="' + esc(t.ticker) + '"><b>' + esc(t.ticker) + '</b></a>' + (t.zones.some(z => z.vis.some(p => geoOf(p.e).length)) ? ' <span class="fz-geo" title="Są tu zagrania z niespójną geometrią (SL / TP po złej stronie wejścia albo wejście poza strefą) - rozwiń spółkę">⚠</span>' : "") + '<div class="ev-muted" style="margin-left:1.2em">' + esc(t.name) + "</div></td>" +
-                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td>" + scoreCell(t.score, "Najwyższy Score zagrań spółki (po filtrach)") + "<td><b>" + price(n.entry) + "</b> <span class=\"ev-muted\">" + esc(n.e.entry_id) + "</span></td>" + distCell(n.raw) + (openT ? statCell(t.status) + prioCell(t.prio) : '<td class="fz-cx"></td><td class="fz-cx"></td>') +
+                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td>" + scoreCell(t.score, "Najwyższy Score zagrań spółki (po filtrach)") + "<td title=\"Zagranie " + esc(n.e.entry_id) + "\"><b>" + price(n.entry) + "</b></td>" + distCell(n.raw) + (openT ? statCell(t.status) + prioCell(t.prio) : '<td class="fz-cx"></td><td class="fz-cx"></td>') +
                 '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(t.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-fz-addt="' + esc(t.ticker) + '">＋ zagranie</button></td></tr>';
             if (!openT) return;
             t.zones.forEach(z => {
                 const open = S.open.has(z.key), zn = z.near;
                 h += '<tr class="fz-zone fz-z2' + (open ? " open" : "") + '" data-fz-toggle="' + esc(z.key) + '"><td><span class="fz-chev">▸</span><span class="ev-muted">strefa</span></td>' +
-                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td>" + scoreCell(z.score, "Najwyższy Score zagrań strefy (po filtrach)") + "<td><b>" + price(zn.entry) + '</b> <span class="ev-muted">' + esc(zn.e.entry_id) + "</span></td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
+                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td>" + scoreCell(z.score, "Najwyższy Score zagrań strefy (po filtrach)") + "<td title=\"Zagranie " + esc(zn.e.entry_id) + "\"><b>" + price(zn.entry) + "</b></td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
                     '<td class="ev-act"><button class="hp-btn" data-fz-add="' + esc(z.key) + '">＋ zagranie</button></td></tr>';
                 if (open) h += '<tr class="fz-plays"><td colspan="10">' + playRows(z) + "</td></tr>";
             });
@@ -7964,7 +7988,7 @@ window.FormZones = (function () {
         h += '<div class="plx-play" style="margin:8px 0"><label class="ev-muted">Świeca SL strefy (przebicie jej korpusu = SL): <input type="date" id="fz-slc" value="' + esc(String(slc).slice(0, 10)) + '" style="width:auto"></label> <button class="hp-btn" style="padding:3px 10px" data-fz-slc="' + esc(e.entry_id) + '" data-fz-tk="' + esc(e.ticker) + '">Zapisz</button> <span id="fz-slc-msg" class="ev-muted">' + (slc ? "" : "nie ustawiono – SL nie jest liczony przez strażnika planu") + "</span></div>";
         h += '<div class="plx-play" style="margin:8px 0"><label class="ev-muted">Typ wejścia <button type="button" class="fz-q" data-help-toggle="fz-etype-help" title="Objaśnienie">?</button>: <select id="fz-etype" style="width:auto"><option value="korekta"' + (e.entry_type !== "wybicie" ? " selected" : "") + '>Korekta do strefy</option><option value="wybicie"' + (e.entry_type === "wybicie" ? " selected" : "") + '>Wybicie (zamknięcie nad oporem)</option></select></label> <button class="hp-btn" style="padding:3px 10px" data-fz-etype="' + esc(e.entry_id) + '">Zapisz</button> <span id="fz-etype-msg" class="ev-muted"></span><div class="fz-help" id="fz-etype-help" hidden></div></div>';
         h += '<div class="plx-play" style="margin:8px 0"><label class="ev-muted">Score ręcznie (0–5, puste = rekomendacja ' + fmtScore(scoreAuto(e)) + '): <input type="number" id="fz-score" min="0" max="5" step="0.1" value="' + (e.score_manual != null ? esc(e.score_manual) : "") + '" style="width:70px"></label> <input type="text" id="fz-score-note" placeholder="dlaczego zmieniasz" value="' + esc(e.score_note || "") + '" style="width:200px"> <button class="hp-btn" style="padding:3px 10px" data-fz-score="' + esc(e.entry_id) + '">Zapisz</button> <span id="fz-score-msg" class="ev-muted"></span></div>';
-        h += '<div id="fz-zq" data-for="' + esc(e.entry_id) + '"><div class="ev-muted">Jakość strefy: liczę…</div></div>';
+        h += '<div id="fz-zq" data-for="' + esc(e.entry_id) + '"><div class="ev-muted">Jakość strefy: liczę…</div></div><div id="fz-h3" data-for="' + esc(e.entry_id) + '"><div class="ev-muted">Kontekst spadku: liczę…</div></div>';
         h += '<div class="plx-h">Sąsiednie zagrania tej spółki</div><div class="fz-neigh">' + neighCard("◀ Niżej (w lewo)", cur, prev) + neighCard("Wyżej (w prawo) ▶", cur, next) + "</div>";
         h += '<div class="plx-h">Powody</div>' + ((e.reasons || []).length ? e.reasons.map(r => reasonBlock(r, e)).join("") : '<div class="ev-muted">Brak powodów.</div>');
         h += '<div class="plx-h">Wszystkie zagrania spółki (od najniższego wejścia)</div><div class="table-responsive"><table class="ev-table fz-ladder"><thead><tr><th>ID</th><th>Wejście</th><th>Od poprzedniego</th><th>Strefa</th><th>Score</th></tr></thead><tbody>' +
@@ -7975,7 +7999,51 @@ window.FormZones = (function () {
         ReasonChart.mount(e);
         const forId = e.entry_id;
         zoneQualityBlock(e.ticker, forId).then(html => { const el = $("#fz-zq"); if (el && el.dataset.for === forId) el.innerHTML = html; });
+        h3Block(e.ticker, p.long ? "LONG" : "SHORT").then(html => { const el = $("#fz-h3"); if (el && el.dataset.for === forId) el.innerHTML = html; });
     }
+    const H3C = {};                                                      // kontekst spadku wg spółki i kierunku (jedno zapytanie na otwarcie szczegółów)
+    async function h3Block(ticker, side) {
+        const k = ticker + "|" + side;
+        try {
+            if (!H3C[k] || Date.now() - H3C[k].t > 300000) { const res = await fetch(API_BASE_URL + "/api/context/h3?ticker=" + encodeURIComponent(ticker) + "&side=" + side); const d = await res.json(); if (!res.ok || d.status === "error") throw new Error(d.message || "HTTP " + res.status); H3C[k] = { t: Date.now(), d: d }; }
+            return qdH3Html(H3C[k].d) || '<div class="ev-muted">Kontekst spadku: brak danych.</div>';
+        } catch (e) { return '<div class="ev-muted">Kontekst spadku niedostępny: ' + esc(e.message) + "</div>"; }
+    }
+    // ---------- rejestr wejść kursu w strefę (zone_events): raport wg klasy Score ----------
+    const REG = { recon: false };
+    function regHtml(d) {
+        if (d.table_missing) return '<div class="plx-err">Rejestr nie jest jeszcze włączony. ' + esc(d.message || "") + "</div>";
+        const R = d.report; if (!R) return '<div class="ev-muted">Brak danych.</div>';
+        const pc = (v, dd) => v == null ? "–" : num(v, dd == null ? 0 : dd) + "%";
+        const row = (name, x, col) => "<tr><td><b" + (col ? ' style="color:' + col + '"' : "") + ">" + name + "</b></td><td>" + x.n + "</td><td>" + x.n20 + (x.illustration && x.n20 ? ' <span class="ev-muted" title="Poniżej 20 rozstrzygniętych wynik jest tylko ilustracją">(ilustracja)</span>' : "") + "</td><td>" + pc(x.pos20_pct, 0) + (x.pos20_ci ? ' <span class="ev-muted">[' + num(x.pos20_ci[0], 0) + "–" + num(x.pos20_ci[1], 0) + "]</span>" : "") + "</td><td>" + (x.mean_r20 == null ? "–" : (x.mean_r20 > 0 ? "+" : "") + num(x.mean_r20, 2)) + "</td><td>" + pc(x.tp_pct, 0) + " / " + pc(x.sl_pct, 0) + "</td><td>" + pc(x.p_star_pct, 0) + "</td></tr>";
+        const COL = { "Mocny": "var(--success)", "Średni": "var(--accent-hover)", "Słaby": "#f0883e", "Brak": "var(--text-muted)" };
+        let h = '<div class="plx-h">Wynik po wejściu kursu w strefę, wg klasy Score z Form</div><div class="table-responsive"><table class="ev-table fz-reg-t"><thead><tr><th>Klasa Score</th><th>Zdarzeń</th><th>Rozstrzygniętych (20 sesji)</th><th>Zysk po 20 sesjach [95%]</th><th>Śr. R</th><th>TP / SL</th><th>p* planu</th></tr></thead><tbody>' +
+            ["Mocny", "Średni", "Słaby", "Brak"].map(c => row(c, R.by_class[c], COL[c])).join("") + row("Razem", R.all) + "</tbody></table></div>";
+        h += '<div class="fz-reg-note">Zdarzenia: ' + R.counts.live + " zapisanych na żywo" + (R.counts.reconstructed ? ", " + R.counts.reconstructed + " odtworzonych" + (R.include_reconstructed ? " (wliczone; ich Score jest dzisiejszy, nie z dnia zdarzenia)" : " (pominięte w raporcie)") : "") + ". Wynik w R: −1 po SL, +R/R po TP, inaczej zamknięcie sesji 20. Zdarzenia z jednego okresu rynkowego nie są niezależne – im mniej miesięcy (razem: " + R.all.months + "), tym słabszy wniosek. Informacja, niczego nie zmienia w ocenach.</div>";
+        const ev = d.events || [];
+        h += '<div class="plx-h">Ostatnie zdarzenia (' + ev.length + " z " + d.total + ')</div><div class="table-responsive"><table class="ev-table fz-reg-t"><thead><tr><th>Data</th><th>Spółka</th><th>Strefa</th><th>Score</th><th>Wejście</th><th>SL / TP</th><th>R po 20</th><th>Wynik</th><th>H3</th><th>Źródło</th></tr></thead><tbody>' +
+            (ev.slice(0, 60).map(r => "<tr><td>" + esc(String(r.event_date).slice(0, 10)) + "</td><td><b>" + esc(r.ticker) + "</b></td><td>" + arrow(r.side === "LONG") + " " + price(r.zone_lo) + "–" + price(r.zone_hi) + '</td><td style="color:' + scoreCol(r.score_form) + ';font-weight:700">' + fmtScore(r.score_form) + ' <span class="ev-muted">' + esc(r.score_class) + "</span></td><td>" + price(r.entry_px) + "</td><td>" + price(r.sl) + " / " + price(r.tp) + "</td><td>" + (r.r20 == null ? "–" : (r.r20 > 0 ? "+" : "") + num(r.r20, 2)) + "</td><td>" + esc(r.outcome || "") + "</td><td>" + (r.h3_met == null ? "–" : r.h3_met + "/4") + '</td><td class="ev-muted">' + (r.source === "live" ? "na żywo" : "odtworzone") + "</td></tr>").join("") || '<tr><td colspan="10" class="ev-muted">Brak zdarzeń.</td></tr>') + "</tbody></table></div>";
+        return h;
+    }
+    async function openRegister() {
+        let o = $("#fz-register");
+        if (!o) { o = document.createElement("div"); o.id = "fz-register"; o.className = "plx-overlay fz-detail"; o.innerHTML = '<div class="plx-panel"></div>'; document.body.appendChild(o); o.addEventListener("mousedown", e => { if (e.target === o) closeRegister(); }); }
+        o.classList.add("open"); lock(true); await loadRegister();
+    }
+    async function loadRegister() {
+        const o = $("#fz-register"); if (!o) return;
+        const panel = o.firstChild, head = '<div class="plx-head"><div><div class="plx-title">Rejestr wejść w strefę</div><div class="plx-sub">Każde pierwsze wejście kursu w strefę aktywnego wpisu Form, z niezmienną migawką Score i kontekstu (H3) oraz wynikiem w R</div></div><button class="hp-btn" data-fz-regclose>✕</button></div>' +
+            '<label class="ev-muted" style="display:block;margin:6px 0"><input type="checkbox" data-fz-regrecon' + (REG.recon ? " checked" : "") + "> wlicz zdarzenia odtworzone (Score dzisiejszy)</label>";
+        panel.innerHTML = head + '<div class="ev-muted">Liczę…</div>';
+        try { const res = await fetch(API_BASE_URL + "/api/zones/register" + (REG.recon ? "?reconstructed=1" : "")); const d = await res.json(); if (!res.ok || d.status === "error") throw new Error(d.message || "HTTP " + res.status); panel.innerHTML = head + regHtml(d); }
+        catch (e) { panel.innerHTML = head + '<div class="plx-err">Nie udało się wczytać rejestru: ' + esc(e.message) + "</div>"; }
+    }
+    function closeRegister() { const o = $("#fz-register"); if (o) o.classList.remove("open"); lock(false); }
+    document.addEventListener("click", e => {
+        const t = e.target; if (!t.closest) return;
+        if (t.closest("[data-fz-regclose]")) { closeRegister(); return; }
+        const rc = t.closest("[data-fz-regrecon]"); if (rc) { REG.recon = rc.checked; loadRegister(); }
+    });
     function openDetail(id) {
         let o = $("#fz-detail");
         if (!o) { o = document.createElement("div"); o.id = "fz-detail"; o.className = "plx-overlay fz-detail"; o.innerHTML = '<div class="plx-panel"></div>'; document.body.appendChild(o); o.addEventListener("mousedown", e => { if (e.target === o) closeDetail(); }); }
@@ -8018,7 +8086,7 @@ window.FormZones = (function () {
         if (e.key === "ArrowLeft") navDetail("prev"); else if (e.key === "ArrowRight") navDetail("next"); else if (e.key === "Escape") closeDetail();
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#fz-modal") && $("#fz-modal").classList.contains("open")) closeAdd(); });
-    return { zoneQualityBlock: zoneQualityBlock, scoreOf: scoreOf, openDetail: openDetail, closeDetail: closeDetail, refresh: refresh, render: render, set: set, setScore: setScore, allScores: allScores, sort: sort, sortBy: sortBy, toggleAll: toggleAll, openAdd: openAdd, openEdit: openEdit, editingId: editingId, closeAdd: closeAdd, search: search };
+    return { openRegister: openRegister, closeRegister: closeRegister, zoneQualityBlock: zoneQualityBlock, scoreOf: scoreOf, openDetail: openDetail, closeDetail: closeDetail, refresh: refresh, render: render, set: set, setScore: setScore, allScores: allScores, sort: sort, sortBy: sortBy, toggleAll: toggleAll, openAdd: openAdd, openEdit: openEdit, editingId: editingId, closeAdd: closeAdd, search: search };
 })();
 </script>
 <script>

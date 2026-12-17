@@ -152,3 +152,11 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 - **Rozbicie Score:** `qdScoreSplit`/`qdSplitHtml` (formacje vs reszta; punktacja bez zmian), w liście Form, szczegółach zagrania i pasku Nowy wpis.
 - **Testy:** `rrsplit.live.js` (36 asercji, komputer i telefon, produkcja tylko odczyt; blokuje `/api/form/refresh`, `/api/form/verify` to samo liczenie bez zapisu), `radar.e2e.js` 76, `radar.live.js` 14, `formrr.e2e.js` 39, `daychanges.live.js` 54; `analogs.e2e.js` na demo nie przechodzi także bez tych zmian.
 
+## Kontekst spadku H3, rejestr stref i drobne zmiany widoków - 2026-12-17
+- **Blok „Kontekst spadku” (informacja · waga 0):** `qdH3Html` (globalny): VIX z reżimem, „wiadomość” (przybliżenie z danych cenowych i kalendarza), płynność oraz chipy warunków H3 (✓/✗/?). W Ocenie wejścia pod zmiennością własną (dane z `d.h3`), w szczegółach zagrania w Form ładowany asynchronicznie z `/api/context/h3` (`#fz-h3`, `h3Block`, cache 5 min). Nie wpływa na Score ani budżet.
+- **Rejestr stref:** przycisk „📒 Rejestr stref” w pasku Form → okno `#fz-register` (`FormZones.openRegister`): tabela wg klasy Score (zdarzeń, rozstrzygniętych, zysk po 20 sesjach z przedziałem, śr. R, TP/SL, p\* planu), ostatnie zdarzenia, przełącznik „wlicz odtworzone”; bez tabeli `zone_events` pokazuje komunikat z instrukcją SQL. Tabele rejestru zostają tabelami także na telefonie (przewijane w sobie).
+- **Planer:** „Podsumowanie dnia” domyślnie zwinięte (`secOpen.daysum` false; stan otwarcia pamiętany w sesji, nagłówek zwinięty pokazuje liczby).
+- **Transakcje → Punkty:** sam wynik (bez „⭐”, „/20”); rozbicie wejście + EOD zostaje w dymku.
+- **Form → Najbliższe wejście:** sama wartość, ID zagrania w dymku komórki.
+- **Testy:** `h3reg.live.js` (36 asercji, komputer i telefon, produkcja tylko odczyt, rejestr z odpowiedzią atrapą), `daychanges.live.js` 56 (zaktualizowany pod zwinięte Podsumowanie i sam wynik w Punktach).
+
