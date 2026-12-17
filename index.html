@@ -1350,7 +1350,6 @@
                 <p class="db-help">Po złamaniu strefy lub OPD strażnik szuka kolejnej strefy poniżej kursu. Jeśli leży dalej niż poniższy odstęp (% od kursu), uznaje, że kolejnej strefy nie ma (czerwona kartka). Dla spółek fundamentalnych odstęp może być większy niż dla spekulacyjnych.</p>
                 <div class="sc-grid" id="pw-gaps"></div>
                 <label class="pw-alerts" title="Włączone: SL pozycji LONG z planu obsługuje Sytuacja planu (SL ostateczny = ustawiony SL ostatniej strefy limitu: spekulacja 2., inwestycja 3., albo brak budżetu; wcześniej tylko informacja „czekaj/wyznacz strefę”). Wyłączone albo plan się nie policzy: działa stary alert SL na każdej transakcji."><input type="checkbox" id="pw-alerts"> Alerty stanu planu zamiast alertów SL na transakcjach <span class="db-help" id="pw-alerts-msg"></span></label>
-                <label class="pw-alerts" title="Alerty na Discord o ZMIANIE STANU planu: „SL uzbrojony”, „czekaj na strefę”, „wyznacz strefę”. Domyślnie wyłączone: te stany widać w Planerze w „Podsumowaniu dnia”. SL ostateczny, SL i TP transakcji oraz przypomnienia SL przychodzą zawsze."><input type="checkbox" id="pw-state-alerts"> Alerty stanów planu na Discord (SL uzbrojony, czekaj, wyznacz strefę) <span class="db-help" id="pw-state-alerts-msg"></span></label>
                 <div class="lim-actions"><button class="btn-submit" style="width:auto; padding:10px 22px;" onclick="saveWatchSettings()">Zapisz odstępy</button><span id="pw-msg" class="db-help"></span></div>
             </div>
             <div class="dbx-panel lim-panel" id="scoring-panel">
@@ -2211,17 +2210,8 @@
                 catch (e) { cb.checked = !cb.checked; m.textContent = 'błąd: ' + (e.message || e); }
             };
         }
-        async function loadStateAlerts() {
-            const cb = document.getElementById('pw-state-alerts'), m = document.getElementById('pw-state-alerts-msg'); if (!cb) return;
-            try { const d = await (await fetch(`${API_BASE_URL}/api/settings/plan-state-alerts`)).json(); cb.checked = !!d.enabled; m.textContent = d.enabled ? '' : 'wyłączone – stany w Planerze, w „Podsumowaniu dnia”'; } catch (e) { m.textContent = 'nie udało się wczytać'; }
-            cb.onchange = async () => {
-                m.textContent = 'zapisuję…';
-                try { const r = await fetch(`${API_BASE_URL}/api/settings/plan-state-alerts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: cb.checked }) }); const d = await r.json(); if (!r.ok || d.status !== 'success') throw new Error(d.message || ('HTTP ' + r.status)); m.textContent = cb.checked ? 'włączone' : 'wyłączone – stany w Planerze, w „Podsumowaniu dnia”'; }
-                catch (e) { cb.checked = !cb.checked; m.textContent = 'błąd: ' + (e.message || e); }
-            };
-        }
         async function loadWatchSettings() {
-            loadPlanAlerts(); loadStateAlerts();
+            loadPlanAlerts();
             const box = document.getElementById('pw-gaps'), msg = document.getElementById('pw-msg');
             try {
                 const res = await fetch(`${API_BASE_URL}/api/planner/watch-settings`), d = await res.json();
@@ -6468,7 +6458,7 @@ window.Planer = (function () {
             (canAct ? '<button type="button" class="hp-btn hp-primary plx-do" data-do="' + esc(p.entry_id) + '" data-leg="' + i + '" title="Przejdź do analizy Focus lub do dodania transakcji dla tego zagrania">Zrób zagranie →</button>' : "") + "</div>").join("");
     }
     // dostępny budżet strefy teraz: najciaśniejszy z limitów (strefa, plan, spółka, lewar portfela) i limit wejść
-    const AV_NAME = { strefa: "strefa", plan: "plan", "spółka": "spółka", lewar: "lewar portfela", "wejścia": "limit wejść" };
+    const AV_NAME = { strefa: "strefa", plan: "plan", "spółka": "spółka", lewar: "lewar portfela", "wejścia": "limit wejść", ryzyko: "limit ryzyka", "ryzyko portfela": "ryzyko portfela", "obsunięcie": "obsunięcie" };
     function availHtml(l, m) {
         const a = l.available; if (!a) return "";
         const col = a.pct == null ? "var(--text-muted)" : a.pct > 0.05 ? "var(--success)" : "var(--danger)";
@@ -7135,7 +7125,7 @@ window.Wejscie = (function () {
     const availState = r => !r.availability ? "available" : (r.availability.state || (r.availability.available ? "available" : "unavailable"));
     const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
     const rowInZone = r => r.plays.some(p => p.in_zone);
-    const BIND = { strefa: "strefa", plan: "plan", "spółka": "spółka", "wejścia": "limit wejść", lewar: "lewar" };
+    const BIND = { strefa: "strefa", plan: "plan", "spółka": "spółka", "wejścia": "limit wejść", lewar: "lewar", ryzyko: "limit ryzyka", "ryzyko portfela": "ryzyko portfela", "obsunięcie": "obsunięcie" };
     function availCell(r) {
         const a = r.availability; if (!a) return '<span class="ev-muted">–</span>';
         const nb = r.nearest.budget || {}, free = nb.available_pct, st = availState(r);
