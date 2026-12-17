@@ -441,6 +441,8 @@
         .fz-geo { color: #f0883e; font-weight: 700; cursor: help; } .fz-geo.err { color: #f6465d; }
         .plx-warnb { border: 1px solid #f0883e; background: rgba(240,136,62,.1); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: .9em; }
         .plx-warnb.high { border-color: #f6465d; background: rgba(246,70,93,.1); }
+        .fz-split { display: block; font-size: .74em; font-weight: 400; color: var(--text-muted); white-space: nowrap; } .fz-split b { color: var(--text-main); font-weight: 600; } span.fz-split.inl { display: inline; margin-left: 6px; }
+        .plx-rravg { margin: 6px 0; font-size: .9em; } .plx-rravg b { font-size: 1.05em; }
         .plx-ds { border: 1px solid var(--border-color, #30363d); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: rgba(137,180,250,.04); }
         .plx-ds > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; list-style: none; } .plx-ds > summary::-webkit-details-marker { display: none; }
         .plx-ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 18px; margin-top: 8px; }
@@ -527,7 +529,7 @@
         .fz-sseg i.fz-spend { background: repeating-linear-gradient(45deg, rgba(252,213,53,.55) 0 4px, rgba(252,213,53,.2) 4px 8px); border-radius: 0; }
         .fz-ssub { font-size: .84rem; color: var(--text-muted); } .fz-ssub b { color: var(--text-main); } .fz-safter { color: var(--accent-hover); } .fz-safter b { color: var(--accent-hover); }
         .fz-schips { display: flex; flex-wrap: wrap; gap: 4px; } .fz-schip { font-size: .78rem; border: 1px solid var(--border-color); border-radius: 999px; padding: 1px 8px; } .fz-schip b { color: var(--success); } .fz-schip.off { opacity: .5; text-decoration: line-through; }
-        @media (max-width: 760px) { .fz-scorebar { top: 0; gap: 10px; padding: 8px 10px; flex-wrap: wrap; } .fz-sbig { min-width: 0; flex: 0 0 112px; } .fz-sbig b { font-size: 1.8rem; } .fz-rrb { min-width: 0; padding-left: 10px; flex: 1 1 0; } .fz-rrv b { font-size: 1.8rem; } .fz-rrs .u { display: none; } .fz-smid { flex-basis: 100%; } }
+        @media (max-width: 760px) { .fz-scorebar { top: 0; gap: 10px; padding: 8px 10px; flex-wrap: wrap; } .fz-sbig { min-width: 0; flex: 0 0 112px; } .fz-sbig b { font-size: 1.8rem; } .fz-rrb { min-width: 0; padding-left: 10px; flex: 1 1 0; } .fz-rrv b { font-size: 1.8rem; } .fz-rrs .u { display: none; } .fz-smid { flex-basis: 100%; } .fz-rrb .qd-pstar { display: none; } }
         .fz-pickrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -2px 0 10px; } .fz-pickrow .ev-muted { font-size: .84rem; } .fz-pickbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; } .fz-pv { color: var(--accent-hover); font-weight: 600; margin-left: 4px; } .fz-pickmsg { font-size: .84rem; margin: 2px 0; }
         .fz-side { border: 1px solid var(--accent); background: transparent; color: var(--accent-hover); border-radius: 999px; padding: 0 8px; font-size: .78rem; cursor: pointer; margin-left: 4px; }
         .fz-q { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--accent); background: transparent; color: var(--accent-hover); font-weight: 700; font-size: 12px; cursor: pointer; padding: 0; margin-left: 4px; vertical-align: middle; }
@@ -1360,7 +1362,8 @@
                     <label title="Łączna ekspozycja otwartych pozycji (wydano × dźwignia, po bieżącej cenie) jako % kapitału bieżącego – Twój lewar portfela. Nowe wejście dostaje najwyżej wolne miejsce do tego limitu. 0 = bez limitu.">Maks. ekspozycja portfela – lewar (% kapitału)<input type="number" id="sc-exp" min="0" max="500" step="5"></label>
                     <label title="Opcjonalnie: obsunięcie portfela (TWR od szczytu), od którego ryzyko na transakcję spada o połowę. Domyślnie 0 = wyłączone.">Obsunięcie: zmniejsz ryzyko od (%)<input type="number" id="sc-ddr" min="0" max="100" step="1"></label>
                     <label title="Opcjonalnie: obsunięcie portfela, od którego nowe wejścia i dokładki są wstrzymane. Domyślnie 0 = wyłączone.">Obsunięcie: wstrzymaj wejścia od (%)<input type="number" id="sc-dds" min="0" max="100" step="1"></label>
-                    <label title="Ciągłe: między widełkami część budżetu rośnie liniowo (bez skoku o 50% za 0,01 pkt). Schodkowe: jak dawniej.">Widełki<select id="sc-cont"><option value="true">ciągłe (zalecane)</option><option value="false">schodkowe</option></select></label>
+                    <label title="Ciągłe: między widełkami część budżetu rośnie płynnie (bez skoku o 50% za 0,01 pkt). Schodkowe: stała część budżetu w całym przedziale.">Widełki<select id="sc-cont"><option value="true">ciągłe (zalecane)</option><option value="false">schodkowe</option></select></label>
+                    <label title="Kształt wzrostu budżetu między progami. 0 = liniowo. Powyżej 0 = wykładniczo: wolny start i szybszy wzrost przy wysokim wyniku (przy progach 60% = 50% i 80% = 100%: krzywizna 2 daje ok. 55% budżetu przy 65% punktów, 63% przy 70%, 77% przy 75%).">Krzywizna<input type="number" id="sc-curve" min="0" max="6" step="0.5" value="2" style="width:70px"></label>
                 </div>
                 <div class="db-help" id="sc-summary"></div>
                 <div class="db-help" id="sc-risk-now"></div>
@@ -1638,12 +1641,33 @@
         function qdScoreColor(sc) { return sc >= 3.5 ? "var(--success)" : sc >= 2 ? "var(--accent-hover)" : sc > 0 ? "#f0883e" : "var(--text-muted)"; }
         // kolor R:R w Radarze zagrań: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony (brak R:R = szary)
         function qdRrColor(rr) { return rr == null || isNaN(rr) ? "var(--text-muted)" : rr >= 4.5 ? "var(--success)" : rr >= 2.5 ? "var(--accent-hover)" : rr >= 1.5 ? "#f0883e" : "var(--danger)"; }
+        // p* = próg opłacalności układu SL/TP: przy R/R trzeba trafiać częściej niż 1/(1+R/R) zagrań, żeby wynik był dodatni (bez dryfu, kosztów, spreadów i luk - dolna granica, nie prognoza)
+        function qdPStar(rr) { return rr != null && isFinite(rr) && rr > 0 ? 100 / (1 + rr) : null; }
+        function qdPStarHtml(rr, st) {
+            const p = qdPStar(rr); if (p == null) return "";
+            const t = (p < 10 ? p.toFixed(1) : String(Math.round(p))).replace(".", ",") + "%";
+            return '<span class="ev-muted qd-pstar" style="white-space:nowrap;font-weight:400;' + (st || "") + '" title="p* = próg opłacalności: przy tym R/R trzeba trafiać częściej niż ' + t + ' zagrań, żeby wynik był dodatni (1/(1+R/R); bez dryfu, kosztów, spreadów i luk). Wysokie R/R oznacza tylko niski próg, nie wyższą szansę trafienia.">p* ' + t + "</span>";
+        }
         function qdOverlapCut(byType) {
             let cut = 0;
             QD_OVERLAP_GROUPS.forEach(g => { const p = g.filter(t => byType[t] != null).map(t => byType[t]).sort((a, b) => a - b); if (p.length >= 2) cut += 0.5 * p.slice(0, -1).reduce((a, b) => a + b, 0); });
             return cut;
         }
         
+        // Rozbicie Score na formacje (XABCD, Elliott, Fibo, 1:1, RGR, powtórzenie korekty, megafon) i pozostałe powody. TYLKO INFORMACJA: punktacja bez zmian.
+        // formacje = Score − Score bez formacji (suma zgadza się z Score, z nakładaniem grup i limitem 5); wynik 0 przy braku powodów-formacji.
+        const QD_FORMATION_TYPES = ["xabcd", "elliott", "fibo", "one2one", "rgr", "correction", "megaphone"];
+        function qdScoreSplit(items) {                      // items: [{type, p}] (p = punkty powodu 0-1)
+            const calc = list => { const by = {}; let sum = 0; list.forEach(i => { sum += i.p; if (i.type) by[i.type] = Math.max(by[i.type] || 0, i.p); }); return Math.min(5, sum - qdOverlapCut(by)); };
+            const all = calc(items), other = calc(items.filter(i => !QD_FORMATION_TYPES.includes(i.type)));
+            return { all: all, other: other, form: Math.max(0, all - other), has: items.some(i => QD_FORMATION_TYPES.includes(i.type) && i.p > 0) };
+        }
+        const QD_SPLIT_TIP = "Rozbicie Score (informacja, punktacja bez zmian): formacje (XABCD, Elliott, Fibo, korekta 1:1, RGR, powtórzenie korekty, megafon) dają tyle punktów, ile Score ubyłoby bez nich; reszta to pozostałe powody (luka, dołek, trend, linia trendu, VWAP, Volume Profile, konsolidacja i inne). Formacje nie mają jeszcze potwierdzenia statystycznego.";
+        function qdSplitHtml(sp, prefix) {
+            const f = v => String(Math.round(v * 10) / 10).replace(".", ",");
+            return '<span class="fz-split" title="' + QD_SPLIT_TIP + '">' + (prefix || "") + (sp.has ? "formacje <b>" + f(sp.form) + "</b> · reszta <b>" + f(sp.other) + "</b>" : "bez formacji") + "</span>";
+        }
+
         let tickerDataArray = [], currentTickerPage = 1, tickerPageSize = 20;
         let formEntries = [], filteredFormEntries = [], formCurrentPage = 1, formRowsPerPage = 30, formFilterText = '';
         let focusDataArray = [], currentFocusPage = 1, focusPageSize = 20, formEntriesGlobal = [];
@@ -2136,7 +2160,7 @@
             document.getElementById('sc-weod').innerHTML = Object.keys(r.eod_weights || {}).map(k => scWRow('eod', k, scLabels.eod[k] || k, r.eod_weights[k])).join('');
             document.getElementById('sc-mult').value = r.form_mult; document.getElementById('sc-entry').value = r.entry_max; document.getElementById('sc-eod').value = r.eod_max; document.getElementById('sc-gate').value = r.entry_gate_score || 0; document.getElementById('sc-lastq').value = r.last_quarter_bonus || 0; document.getElementById('sc-prio').value = r.priority_bonus != null ? r.priority_bonus : 1;
             document.getElementById('sc-risk').value = r.risk_pct != null ? r.risk_pct : 1; document.getElementById('sc-heat').value = r.heat_max_pct != null ? r.heat_max_pct : 8; document.getElementById('sc-exp').value = r.max_exposure_pct != null ? r.max_exposure_pct : 150;
-            document.getElementById('sc-ddr').value = r.dd_reduce_pct != null ? r.dd_reduce_pct : 10; document.getElementById('sc-dds').value = r.dd_stop_pct != null ? r.dd_stop_pct : 20; document.getElementById('sc-cont').value = r.tiers_continuous === false ? 'false' : 'true';
+            document.getElementById('sc-ddr').value = r.dd_reduce_pct != null ? r.dd_reduce_pct : 10; document.getElementById('sc-dds').value = r.dd_stop_pct != null ? r.dd_stop_pct : 20; document.getElementById('sc-cont').value = r.tiers_continuous === false ? 'false' : 'true'; document.getElementById('sc-curve').value = r.tiers_curve_k != null ? r.tiers_curve_k : 0;
             document.getElementById('sc-tiers').innerHTML = r.tiers.map(scTierRow).join('');
             updateScoringSummary();
         }
@@ -2147,7 +2171,7 @@
             const rows = [...document.querySelectorAll('#sc-tiers tr')].map(tr => ({ p: parseFloat(tr.querySelector('[data-k=min_pct]').value), b: parseFloat(tr.querySelector('[data-k=budget_pct]').value) })).filter(x => !isNaN(x.p)).sort((a, b) => b.p - a.p);
             document.getElementById('sc-summary').innerHTML = `Maksimum punktów budżetowych: <b>${fmt(budget)}</b> (Form 5 × ${fmt(m)} = ${fmt(5 * m)} + wejście ${fmt(e)}); łącznie z końcem dnia: <b>${fmt(budget + d)}</b>. ` +
                 rows.map(x => `od ${fmt(x.p)}% (≥ ${fmt(budget * x.p / 100)} pkt) → ${fmt(x.b)}% budżetu`).join(' · ') +
-                (document.getElementById('sc-cont') && document.getElementById('sc-cont').value === 'true' ? ' (między widełkami liniowo)' : '') +
+                (document.getElementById('sc-cont') && document.getElementById('sc-cont').value === 'true' ? (parseFloat(document.getElementById('sc-curve').value) > 0 ? ' (między widełkami wykładniczo, krzywizna ' + fmt(parseFloat(document.getElementById('sc-curve').value)) + ': wolny start, szybszy wzrost przy wysokim wyniku)' : ' (między widełkami liniowo)') : '') +
                 `. Wielkość pozycji ogranicza też ryzyko: strata przy SL ≤ ${fmt(parseFloat(document.getElementById('sc-risk').value) || 0)}% kapitału, łącznie ≤ ${fmt(parseFloat(document.getElementById('sc-heat').value) || 0)}%.`;
         }
         async function loadPlanAlerts() {
@@ -2206,7 +2230,7 @@
         async function saveScoring() {
             const msg = document.getElementById('sc-msg');
             const rules = { form_mult: document.getElementById('sc-mult').value, entry_max: document.getElementById('sc-entry').value, eod_max: document.getElementById('sc-eod').value, entry_gate_score: document.getElementById('sc-gate').value, last_quarter_bonus: document.getElementById('sc-lastq').value, priority_bonus: document.getElementById('sc-prio').value,
-                risk_pct: document.getElementById('sc-risk').value, heat_max_pct: document.getElementById('sc-heat').value, max_exposure_pct: document.getElementById('sc-exp').value, dd_reduce_pct: document.getElementById('sc-ddr').value, dd_stop_pct: document.getElementById('sc-dds').value, tiers_continuous: document.getElementById('sc-cont').value === 'true',
+                risk_pct: document.getElementById('sc-risk').value, heat_max_pct: document.getElementById('sc-heat').value, max_exposure_pct: document.getElementById('sc-exp').value, dd_reduce_pct: document.getElementById('sc-ddr').value, dd_stop_pct: document.getElementById('sc-dds').value, tiers_continuous: document.getElementById('sc-cont').value === 'true', tiers_curve_k: document.getElementById('sc-curve').value,
                 tiers: [...document.querySelectorAll('#sc-tiers tr')].map(tr => ({ min_pct: tr.querySelector('[data-k=min_pct]').value, budget_pct: tr.querySelector('[data-k=budget_pct]').value })), entry_weights: {}, eod_weights: {} };
             document.querySelectorAll('#scoring-panel [data-w]').forEach(i => { rules[i.dataset.w === 'entry' ? 'entry_weights' : 'eod_weights'][i.dataset.k] = i.value; });
             msg.style.color = ''; msg.textContent = 'Zapisywanie…';
@@ -3466,17 +3490,23 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 let fScore = parseFloat(item.focus_score) || 0;
                 let scoreColor = '#f6465d'; // Czerwony (< 15)
                 let scoreMax = '';
-                if (item.focus_eval_id) {                       // ocena Focus po przebudowie: skala 0 do maksimum z oceny (Form x2 + wejście + priorytet), progi jak progi budżetu (50 / 60 / 75% maksimum)
-                    const mx = parseFloat((item.entry_eval || {}).max_points) || 15, pc = fScore / mx * 100;
+                let scoreTitle = '';
+                if (item.focus_eval_id) {                       // ocena Focus po przebudowie: wejście (Form x2 + moment wejścia + priorytet, maks. 15) + koniec dnia (0-5) = razem z 20; bez policzonego EOD tylko część wejściowa z 15
+                    const mx = parseFloat((item.entry_eval || {}).max_points) || 15, eodMax = parseFloat((item.eod_eval || {}).max_points) || 5;
+                    const hasEodPts = item.eod_score != null && item.eod_score !== '' && !isNaN(parseFloat(item.eod_score));
+                    const entryPts = fScore, eodPts = hasEodPts ? parseFloat(item.eod_score) : 0;
+                    if (hasEodPts) fScore = entryPts + eodPts;
+                    const maxTot = hasEodPts ? mx + eodMax : mx, pc = fScore / maxTot * 100;
                     scoreColor = pc >= 75 ? '#58a6ff' : pc >= 60 ? '#0ecb81' : pc >= 50 ? '#fcd535' : '#f6465d';
-                    scoreMax = `<span style="color:var(--text-muted); font-size:0.8em;">/${String(Math.round(mx * 10) / 10).replace('.', ',')}</span>`;
+                    scoreMax = `<span style="color:var(--text-muted); font-size:0.8em;">/${String(Math.round(maxTot * 10) / 10).replace('.', ',')}</span>`;
+                    scoreTitle = 'Punkty oceny Focus #' + item.focus_eval_id + ': wejście ' + entryPts.toFixed(1) + '/' + mx + (hasEodPts ? ' + koniec dnia ' + eodPts.toFixed(1) + '/' + eodMax + ' = ' + fScore.toFixed(1) + '/' + maxTot : ' (koniec dnia jeszcze nie policzony; razem będzie z ' + (mx + eodMax) + ')');
                 } else if (fScore >= 20) {
                     scoreColor = '#58a6ff'; // Niebieski (>= 20), stara skala
                 } else if (fScore >= 15) {
                     scoreColor = '#0ecb81'; // Zielony (15 - 19.99), stara skala
                 }
 
-                const focusScoreStr = fScore > 0 ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;" title="${item.focus_eval_id ? 'Punkty oceny Focus #' + item.focus_eval_id : 'Punkty zapisane przy transakcji (starsza skala)'}">⭐ ${fScore.toFixed(1)}</span>${scoreMax}` : '<span style="color:var(--text-muted);" title="Brak zapisanych punktów (transakcja bez oceny Focus)">–</span>';
+                const focusScoreStr = fScore > 0 ? `<span style="color:${scoreColor}; font-weight:bold; font-size:1.1em;" title="${item.focus_eval_id ? scoreTitle : 'Punkty zapisane przy transakcji (starsza skala)'}">⭐ ${fScore.toFixed(1)}</span>${scoreMax}` : '<span style="color:var(--text-muted);" title="Brak zapisanych punktów (transakcja bez oceny Focus)">–</span>';
                 const last15Str = (item.last_15_min == 1) ? '<span style="color:#0ecb81; font-weight:bold;">TAK</span>' : '<span style="color:var(--text-muted);">NIE</span>';
 
                 return `<tr class="tr-child${hidden ? ' tr-hidden' : ''}" data-grp="${grp}">
@@ -6239,6 +6269,13 @@ window.Planer = (function () {
     }
     function rsChip(lab, v) { return v == null ? "" : '<span class="plx-rs ' + (v > 0.3 ? "up" : v < -0.3 ? "down" : "") + '">' + lab + " " + (v > 0 ? "+" : "") + num(v, 1) + " pp</span>"; }
     const sitLines = s => (s.lines || []).filter(l => !/^(SL ostateczny uzbrojony|SL \(jeszcze nie ostateczny\)|Siła względna)/.test(l));      // SL i siła względna mają własne bloki
+    // R/R pozycji od ceny średniej: SL najniższej zagranej strefy, TP najwyższej zagranej strefy (definicja użytkownika); p* = próg opłacalności
+    function rrAvgHtml(a) {
+        if (!a) return "";
+        const body = a.rr != null ? "<b style=\"color:" + qdRrColor(a.rr) + "\">" + num(a.rr, 2) + "</b> " + qdPStarHtml(a.rr) + " · średnia " + price(a.avg) + " → SL " + price(a.sl) + " (−" + num(a.risk_pct, 1) + "%, strefa " + a.sl_zone + ") · TP " + price(a.tp) + " (+" + num(a.reward_pct, 1) + "%, strefa " + a.tp_zone + ")"
+            : "<b>–</b> " + esc(a.note || "") + " · średnia " + price(a.avg) + (a.sl ? " · SL " + price(a.sl) : "") + (a.tp ? " · TP " + price(a.tp) : "");
+        return '<div class="plx-rravg" title="R/R liczone od ŚREDNIEJ ceny pozycji, nie od wejścia pojedynczej strefy: (TP − średnia) / (średnia − SL). SL = SL najniższej zagranej strefy, TP = TP najwyższej zagranej strefy (z Form). p* to trafność potrzebna do zera (bez dryfu i kosztów).">R/R od średniej: ' + body + "</div>";
+    }
     function sitPanel(s) {
         if (!s) return '<div class="db-help">Liczę sytuację planu…</div>';
         if (s.error || s.ok === false) return '<div class="plx-warn">Nie udało się ocenić sytuacji: ' + esc(s.error || s.headline || "") + "</div>";
@@ -6253,7 +6290,7 @@ window.Planer = (function () {
         const sl = h ? '<div class="plx-slbox ' + (h.armed ? "armed" : "") + (h.breached_now ? " hit" : "") + '"><b>SL ' + (h.armed ? "ostateczny (uzbrojony)" : "(jeszcze nie ostateczny)") + ": " + price(h.price) + "</b> · " + (h.dist_pct >= 0 ? "do SL " + num(h.dist_pct, 1) + "%" : "kurs " + num(-h.dist_pct, 1) + "% pod SL") +
             (h.vs_avg_pct != null ? " · " + num(h.vs_avg_pct, 1) + "% od średniej" : "") + (h.risk_capital_pct ? " · ≈ " + num(h.risk_capital_pct, 2) + "% kapitału" : "") + '<div class="db-help">' + esc(h.why || "") + (h.zone ? " · kotwica: strefa " + h.zone.ordinal + " (" + num(h.zone.lo, 2) + "–" + num(h.zone.hi, 2) + "), SL z: " + esc(h.source) : "") + "</div></div>" : "";
         return '<div class="plx-sitp t-' + esc(s.tone) + '"><div class="plx-sit-top">' + sitBadge(s) + ' <span class="plx-sit-h2">' + esc(s.headline) + "</span></div>" +
-            '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl +
+            '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl + rrAvgHtml(s.rr_avg) +
             (sitLines(s).length ? "<ul class=\"plx-sit-l\">" + sitLines(s).map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
             '<div class="plx-rs-row"><span class="db-help">Siła względna vs ' + esc(s.index_name || "indeks") + ":</span> " + rsChip("sesja", rs.session_pp) + rsChip("tydzień", rs.week_pp) + rsChip("miesiąc", rs.month_pp) +
             (rs.index_vs_sma50_pct != null ? ' <span class="db-help">indeks ' + (rs.index_vs_sma50_pct >= 0 ? "nad" : "pod") + " średnią 50 sesji (" + (rs.index_vs_sma50_pct > 0 ? "+" : "") + num(rs.index_vs_sma50_pct, 1) + "%)</span>" : "") + "</div>" +
@@ -7067,7 +7104,7 @@ window.Wejscie = (function () {
     }
 
     // ---------- radar ----------
-    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ok", q: "", key: "dist", dir: 1, view: "solar", sscale: "10", sel: null };       // domyślnie: widok graficzny ±10%, dostępne i częściowo dostępne
+    const rd = { rows: [], loaded: false, kind: "ALL", prio: "ALL", band: "5", zone: "in", plan: "ALL", avail: "ok", q: "", key: "dist", dir: 1, view: "solar", sscale: "10", sel: null, avg: null };       // domyślnie: widok graficzny ±10%, dostępne i częściowo dostępne
     // stan dostępności: available (sesja trwa + jest budżet), partial (sesja zamknięta, ale jest budżet), unavailable (budżet wyczerpany); brak danych z serwera (starszy backend) = nie blokujemy
     const availState = r => !r.availability ? "available" : (r.availability.state || (r.availability.available ? "available" : "unavailable"));
     const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
@@ -7089,8 +7126,18 @@ window.Wejscie = (function () {
     async function loadRadar(force) {
         const box = $("#ev-radar-body"); if (!box) return;
         if (!rd.loaded || force) box.innerHTML = '<div class="ev-empty">Ładowanie radaru…</div>';
-        try { rd.rows = (await api("/api/entry/radar")).rows || []; rd.loaded = true; syncCtl(); drawRadar(); }
+        try { rd.rows = (await api("/api/entry/radar")).rows || []; rd.loaded = true; syncCtl(); drawRadar(); loadAvg(); }
         catch (e) { box.innerHTML = '<div class="ev-empty ev-bad">Nie udało się wczytać radaru: ' + esc(e.message) + "</div>"; }
+    }
+    // R/R od ceny ŚREDNIEJ pozycji (SL najniższej zagranej strefy, TP najwyższej zagranej strefy) - dla spółek z otwartym planem; dociągane osobno (liczenie planów trwa kilka sekund)
+    async function loadAvg() {
+        try { const d = await api("/api/planner/situation"); rd.avg = {}; (d.items || []).forEach(it => { if (it.rr_avg) rd.avg[it.ticker] = it.rr_avg; }); if (rd.loaded) drawRadar(); }
+        catch (e) { rd.avg = rd.avg || {}; }
+    }
+    function avgLine(r) {
+        const a = rd.avg && rd.avg[r.ticker]; if (!a) return "";
+        const tip = "R/R od ceny średniej pozycji " + price(a.avg) + ": SL " + price(a.sl) + " (najniższa zagrana strefa " + a.sl_zone + ", " + (a.sl_source || "") + "), TP " + price(a.tp) + " (najwyższa zagrana strefa " + a.tp_zone + ")" + (a.risk_pct != null ? "; ryzyko −" + num(a.risk_pct, 1) + "%" : "") + (a.reward_pct != null ? ", zysk +" + num(a.reward_pct, 1) + "%" : "") + (a.note ? ". " + a.note : "");
+        return '<div class="fz-split" title="' + esc(tip) + '">od śr. ' + (a.rr != null ? '<b style="color:' + qdRrColor(a.rr) + '">' + num(a.rr, 1) + "</b> " + qdPStarHtml(a.rr) : "<b>–</b>") + "</div>";
     }
     const absd = r => r.nearest.distance_pct == null ? 1e9 : Math.abs(r.nearest.distance_pct);
     const SORTERS = {
@@ -7213,7 +7260,7 @@ window.Wejscie = (function () {
             cell("Punkt wejścia", price(e) + (n.entry_is_zone_mid ? '<div class="ev-muted">środek strefy</div>' : "")) +
             cell("Odległość", '<b class="' + (n.in_zone ? "ev-pos" : "") + '">' + spct(n.distance_pct) + "</b>" + (n.in_zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip">w strefie: ' + esc(zp.entry_id) + "</span>" : "")) +
             cell("Score", '<b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b>") +
-            cell("R:R", '<b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b>" + (n.sl || n.tp ? '<div class="ev-muted">SL ' + price(n.sl) + pp(n.sl) + " · TP " + price(n.tp) + pp(n.tp) + "</div>" : "")) +
+            cell("R:R", '<b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b> " + qdPStarHtml(n.rr) + avgLine(r) + (n.sl || n.tp ? '<div class="ev-muted">SL ' + price(n.sl) + pp(n.sl) + " · TP " + price(n.tp) + pp(n.tp) + "</div>" : "")) +
             cell("Dostępność", availCell(r)) + "</div>" +
             '<div class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button></div></div>';
     }
@@ -7256,7 +7303,7 @@ window.Wejscie = (function () {
                 (r.plays.filter(p => p.breakout).map(p => '<span class="ev-chip" style="' + (p.breakout.broken ? "color:var(--success);border-color:var(--success)" : "") + '" title="Poziom wybicia z powodu „Konsolidacja” (' + esc(p.entry_id) + ')">' + (p.breakout.broken ? "⚡ kurs nad poziomem wybicia " : "konsolidacja – wybicie nad ") + price(p.breakout.level) + "</span>").join(" ")) +
                 (r.plays.some(p => p.entry_type === "wybicie") ? ' <span class="ev-chip">typ: wybicie</span>' : "") + "</td>" +
                 '<td class="' + dcls + '"><b>' + spct(d) + "</b>" + (zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip" title="Kurs jest w strefie innego zagrania tej spółki">w strefie: ' + esc(zp.entry_id) + "</span>" : "") + "</td>" +
-                '<td style="color:' + qdRrColor(n.rr) + ';font-weight:700" title="R:R najbliższego zagrania. Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony">' + (n.rr != null ? num(n.rr, 1) : "–") + "</td><td>" + availCell(r) + "</td>" +
+                '<td title="R:R najbliższego zagrania liczone od jego punktu wejścia. Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony. Pod spodem p* (próg opłacalności) i, dla spółek z pozycją, R/R od ceny średniej."><b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b> " + qdPStarHtml(n.rr) + avgLine(r) + "</td><td>" + availCell(r) + "</td>" +
                 '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener" title="Otwórz w TradingView">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button>' +
                 "</td></tr>";
         });
@@ -7402,7 +7449,7 @@ window.Wejscie = (function () {
         const man = sc.entry_manual != null;
         return '<div class="plx-h">Podsumowanie</div><div class="ev-sum" style="border-left-color:' + (b.recommended_pct > 0 ? pctColor(sc.pct) : "var(--danger)") + '"><div class="ev-sum-grid">' +
             tile("Wynik z Form", num(sc.form_score, 1) + "<small>/5</small>" + (sc.form_manual ? " ✎" : ""), num(sc.form_points, 1) + " / " + num(sc.form_max_points, 0) + " pkt", qdScoreColor(sc.form_score), sc.form_manual ? "Score ustawiony ręcznie w Form (rekomendacja " + num(sc.form_score_auto, 1) + ")" : "Rekomendacja Score z Form") +
-            tile("Risk / Reward", rr != null ? num(rr, 1) : "–", loss != null ? "−" + num(loss, 1) + "% / " + (gain != null ? "+" + num(gain, 1) + "%" : "–") : "brak SL", qdRrColor(rr), "R:R = (TP − wejście) / (wejście − SL); pod spodem strata do SL i zysk do TP w % ceny wejścia") +
+            tile("Risk / Reward", rr != null ? num(rr, 1) : "–", (loss != null ? "−" + num(loss, 1) + "% / " + (gain != null ? "+" + num(gain, 1) + "%" : "–") : "brak SL") + (rr != null ? " · " + qdPStarHtml(rr) : "") + avgLine({ ticker: d.ticker || p.ticker }),  qdRrColor(rr), "R:R = (TP − wejście) / (wejście − SL); pod spodem strata do SL i zysk do TP w % ceny wejścia") +
             tile("Wynik z Radaru", (d.score == null ? "–" : Math.round(d.score) + "<small>/100</small>") + (man ? " ✎" : ""), esc(d.verdict) + " · " + num(sc.entry_points, 1) + " / " + num(sc.entry_max, 0) + " pkt", vc, man ? "Poprawione ręcznie (rekomendacja " + num(sc.entry_points_auto, 1) + " pkt)" : "Ocena momentu wejścia z warunków powyżej") +
             tile("Razem do budżetu", num(sc.points, 1) + "<small>/" + num(sc.max_points, 0) + "</small>", num(sc.pct, 0) + "%" + (sc.priority ? " · priorytet +" + num(sc.priority_bonus, 0) : ""), pctColor(sc.pct), "Punkty z Form × mnożnik + moment wejścia + priorytet") + "</div>" +
             volLine +
@@ -7571,6 +7618,8 @@ window.FormZones = (function () {
     };
     const scoreOf = e => (e.score_manual != null && e.score_manual !== "") ? Math.max(0, Math.min(5, +e.score_manual)) : scoreAuto(e);     // ręczna korekta ma pierwszeństwo przed rekomendacją
     const fmtScore = v => num(v, 1);
+    const scoreSplit = e => { const sp = qdScoreSplit((Array.isArray(e.reasons) ? e.reasons : []).map(r => ({ type: QD_LABEL_TYPE[String(r).toLowerCase()], p: reasonPoints(r, e) }))); const all = scoreAuto(e); return { ...sp, all: all, form: Math.max(0, all - sp.other) }; };      // formacje = rekomendacja − reszta
+    const splitHtml = (e, inl) => { const sp = scoreSplit(e), h = qdSplitHtml(sp, e.score_manual != null && e.score_manual !== "" ? "rekomendacja: " : ""); return inl ? h.replace('class="fz-split"', 'class="fz-split inl"') : h; };
     const scoreCol = v => qdScoreColor(v);
     const r1 = v => Math.round((+v || 0) * 10) / 10;                  // Score porównujemy tak, jak jest wyświetlany (1 miejsce po przecinku)
     const inScore = p => r1(p.score) >= S.smin - 1e-9 && r1(p.score) <= S.smax + 1e-9;
@@ -7688,7 +7737,7 @@ window.FormZones = (function () {
                 const mute = p.muted ? '<span style="color:var(--danger);font-weight:700;cursor:pointer;border-bottom:1px dashed var(--danger)" onclick="updateFormEntryField(\'' + id + '\',\'mute\',0)">🔕 Wyciszone</span>' : '<span style="color:var(--text-muted);cursor:pointer;border-bottom:1px dashed var(--text-muted)" onclick="updateFormEntryField(\'' + id + '\',\'mute\',1)">Aktywne</span>';
                 const reasons = ((Array.isArray(e.reasons) ? e.reasons : []).map(r => chip(r, e)).join("") || '<span class="ev-muted">brak</span>') + ReasonChart.analysisBadge(e);
                 return '<tr class="fz-play' + (p.muted ? " fz-muted-row" : "") + (open ? " open" : "") + '" data-fz-ptoggle="' + id + '"><td><span class="fz-chev">▸</span><a href="#" data-fz-detail="' + id + '" title="Szczegóły zagrania"><b>' + id + "</b></a>" + geoMark(e) + "</td><td>" + d + "</td><td><b>" + price(p.entry) + "</b></td><td>" + price(p.tp) + "</td><td>" + price(p.sl) + "</td><td>" + num(p.rr, 2) +
-                    '</td><td style="color:' + scoreCol(p.score) + ';font-weight:700" title="Suma jakości powodów (np. powód wypełniony w 60% = 0,6)">' + fmtScore(p.score) + '/5</td><td title="Kliknij, by zobaczyć powody tego zagrania">' + reasonSummary(e) + "</td><td>" + prio + "</td><td>" + mute + "</td>" +
+                    '</td><td style="color:' + scoreCol(p.score) + ';font-weight:700" title="Suma jakości powodów (np. powód wypełniony w 60% = 0,6)">' + fmtScore(p.score) + '/5' + splitHtml(p.e) + '</td><td title="Kliknij, by zobaczyć powody tego zagrania">' + reasonSummary(e) + "</td><td>" + prio + "</td><td>" + mute + "</td>" +
                     '<td style="white-space:nowrap"><button class="btn-edit" data-fz-detail="' + id + '" title="Szczegóły zagrania">🔍</button> <button class="btn-edit" onclick="copyFormEntry(\'' + id + '\')" title="Klonuj do nowego wpisu">📋</button> <button class="btn-edit" onclick="FormZones.openEdit(\'' + id + '\')" title="Edytuj">✏️</button> <button class="btn-edit" onclick="deleteFormEntry(\'' + id + '\')" title="Usuń">🗑️</button></td></tr>' +
                     (open ? '<tr class="fz-reasons"><td colspan="' + COLS + '">' + reasons + "</td></tr>" : "");
             }).join("") + "</tbody></table>";
@@ -7796,7 +7845,7 @@ window.FormZones = (function () {
             (zones.length ? zones.map(z => {
                 const muted = z.all.filter(p => p.muted).length;
                 return '<div class="fz-zblock" data-zk="' + esc(z.key) + '"><div class="fz-zhead" data-fz-ztoggle><span class="fz-chev">▸</span>' + arrow(z.long) + " <b>" + price(z.lo) + "–" + price(z.hi) + "</b> <span class=\"ev-muted\">" + z.all.length + " zagr." + (muted ? ", w tym " + muted + " wyciszone" : "") + '</span><button type="button" class="hp-btn" style="margin-left:auto" data-fz-zone="' + esc(z.key) + '">＋ zagranie w tej strefie</button></div>' +
-                    '<div class="fz-zbody">' + z.all.map(p => '<div class="plx-play' + (p.muted ? " fz-muted-row" : "") + '"><b>' + esc(p.e.entry_id) + "</b><span>wejście " + price(p.entry) + "</span><span>TP " + price(p.tp) + "</span><span>R:R " + num(p.rr, 2) + '</span><span style="color:' + scoreCol(p.score) + ';font-weight:700">' + fmtScore(p.score) + "/5</span>" +
+                    '<div class="fz-zbody">' + z.all.map(p => '<div class="plx-play' + (p.muted ? " fz-muted-row" : "") + '"><b>' + esc(p.e.entry_id) + "</b><span>wejście " + price(p.entry) + "</span><span>TP " + price(p.tp) + "</span><span>R:R " + num(p.rr, 2) + '</span><span style="color:' + scoreCol(p.score) + ';font-weight:700">' + fmtScore(p.score) + "/5" + splitHtml(p.e, true) + "</span>" +
                         (p.muted ? "<span>🔕 wyciszone</span>" : "") + "<span>" + (Array.isArray(p.e.reasons) ? p.e.reasons.map(r => '<span class="fz-reason">' + esc(r) + "</span>").join("") : "") + "</span></div>").join("") + "</div></div>";
             }).join("") : '<div class="ev-muted">Brak stref – to będzie pierwsza.</div>') +
             '<button type="button" class="hp-btn" data-fz-newzone style="margin-top:6px">＋ Nowa strefa</button>';
@@ -7908,7 +7957,7 @@ window.FormZones = (function () {
             '<div class="fz-nav"><button class="hp-btn" data-fz-nav="prev"' + (prev ? "" : " disabled") + ' title="Niżej (←)">◀ Niżej</button><span class="ev-muted">' + (i + 1) + " z " + items.length + '</span><button class="hp-btn" data-fz-nav="next"' + (next ? "" : " disabled") + ' title="Wyżej (→)">Wyżej ▶</button><button class="hp-btn" data-fz-dclose>✕</button></div></div>';
         h += '<div class="plx-kpis"><div class="plx-kpi"><div class="l">Wejście</div><div class="v">' + price(p.entry) + '</div><div class="s">kurs ' + price(cp) + (dist != null ? " (" + (dist > 0 ? "+" : "") + num(dist, 1) + "% od wejścia)" : "") + "</div></div>" +
             '<div class="plx-kpi"><div class="l">TP / SL</div><div class="v">' + price(p.tp) + " / " + price(p.sl) + '</div><div class="s">R:R ' + num(p.rr, 2) + "</div></div>" +
-            '<div class="plx-kpi"><div class="l">Score</div><div class="v" style="color:' + scoreCol(p.score) + '">' + fmtScore(p.score) + '/5</div><div class="s">' + (e.score_manual != null && e.score_manual !== "" ? "ręcznie; rekomendacja " + fmtScore(scoreAuto(e)) : "rekomendacja: suma jakości powodów") + (e.priority === 1 ? " · ⚡ priorytet" : "") + "</div></div>" +
+            '<div class="plx-kpi"><div class="l">Score</div><div class="v" style="color:' + scoreCol(p.score) + '">' + fmtScore(p.score) + '/5</div><div class="s">' + (e.score_manual != null && e.score_manual !== "" ? "ręcznie; rekomendacja " + fmtScore(scoreAuto(e)) : "rekomendacja: suma jakości powodów") + (e.priority === 1 ? " · ⚡ priorytet" : "") + splitHtml(e) + "</div></div>" +
             '<div class="plx-kpi"><div class="l">Status</div><div class="v" style="color:' + STCOL[p.status] + '">' + esc(p.status) + '</div><div class="s">dodano ' + (e.created_at ? new Date(e.created_at).toLocaleDateString("pl-PL") : "–") + "</div></div></div>";
         h += ReasonChart.sectionHtml(e);
         const zoneIds = new Set(((cur.z && cur.z.all) || []).map(x => x.e.entry_id).concat([e.entry_id])), slc = ((formEntries || []).find(x => zoneIds.has(x.entry_id) && x.sl_candle) || {}).sl_candle || "";
@@ -8454,7 +8503,7 @@ window.Measure = (function () {
     function rrBlock() {
         const r = rrInfo();
         if (r.na || r.bad) return '<div class="fz-rrb na"><span class="fz-slbl">R/R</span><div class="fz-rrv"><b>–</b></div><span class="fz-rrw">' + esc(r.na || r.bad) + "</span></div>";
-        return '<div class="fz-rrb" title="Risk/Reward = (TP − wejście) / (wejście − SL), dla SHORT odwrotnie. Ryzyko i zysk w % ceny wejścia (w nawiasie w jednostkach ceny). Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony."><span class="fz-slbl">R/R</span><div class="fz-rrv"><b style="color:' + rrColor(r.rr) + '">' + num(r.rr, 2) + '</b><span class="fz-rrs"><span class="rk">ryzyko −' + num(r.riskPct, 2) + '%<span class="u"> (' + num(r.risk, Math.abs(r.risk) < 1 ? 4 : 2) + ')</span></span><span class="rw">zysk +' + num(r.rewardPct, 2) + '%<span class="u"> (' + num(r.reward, Math.abs(r.reward) < 1 ? 4 : 2) + ")</span></span></span></div></div>";
+        return '<div class="fz-rrb" title="Risk/Reward = (TP − wejście) / (wejście − SL), dla SHORT odwrotnie. Ryzyko i zysk w % ceny wejścia (w nawiasie w jednostkach ceny). Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony."><span class="fz-slbl">R/R</span><div class="fz-rrv"><b style="color:' + rrColor(r.rr) + '">' + num(r.rr, 2) + '</b>' + qdPStarHtml(r.rr, "margin:0 8px;font-size:.78em") + '<span class="fz-rrs"><span class="rk">ryzyko −' + num(r.riskPct, 2) + '%<span class="u"> (' + num(r.risk, Math.abs(r.risk) < 1 ? 4 : 2) + ')</span></span><span class="rw">zysk +' + num(r.rewardPct, 2) + '%<span class="u"> (' + num(r.reward, Math.abs(r.reward) < 1 ? 4 : 2) + ")</span></span></span></div></div>";
     }
     function drawScore() {
         const box = $("#fz-scorebar"); if (!box) return;
@@ -8469,7 +8518,7 @@ window.Measure = (function () {
             return '<span class="fz-sseg"><i style="width:' + f * 100 + '%;background:' + col + '"></i>' + (g > f ? '<i class="fz-spend" style="left:' + f * 100 + '%;width:' + (g - f) * 100 + '%"></i>' : "") + "</span>"; };
         box.innerHTML = '<div class="fz-sbig"><span class="fz-slbl">Aktualny Score</span><b style="color:' + col + '">' + num(sc, 2) + '</b><small>/ 5</small></div>' + rrBlock() +
             '<div class="fz-smid"><div class="fz-sbar">' + [0, 1, 2, 3, 4].map(seg).join("") + "</div>" +
-            '<div class="fz-ssub">' + (M.added.length ? M.added.length + (M.added.length === 1 ? " powód" : M.added.length < 5 ? " powody" : " powodów") + " · w ocenie wejścia: Form ×2 = <b>" + num(sc * 2, 2) + "</b> / 10 pkt" + (raw > 5 ? " · suma " + num(raw, 1) + " (maks. 5)" : "") : "Dodaj zmierzone powody – każdy daje tyle punktów, ile wynosi jego wypełnienie (np. 80% = 0,8).") +
+            '<div class="fz-ssub">' + (M.added.length ? M.added.length + (M.added.length === 1 ? " powód" : M.added.length < 5 ? " powody" : " powodów") + " · " + qdSplitHtml(qdScoreSplit(M.added.map(d => ({ type: d.type, p: pts(d) })))).replace('class="fz-split"', 'class="fz-split inl" style="margin:0"') + " · w ocenie wejścia: Form ×2 = <b>" + num(sc * 2, 2) + "</b> / 10 pkt" + (raw > 5 ? " · suma " + num(raw, 1) + " (maks. 5)" : "") : "Dodaj zmierzone powody – każdy daje tyle punktów, ile wynosi jego wypełnienie (np. 80% = 0,8).") +
             (after != null ? ' · <span class="fz-safter">po dodaniu „' + esc(r.label) + '”: <b>' + num(after, 2) + "</b> (" + (after - sc >= 0 ? "+" : "") + num(after - sc, 2) + ")</span>" : "") + "</div>" +
             (M.added.length ? '<div class="fz-schips">' + M.added.map(d => '<span class="fz-schip' + (ended(d) ? " off" : "") + '">' + esc(d.label) + " <b>+" + num(pts(d), 2) + "</b></span>").join("") + "</div>" : "") + "</div>";
     }

@@ -145,3 +145,10 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
     - **Serwis:** przełącznik „Alerty stanów planu na Discord” (`#pw-state-alerts`, `/api/settings/plan-state-alerts`), domyślnie wyłączony.
     - **Testy:** `daychanges.live.js` (54 asercje, komputer i telefon, produkcja tylko odczyt, bez żadnego POST); `radar.e2e.js`, `evalsum.*`, `evplan.live.js`, `evchart.e2e.js`, `radar.live.js` po otwarciu Radaru przełączają na tabelę i „Wszystkie dostępności”; `radarsolar.live.js` sprawdza nowe domyślne, a potem pracuje na ±20% (przy 34 planetach na telefonie dopuszcza do 5% dotknięć etykiet).
 
+## Progi budżetu, p\*, R/R od średniej i rozbicie Score - zmiany z 2026-12-17
+- **Serwis:** pole „Krzywizna” (`#sc-curve`, 0-6, domyślnie 2) obok widełek ciągłych; progi zapisane na serwerze: 60% = 50% budżetu, 80% = 100%, poniżej 60% = 0; opis podsumowania „między widełkami wykładniczo”.
+- **Transakcje → Punkty:** razem z 20 (wejście z /15 + EOD z /5); bez policzonego EOD sama część wejściowa z /15.
+- **p\* i R/R od średniej:** `qdPStar`/`qdPStarHtml` (globalne, obok `qdRrColor`), `avgLine` w module Radaru (`rd.avg` z `/api/planner/situation`, ładowane po `/api/entry/radar`), `rrAvgHtml` w panelu Sytuacji Planera, p\* w kafelku Risk/Reward Oceny wejścia i w pasku R/R okna Nowy wpis (ukryte w pasku na telefonie). Kolor R:R w komórce Radaru jest na `<b>` (nie na `<td>`), pod nim p\* i linia „od śr.”.
+- **Rozbicie Score:** `qdScoreSplit`/`qdSplitHtml` (formacje vs reszta; punktacja bez zmian), w liście Form, szczegółach zagrania i pasku Nowy wpis.
+- **Testy:** `rrsplit.live.js` (36 asercji, komputer i telefon, produkcja tylko odczyt; blokuje `/api/form/refresh`, `/api/form/verify` to samo liczenie bez zapisu), `radar.e2e.js` 76, `radar.live.js` 14, `formrr.e2e.js` 39, `daychanges.live.js` 54; `analogs.e2e.js` na demo nie przechodzi także bez tych zmian.
+
