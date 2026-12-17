@@ -160,3 +160,8 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 - **Form → Najbliższe wejście:** sama wartość, ID zagrania w dymku komórki.
 - **Testy:** `h3reg.live.js` (36 asercji, komputer i telefon, produkcja tylko odczyt, rejestr z odpowiedzią atrapą), `daychanges.live.js` 56 (zaktualizowany pod zwinięte Podsumowanie i sam wynik w Punktach).
 
+## Okno „Nowy wpis w Form”: strefy wg Score, mniej opisów - 2026-12-17
+- **Wykres:** istniejące strefy spółki są rysowane w kolorze Score z Form (`Measure.zoneBands`, globalny `qdScoreRgb`; ten sam podział co mapa Planera: od 3,5 zielony, od 2 żółty, powyżej 0 pomarańczowy, 0 szary). Jedna strefa = jedno pasmo, kolor i etykieta „★ x,y” z najwyższego Score jej zagrań. Nowa strefa wpisu zostaje żółta, kreskowana, z etykietą „nowy wpis”.
+- **Usunięte opisy:** podtytuł „Wybierz spółkę, zobacz jej obecne strefy…” (zostaje tylko opis trybu edycji), domyślna podpowiedź SL („LONG: SL domyślnie = dół korpusu OPD…”), opis Fal Elliotta („Wystarczą pierwsze punkty: 0, 1, 2 i 3…”; przycisk „?” z objaśnieniem, jeśli istnieje, zostaje) i objaśnienie w „Powody mierzone w tym wpisie – Score x/5” (przeniesione do dymku nad Score).
+- **Test:** `newentry.live.js` (18 asercji, komputer i telefon, produkcja tylko odczyt).
+

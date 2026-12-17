@@ -842,7 +842,7 @@
         </div>
         <div class="plx-overlay" id="fz-modal">
             <div class="plx-panel">
-                <div class="plx-head"><div><div class="plx-title">Nowy wpis w Form</div><div class="plx-sub">Wybierz spółkę, zobacz jej obecne strefy i dodaj zagranie w istniejącej albo w nowej strefie.</div></div><button class="hp-btn" onclick="FormZones.closeAdd()">✕</button></div>
+                <div class="plx-head"><div><div class="plx-title">Nowy wpis w Form</div><div class="plx-sub"></div></div><button class="hp-btn" onclick="FormZones.closeAdd()">✕</button></div>
                 <div class="form-group"><label>Spółka (ticker lub nazwa)</label><input type="search" id="fz-search" placeholder="Zacznij pisać, np. NVDA albo Orlen…" autocomplete="off" oninput="FormZones.search(this.value)"></div>
                 <div id="fz-results"></div>
                 <div id="fz-chosen" style="display:none"></div>
@@ -861,7 +861,7 @@
                         <div class="ev-muted">Wskaż kotwice kliknięciem w wykres, a aplikacja sprawdzi, czy powód jest prawdziwy i czy Twoja strefa leży tam, gdzie on wskazuje. Strefy z Form i wpisywana strefa są zaznaczone na wykresie.</div>
                         <div class="plx-actions" style="margin:8px 0"><button type="button" class="hp-btn" data-ms-tf="4h" title="Wykres 4-godzinny (świece 4H z 1H, ok. 3 lata) – do dokładniejszego ustawienia kotwic; reguły liczone na świecach 4H">4H</button><button type="button" class="hp-btn ev-go" data-ms-tf="1d">1D</button><button type="button" class="hp-btn" data-ms-tf="1w">1W</button><label class="ev-muted" style="margin-left:10px;cursor:pointer" title="Punkty wskazywane na wykresie przyciągają się do knotów i brzegów korpusów świec"><input type="checkbox" id="fz-magnet" checked> 🧲 Magnes (knoty i korpusy)</label><span id="fz-chart-note" class="ev-muted"></span></div>
                         <div class="fz-pickbar" id="fz-pickbar"><button type="button" class="hp-btn" data-pick="zone">🎯 Strefa z wykresu (2 punkty)</button><button type="button" class="hp-btn" data-pick="sl">🎯 Świeca SL z wykresu</button><span id="fz-opd-btns"></span></div>
-                        <div id="fz-opd-check" class="ev-muted fz-pickmsg"></div><div id="fz-sl-check" class="ev-muted fz-pickmsg">LONG: SL domyślnie = dół korpusu OPD (wskaż inną świecę albo wpisz wartość); SHORT: góra korpusu OPS.</div>
+                        <div id="fz-opd-check" class="ev-muted fz-pickmsg"></div><div id="fz-sl-check" class="ev-muted fz-pickmsg"></div>
                         <div style="position:relative"><div class="ohlc-legend" id="fz-ohlc"></div><div id="fz-chart"></div></div>
                         <div id="fz-types" class="plx-actions" style="margin:8px 0"></div>
                         <div id="fz-editor"></div>
@@ -1644,6 +1644,8 @@
         const QD_LABEL_TYPE = { "luka (fvg)": "fvg", "luka": "gap", "potwierdzony dołek/szczyt": "swing", "zdrowy trend": "trend", "poziomy fibo": "fibo", "korekta 1:1": "one2one", "xabcd": "xabcd", "rgr": "rgr",
             "fale elliotta": "elliott", "vwap": "vwap", "volume profile": "vp", "analiza zewnętrzna": "external", "powtórzenie korekty": "correction", "konsolidacja / akumulacja": "range", "droga otwarta (zs i ops)": "path", "linia trendu": "trendline", "megafon": "megaphone" };
         // kolor Score (0-5): >= 3,5 zielony, >= 2 złoty, > 0 pomarańczowy, 0 szary - ta sama skala w edytorze powodów i na liście Form
+        // ten sam kolor jako "r,g,b" (do rysowania stref na wykresach): od 3,5 zielony, od 2 żółty, powyżej 0 pomarańczowy, 0 szary; bez Score - wg kierunku
+        function qdScoreRgb(sc, side) { return sc == null ? (side === "SHORT" ? "246,70,93" : "14,203,129") : sc >= 3.5 ? "14,203,129" : sc >= 2 ? "252,213,53" : sc > 0 ? "240,136,62" : "132,142,156"; }
         function qdScoreColor(sc) { return sc >= 3.5 ? "var(--success)" : sc >= 2 ? "var(--accent-hover)" : sc > 0 ? "#f0883e" : "var(--text-muted)"; }
         // kolor R:R w Radarze zagrań: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony (brak R:R = szary)
         function qdRrColor(rr) { return rr == null || isNaN(rr) ? "var(--text-muted)" : rr >= 4.5 ? "var(--success)" : rr >= 2.5 ? "var(--accent-hover)" : rr >= 1.5 ? "#f0883e" : "var(--danger)"; }
@@ -6570,7 +6572,7 @@ window.Planer = (function () {
     }
     // ---------- oś cen planu: strefy (zostało / % od kursu), kurs, średnia, zakupy, SL i TP ostatniej inwestycji, ostatnia zamknięta świeca ----------
     // ---------- wykres planu: świece, strefy (kolor = Score z Form), zakupy i sprzedaże, cena średnia, zdarzenia z dziennika transakcji ----------
-    const SC_RGB = (sc, side) => sc == null ? (side === "SHORT" ? "246,70,93" : "14,203,129") : sc >= 3.5 ? "14,203,129" : sc >= 2 ? "252,213,53" : sc > 0 ? "240,136,62" : "132,142,156";
+    const SC_RGB = (sc, side) => qdScoreRgb(sc, side);
     const CH = { long: "#0ecb81", short: "#f6465d", price: "#cdd6f4", avg: "#2f80ff", sl: "#f6465d", tp: "#0ecb81", buy: "#ffb454" };
     const EV_COL = { "Core": "#8b98ad", "Zwiad": "#c792ea", "Uśrednienie (Fundamenty)": "#ffcb6b", "Uśrednienie (Technika)": "#7fdbff", "Piramidowanie": "#a3e635", "Ewakuacja (Fundamenty)": "#ff5370",
         "Ewakuacja (Strach)": "#ff8a65", "Przyspieszony TP": "#82aaff", "Zrealizowany TP/SL": "#b0bac9", "Zdarzenie newsowe": "#f5d76e", "Wejście w ostatnim kwadransie": "#4dd0e1" };
@@ -7819,7 +7821,7 @@ window.FormZones = (function () {
         editId = id || null;
         const t = $("#fz-modal .plx-title"), sub = $("#fz-modal .plx-sub"), btn = $("#fz-submit");
         if (t) t.textContent = editId ? "Edycja wpisu " + editId : "Nowy wpis w Form";
-        if (sub) sub.textContent = editId ? "Zmień dowolne pola, strefę, SL i powody – zmiana spółki, zakresu albo kierunku nada wpisowi nowe ID." : "Wybierz spółkę, zobacz jej obecne strefy i dodaj zagranie w istniejącej albo w nowej strefie.";
+        if (sub) sub.textContent = editId ? "Zmień dowolne pola, strefę, SL i powody – zmiana spółki, zakresu albo kierunku nada wpisowi nowe ID." : "";
         if (btn) btn.textContent = editId ? "Zapisz zmiany wpisu" : "Zapisz Setup do Bazy";
     }
     function openEdit(id) {
@@ -8117,7 +8119,7 @@ window.Measure = (function () {
         one2one: { label: "Korekta 1:1", slots: ["A – początek wzorcowej korekty", "B – koniec wzorcowej korekty", "C – świeca, od której przykładasz drugą korektę"], need: 3, log1: true, help: "Wyznacz jedną korektę (A→B), a potem kliknij świecę C, od której ma się zacząć druga, taka sama korekta. Aplikacja przyłoży ją do C – w wersji „taka sama” (ta sama odległość w cenie) albo logarytmicznej (ten sam %) – narysuje odcinek C→D i sprawdzi, czy jej koniec D wypada w strefie wejścia (najlepiej w „pustym miejscu”, do którego cena jeszcze nie doszła)." },
         xabcd: { label: "XABCD", slots: ["X", "A", "B", "C"], need: 4, help: "Cztery punkty formacji harmonicznej (X, A, B, C) – punkt D i strefę odwrócenia (PRZ) aplikacja wyliczy z proporcji. Góra/dół świecy dobiera się automatycznie (punkt wyżej od sąsiadów = góra), możesz to zmienić przy punkcie." },
         rgr: { label: "RGR / oRGR", slots: ["Lewe ramię", "Głowa", "Prawe ramię", "Szyja – punkt 1 (opcj.)", "Szyja – punkt 2 (opcj.)"], need: 3, help: "Lewe ramię, głowa, prawe ramię (RGR = szczyty, oRGR = dołki – rozpoznam sam); linię szyi wyznaczę sam albo wskaż jej dwa punkty. Liczę zasięg (wysokość głowa–szyja od wybicia szyi, przed wybiciem – prognoza od obecnej szyi; minimalny 61,8%). Sprawdzam też świece MIĘDZY zaznaczeniami (czy głowa jest ekstremum, czy szyja nie została złamana zamknięciem) i stan formacji po wybiciu (zasięg osiągnięty, wybicie fałszywe, unieważnienie zamknięciem za głową). Formacja przeciw kierunkowi strefy (RGR przy strefie LONG, oRGR przy SHORT): oceniam, czy zasięg kończy się w Twojej strefie; strefa ZA zasięgiem to etap pośredni – liczy się reakcja świec na zasięgu (przełamanie albo odbicie). Formacja zgodna ze strefą: wejście na retescie szyi, a Twój TP porównuję z zasięgiem formacji." },
-        elliott: { label: "Fale Elliotta", slots: ["0", "1", "2", "3", "4 (opcjonalnie – wyliczę)", "5 (opcjonalnie – wyliczę)", "A", "B", "C"], need: 3, help: "Wystarczą pierwsze punkty: 0, 1, 2 i 3 (wg knotów). Kolejne aplikacja wyliczy z proporcji Elliotta: fala 4 = 23,6 / 38,2 / 50% fali 3 (bez wejścia w obszar fali 1), fala 5 = fala 1 albo 0,618 × (0→3), potem korekta A. Wybierz, którym punktem fali jest Twoja strefa – albo zostaw „sprawdź sam”, a aplikacja znajdzie wyliczony punkt, który wypada w strefie." },
+        elliott: { label: "Fale Elliotta", slots: ["0", "1", "2", "3", "4 (opcjonalnie – wyliczę)", "5 (opcjonalnie – wyliczę)", "A", "B", "C"], need: 3 },
         vwap: { label: "VWAP", slots: ["Kotwica (opcjonalnie)"], need: 0, bar: true, help: "VWAP z pasmami jak w TradingView (hlc3, odchylenie standardowe ważone wolumenem, Bands Multiplier #1 i #2). Domyślnie kotwiczony od ostatniego dołka i szczytu; możesz wskazać świecę albo wybrać kotwicę okresową (tydzień, miesiąc, kwartał, rok)." },
         vp: { label: "Volume Profile", slots: ["Początek profilu (opcjonalnie)"], need: 0, bar: true, help: "Domyślnie od początku trendu albo od kontynuacji po wyraźnej korekcie; możesz wskazać własny początek." },
         external: { label: "Analiza zewnętrzna", slots: [], need: 0, external: true, help: "Linki do analiz; kilka analiz liczy się jako jeden punkt." }
@@ -8212,11 +8214,15 @@ window.Measure = (function () {
     }
     function zoneBands() {
         const list = (typeof formEntries !== "undefined" ? formEntries : []).filter(e => e.ticker === M.ticker && e.mute != 1);   // wyciszone zagrania nie są rysowane
-        const seen = new Set(), out = [];
-        list.forEach(e => {
-            const a = parseFloat(e.start_zone), b = parseFloat(e.end_zone), lo = Math.min(a, b), hi = Math.max(a, b), long = e.direction === "DBR" || e.direction === "RBR", muted = e.mute == 1;
-            const k = lo + "|" + hi + "|" + long + "|" + muted; if (seen.has(k)) return; seen.add(k);
-            out.push({ lo: lo, hi: hi, fill: muted ? "rgba(132,142,156,0.08)" : long ? "rgba(14,203,129,0.12)" : "rgba(246,70,93,0.12)", stroke: muted ? "rgba(132,142,156,0.4)" : long ? "rgba(14,203,129,0.5)" : "rgba(246,70,93,0.5)", label: muted ? "strefa (wyciszona)" : "" });
+        const zmap = new Map(), out = [];
+        list.forEach(e => {                                // jedna strefa = jedno pasmo; kolor wg najwyższego Score z jej zagrań (jak w mapie Planera)
+            const a = parseFloat(e.start_zone), b = parseFloat(e.end_zone), lo = Math.min(a, b), hi = Math.max(a, b), long = e.direction === "DBR" || e.direction === "RBR";
+            const k = lo + "|" + hi + "|" + long, sc = window.FormZones && FormZones.scoreOf ? FormZones.scoreOf(e) : null, z = zmap.get(k);
+            if (!z) zmap.set(k, { lo: lo, hi: hi, long: long, score: sc }); else if (sc != null && (z.score == null || sc > z.score)) z.score = sc;
+        });
+        zmap.forEach(z => {
+            const rgb = qdScoreRgb(z.score, z.long ? "LONG" : "SHORT");
+            out.push({ lo: z.lo, hi: z.hi, fill: "rgba(" + rgb + ",0.14)", stroke: "rgba(" + rgb + ",0.6)", label: z.score == null ? "" : "★ " + num(z.score, 1) });
         });
         const f = formZone();
         if (f) out.push({ lo: f.lo, hi: f.hi, fill: "rgba(252,213,53,0.10)", stroke: "#fcd535", dash: true, label: "nowy wpis" });
@@ -8491,7 +8497,7 @@ window.Measure = (function () {
         const T = TYPES[M.type];
         if (!T) { box.innerHTML = '<div class="ev-muted">Wybierz typ powodu, aby go zmierzyć na wykresie.</div>'; return; }
         let h = (M.editing === M.type ? '<div class="fz-editbar">✎ Edytujesz zapisany powód „' + esc(T.label) + '”. Popraw punkty (↻ = wskaż ten punkt ponownie), kliknij „Zweryfikuj”, a potem „Zapisz zmiany powodu”. <button type="button" class="hp-btn" data-ms-editcancel>Anuluj edycję</button></div>' : "") +
-            '<div class="ev-muted" style="margin-bottom:6px">' + esc(T.help) + (window.FORM_HELP && FORM_HELP[M.type] ? ' <button type="button" class="fz-q" data-ms-help title="Objaśnienie">?</button>' : "") + "</div>" +
+            (T.help || (window.FORM_HELP && FORM_HELP[M.type]) ? '<div class="ev-muted" style="margin-bottom:6px">' + esc(T.help || "") + (window.FORM_HELP && FORM_HELP[M.type] ? ' <button type="button" class="fz-q" data-ms-help title="Objaśnienie">?</button>' : "") + "</div>" : "") +
             (M.helpOpen && window.FORM_HELP && FORM_HELP[M.type] ? '<div class="fz-help">' + FORM_HELP[M.type] + "</div>" : "");
         if (T.external) {
             h += M.items.map((it, i) => '<div class="fz-ext"><input data-ms-ext="' + i + '|url" placeholder="Link do analizy (https://…)" value="' + esc(it.url || "") + '"><input data-ms-ext="' + i + '|source" placeholder="Źródło / autor" value="' + esc(it.source || "") + '">' +
@@ -8595,7 +8601,7 @@ window.Measure = (function () {
         const box = $("#fz-added"); if (!box) return;
         const q01 = d => (d.lifecycle && (d.lifecycle.status === "zakończony" || d.lifecycle.status === "wygasły")) ? 0 : d.quality;
         const sc = M.added.reduce((s, d) => s + q01(d), 0) - overlapCut(M.added, q01);
-        box.innerHTML = M.added.length ? '<div class="ev-muted" style="margin:8px 0 4px">Powody mierzone w tym wpisie – <b>Score ' + num(Math.min(5, sc), 1) + '/5</b> (każdy powód daje tyle punktów, ile wynosi jego wypełnienie; kilka analiz zewnętrznych = jeden punkt) ' +
+        box.innerHTML = M.added.length ? '<div class="ev-muted" style="margin:8px 0 4px">Powody mierzone w tym wpisie – <b title="Każdy powód daje tyle punktów, ile wynosi jego wypełnienie; kilka analiz zewnętrznych = jeden punkt">Score ' + num(Math.min(5, sc), 1) + '/5</b> ' +
             '<button type="button" class="hp-btn" style="padding:2px 10px" data-ms-reverify title="Mierzy ponownie wszystkie powody na zapisanych punktach i ustawieniach – z aktualnymi świecami, bieżącą strefą, wejściem, TP i SL oraz najnowszą logiką aplikacji">↻ Przelicz ponownie</button>:</div>' +
             (M.reverifyNote ? '<div class="ev-note" style="margin:4px 0">' + M.reverifyNote + "</div>" : "") + M.added.map((d, i) => '<span class="fz-reason fz-v-' + d.verdict + (M.editing === d.type ? " fz-editing" : "") + '">' + esc(d.label) + " · " + Math.round(d.quality * 100) + "%" + (d.ref ? " → " + price(d.ref.value) + " (" + esc(APPLY[d.ref.applies_to] ? APPLY[d.ref.applies_to][1] : d.ref.role) + ")" : "") + ' <a href="#" data-ms-edit="' + i + '" title="Edytuj pomiar (punkty, interwał, ustawienia)">✎</a><a href="#" data-ms-rm="' + i + '" title="Usuń">✕</a></span>').join("") : "";
     }
@@ -8771,7 +8777,7 @@ window.Measure = (function () {
         M.saved = (savedNames || []).map(r => String(r).trim().toLowerCase());
         drawAdded();
     }
-    return { open: open, reset: reset, collect: collect, opdCheck: opdCheck, setAdded: setAdded, setOpd: setOpd, opdValue: opdValue, labels: () => ORDER.map(k => ({ type: k, label: TYPES[k].label })) };
+    return { open: open, reset: reset, collect: collect, opdCheck: opdCheck, zoneBands: zoneBands, setAdded: setAdded, setOpd: setOpd, opdValue: opdValue, labels: () => ORDER.map(k => ({ type: k, label: TYPES[k].label })) };
 })();
 </script>
 <script>
