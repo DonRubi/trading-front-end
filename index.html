@@ -5432,7 +5432,9 @@ window.HomePage = (function () {
     const MK_WARN = -5, MK_BAD = -10;
     const mkNum = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const mkPct = v => v == null ? "–" : fmtPct(v, 1);
-    const mkMonthCls = v => v == null ? "" : v <= MK_BAD ? "m-bad" : v <= MK_WARN ? "m-warn" : "";
+    // progi liczone na wartości widocznej na ekranie (1 miejsce po przecinku): „−5,0%” musi być żółte, także gdy surowa zmiana to −4,992%
+    const mkShown = v => Number(v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }));
+    const mkMonthCls = v => { if (v == null) return ""; const r = mkShown(v); return r <= MK_BAD ? "m-bad" : r <= MK_WARN ? "m-warn" : ""; };
     let mkItems = [];
     function drawMarkets(items) {
         mkItems = items;
