@@ -111,14 +111,30 @@
         .hp-chart-box { position: relative; height: 300px; }
         .hp-note { color: var(--text-muted); font-size: 0.78rem; margin-top: 8px; }
         .hp-mkts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-        .hp-mk { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; min-width: 0; cursor: default; }
+        .hp-mk { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; min-width: 0; cursor: pointer; transition: border-color .2s; }
+        .hp-mk:hover, .hp-mk:focus-visible { border-color: var(--accent); outline: none; }
         .hp-mk .mk-l { color: var(--text-muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .hp-mk .mk-v { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .hp-mk .mk-c { font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .hp-mk .mk-t { color: var(--text-muted); font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .hp-mk.mk-elevated { border-color: #e6c229; } .hp-mk.mk-high { border-color: #ff9800; } .hp-mk.mk-panic { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }
-        .hp-mk.mk-high .mk-v { color: #ff9800; } .hp-mk.mk-panic .mk-v { color: var(--danger); }
+        .hp-mk .mk-p { display: flex; justify-content: space-between; gap: 6px; font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 1px; }
+        .hp-mk .mk-p i { color: var(--text-muted); font-style: normal; }
+        .hp-mk .mk-v.z-elevated, .hp-mk .mk-p b.z-elevated { color: #e6c229; } .hp-mk .mk-v.z-high { color: #ff9800; } .hp-mk .mk-v.z-panic { color: var(--danger); }
+        .hp-mk .mk-v.m-warn, .hp-mk .mk-p b.m-warn { color: #e6c229; } .hp-mk .mk-v.m-bad, .hp-mk .mk-p b.m-bad { color: var(--danger); }
         .hp-mk.mk-err .mk-v { color: var(--text-muted); font-size: .85rem; }
+        .mkc-back { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 12px; }
+        .mkc-back[hidden] { display: none; }
+        .mkc-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; width: min(960px, 100%); max-height: calc(100vh - 24px); overflow: auto; padding: 14px 16px; }
+        .mkc-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .mkc-h b { font-size: 1.05rem; } .mkc-sub { color: var(--text-muted); font-size: .8rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .mkc-x { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; width: 34px; height: 34px; font-size: 1rem; cursor: pointer; flex: none; }
+        .mkc-x:hover { border-color: var(--accent); }
+        .mkc-ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
+        .mkc-seg { display: inline-flex; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 9px; padding: 2px; }
+        .mkc-seg button { background: transparent; border: 0; color: var(--text-muted); font: inherit; font-size: .8rem; padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+        .mkc-seg button.on { background: var(--accent); color: #111; font-weight: 700; }
+        #mkc-chart { width: 100%; height: 400px; }
+        @media (max-width: 720px) { #mkc-chart { height: 320px; } .mkc-card { padding: 12px; } .mkc-seg button { padding: 5px 9px; } }
         @media (max-width: 720px) { .hp-mkts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-mk .mk-v { font-size: .98rem; } }
         .hp-err { color: var(--danger); font-size: 0.85rem; padding: 8px 0; }
         .hp-table-wrap { overflow-x: auto; }
@@ -744,7 +760,12 @@
                             <div><div class="hp-lbl">Zalewarowanie portfela</div><div class="hp-hint" id="hp-h-lev">Nominał / kapitał</div></div></div>
                         <div class="hp-kpi"><div><div class="hp-lbl">Stopa zwrotu (TWR)</div><div class="hp-big" id="hp-v-roi">–</div><div class="hp-hint" id="hp-h-roi">Dziś: –</div></div></div>
                     </div>
-                    <div class="hp-mkts" id="hp-mkts" aria-label="Rynki: VIX, S&amp;P 500, Nasdaq 100, GPW, USDX"></div>
+                    <div class="hp-mkts" id="hp-mkts" aria-label="Rynki: VIX, S&amp;P 500, Nasdaq 100, WIG20, USDX"></div>
+                    <div class="mkc-back" id="mkc" hidden><div class="mkc-card" role="dialog" aria-modal="true" aria-labelledby="mkc-t">
+                        <div class="mkc-h"><div><b id="mkc-t"></b><div class="mkc-sub" id="mkc-sub"></div></div><button type="button" class="mkc-x" id="mkc-x" aria-label="Zamknij wykres">✕</button></div>
+                        <div class="mkc-ctl"><span class="mkc-seg" id="mkc-int" aria-label="Interwał"></span><span class="mkc-seg" id="mkc-rng" aria-label="Zakres"></span></div>
+                        <div id="mkc-chart"></div><div class="hp-note" id="mkc-note"></div>
+                    </div></div>
                     <div class="hp-note" id="hp-fx-note" hidden></div>
                     <div class="hp-err" id="hp-err-summary" hidden></div>
                 </div></div></div>
@@ -5404,25 +5425,93 @@ window.HomePage = (function () {
             renderPositions(d.positions, d.totals);
         } catch (e) { showErr("summary", e); showErr("positions", e); $("#hp-updated").textContent = "Brak połączenia z API"; }
     }
-    // ---------- pasek rynków: VIX, S&P 500, Nasdaq 100, GPW (WIG20), USDX ----------
-    const MK_ZONE = { normal: "", elevated: "mk-elevated", high: "mk-high", panic: "mk-panic" };
+    // ---------- pasek rynków: VIX, S&P 500, Nasdaq 100, WIG20, USDX ----------
+    // kolor czcionki wartości: VIX wg progów (> 20 żółty, > 25 pomarańczowy, > 30 czerwony); pozostałe wg zmiany w miesiącu (spadek o 5% żółty, o 10% czerwony)
+    const MK_ZONE = { elevated: "z-elevated", high: "z-high", panic: "z-panic" };
     const MK_ZONE_TXT = { normal: "", elevated: "podwyższony (powyżej 20)", high: "wysoki (powyżej 25)", panic: "panika (powyżej 30)" };
+    const MK_WARN = -5, MK_BAD = -10;
     const mkNum = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const mkPct = v => v == null ? "–" : fmtPct(v, 1);
+    const mkMonthCls = v => v == null ? "" : v <= MK_BAD ? "m-bad" : v <= MK_WARN ? "m-warn" : "";
+    let mkItems = [];
     function drawMarkets(items) {
+        mkItems = items;
         $("#hp-mkts").innerHTML = items.map(m => {
-            if (m.error || m.price == null) return '<div class="hp-mk mk-err" title="' + esc(m.hint) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v">brak danych</div></div>';
+            if (m.error || m.price == null) return '<div class="hp-mk mk-err" tabindex="0" role="button" data-mk="' + esc(m.key) + '" title="' + esc(m.hint) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v">brak danych</div></div>';
             const up = m.change_pct != null && m.change_pct >= 0, vix = m.key === "vix";
             const cls = m.change_pct == null ? "" : (vix ? (up ? "hp-down" : "hp-up") : (up ? "hp-up" : "hp-down"));         // wzrost VIX = strach, więc czerwony
             const d = m.as_of ? m.as_of.slice(8, 10) + "." + m.as_of.slice(5, 7) : "", hm = m.as_of ? m.as_of.slice(11) : "";
             const when = m.today ? hm : (m.as_of ? "zamkn. " + d : "");
-            const tip = m.hint + (m.zone && MK_ZONE_TXT[m.zone] ? " · VIX " + MK_ZONE_TXT[m.zone] : "") + (m.prev != null ? " · poprzednie zamknięcie " + mkNum(m.prev) : "") + (m.as_of ? " · notowanie " + m.as_of : "");
-            return '<div class="hp-mk ' + (MK_ZONE[m.zone] || "") + '" data-mk="' + esc(m.key) + '" title="' + esc(tip) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v">' + mkNum(m.price) + '</div>' +
-                '<div class="mk-c ' + cls + '">' + (m.change_pct == null ? "–" : fmtPct(m.change_pct)) + '</div><div class="mk-t">' + esc(when) + '</div></div>';
+            const vcls = vix ? (MK_ZONE[m.zone] || "") : mkMonthCls(m.chg_1m_pct);
+            const refd = r => r ? r.slice(8, 10) + "." + r.slice(5, 7) + "." + r.slice(0, 4) : "";
+            const tip = m.hint + (m.zone && MK_ZONE_TXT[m.zone] ? " · VIX " + MK_ZONE_TXT[m.zone] : "") + (m.prev != null ? " · poprzednie zamknięcie " + mkNum(m.prev) : "") + (m.as_of ? " · notowanie " + m.as_of : "") +
+                (m.ref_1m ? " · zmiana miesięczna od zamknięcia z " + refd(m.ref_1m) : "") + (m.ref_1y ? " · roczna od " + refd(m.ref_1y) : "") + (vix ? "" : " · wartość żółta po spadku o 5% w miesiącu, czerwona o 10%") + " · kliknij, aby zobaczyć wykres";
+            return '<div class="hp-mk" tabindex="0" role="button" data-mk="' + esc(m.key) + '" title="' + esc(tip) + '"><div class="mk-l">' + esc(m.label) + '</div><div class="mk-v ' + vcls + '">' + mkNum(m.price) + '</div>' +
+                '<div class="mk-c ' + cls + '">' + (m.change_pct == null ? "–" : fmtPct(m.change_pct)) + '</div><div class="mk-t">' + esc(when) + '</div>' +
+                '<div class="mk-p"><i>mies.</i><b class="' + (vix ? "" : mkMonthCls(m.chg_1m_pct)) + '">' + mkPct(m.chg_1m_pct) + '</b></div><div class="mk-p"><i>rok</i><b>' + mkPct(m.chg_1y_pct) + '</b></div></div>';
         }).join("");
     }
     async function loadMarkets() {
         try { const d = await api("/api/home/markets"); drawMarkets(d.items || []); }
         catch (e) { $("#hp-mkts").innerHTML = '<div class="hp-note" style="grid-column:1/-1">Rynki: brak danych (' + esc(e.message || e) + ')</div>'; }
+    }
+
+    // wykres rynku po kliknięciu kafelka: domyślnie świece 1D i zakres 1 rok
+    const MK_TF = [["1h", "1H"], ["4h", "4H"], ["1d", "1D"], ["1w", "1W"]];
+    const MK_RNG = [["1m", "1M", 30], ["3m", "3M", 91], ["6m", "6M", 183], ["1y", "1R", 365], ["5y", "5L", 1826]];
+    const mk = { key: null, tf: "1d", rng: "1y", chart: null, seq: 0, opener: null };
+    function mkSegs() {
+        $("#mkc-int").innerHTML = MK_TF.map(x => '<button type="button" data-tf="' + x[0] + '" class="' + (mk.tf === x[0] ? "on" : "") + '">' + x[1] + '</button>').join("");
+        $("#mkc-rng").innerHTML = MK_RNG.map(x => '<button type="button" data-rng="' + x[0] + '" class="' + (mk.rng === x[0] ? "on" : "") + '">' + x[1] + '</button>').join("");
+    }
+    function closeMk() {
+        $("#mkc").hidden = true; mk.seq++;
+        if (mk.chart) { try { mk.chart.remove(); } catch (e) {} mk.chart = null; }
+        document.removeEventListener("keydown", mkKey);
+        if (mk.opener && document.contains(mk.opener)) mk.opener.focus();
+    }
+    function mkKey(e) { if (e.key === "Escape") closeMk(); }
+    function openMk(key, opener) {
+        const m = mkItems.find(x => x.key === key); if (!m || m.error) return;
+        mk.key = key; mk.tf = "1d"; mk.rng = "1y"; mk.opener = opener || null;
+        $("#mkc-t").textContent = m.label + " · " + m.symbol;
+        const colored = (v, vix) => v == null ? "–" : fmtPct(v, 1);
+        $("#mkc-sub").textContent = mkNum(m.price) + (m.change_pct != null ? " · dziś " + fmtPct(m.change_pct) : "") + " · mies. " + colored(m.chg_1m_pct) + " · rok " + colored(m.chg_1y_pct);
+        $("#mkc").hidden = false; mkSegs(); document.addEventListener("keydown", mkKey); $("#mkc-x").focus();
+        drawMkChart();
+    }
+    async function drawMkChart() {
+        const my = ++mk.seq, m = mkItems.find(x => x.key === mk.key), box = $("#mkc-chart"), note = $("#mkc-note");
+        if (!m) return;
+        if (typeof LightweightCharts === "undefined") { note.textContent = "Biblioteka wykresów nie została załadowana (sprawdź połączenie z internetem)."; return; }
+        note.textContent = "Ładowanie wykresu…";
+        let j;
+        try { j = await api("/api/candles?ticker=" + encodeURIComponent(m.symbol) + "&tf=" + mk.tf + "&limit=" + (mk.tf === "1w" ? 520 : 2000)); }
+        catch (e) { if (my === mk.seq) { box.innerHTML = ""; note.textContent = "Nie udało się pobrać wykresu: " + (e.message || e); } return; }
+        if (my !== mk.seq) return;
+        const bars = (j.bars || []).filter(b => b && b.t && isFinite(b.c));
+        if (!bars.length) { box.innerHTML = ""; note.textContent = "Brak świec dla tego rynku i interwału."; return; }
+        if (mk.chart) { try { mk.chart.remove(); } catch (e) {} mk.chart = null; }
+        box.innerHTML = "";
+        const tz = j.timezone || "UTC", intra = mk.tf === "1h" || mk.tf === "4h";
+        const f2 = (ts, o) => new Intl.DateTimeFormat("pl-PL", Object.assign({ timeZone: tz }, o)).format(new Date(ts * 1000));
+        const fTime = ts => intra ? f2(ts, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) : f2(ts, { day: "2-digit", month: "2-digit", year: "numeric" });
+        const chart = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: "solid", color: "transparent" }, textColor: "#848e9c", fontSize: 11 },
+            grid: { vertLines: { color: "rgba(132,142,156,0.08)" }, horzLines: { color: "rgba(132,142,156,0.08)" } }, rightPriceScale: { borderColor: "rgba(132,142,156,0.25)", scaleMargins: { top: 0.08, bottom: 0.08 } },
+            timeScale: { borderColor: "rgba(132,142,156,0.25)", timeVisible: intra, secondsVisible: false, rightOffset: 3,
+                tickMarkFormatter: (ts, type) => type === 3 ? f2(ts, { hour: "2-digit", minute: "2-digit", hour12: false }) : type === 2 ? f2(ts, { day: "2-digit", month: "2-digit" }) : type === 1 ? f2(ts, { month: "short" }) : f2(ts, { year: "numeric" }) },
+            localization: { timeFormatter: fTime }, crosshair: { mode: 0 } });
+        mk.chart = chart;
+        const lo = Math.min.apply(null, bars.map(b => b.l)), prec = lo >= 10 ? 2 : lo >= 1 ? 3 : 4;
+        const cs = chart.addCandlestickSeries({ upColor: "#0ecb81", downColor: "#f6465d", borderUpColor: "#0ecb81", borderDownColor: "#f6465d", wickUpColor: "#0ecb81", wickDownColor: "#f6465d",
+            priceFormat: { type: "price", precision: prec, minMove: Math.pow(10, -prec) } });
+        cs.setData(bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+        if (m.key === "vix") [[20, "#e6c229"], [25, "#ff9800"], [30, "#f6465d"]].forEach(x => cs.createPriceLine({ price: x[0], color: x[1], lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: String(x[0]) }));
+        const days = (MK_RNG.find(x => x[0] === mk.rng) || MK_RNG[3])[2], last = bars[bars.length - 1].t, from = Math.max(bars[0].t, last - days * 86400);
+        try { chart.timeScale().setVisibleRange({ from: from, to: last }); } catch (e) { chart.timeScale().fitContent(); }
+        box.dataset.tf = mk.tf; box.dataset.rng = mk.rng; box.dataset.from = from; box.dataset.to = last; box.dataset.bars = bars.length; box.dataset.first = bars[0].t;      // stan wykresu (do testów i podglądu)
+        const short = bars[0].t > last - days * 86400 + 5 * 86400;
+        note.textContent = (short ? "Dostępne dane sięgają " + f2(bars[0].t, { day: "2-digit", month: "2-digit", year: "numeric" }) + " (krócej niż wybrany zakres). " : "") + "Świece " + (MK_TF.find(x => x[0] === mk.tf) || ["", mk.tf])[1] + ", strefa czasowa giełdy (" + tz + ")" + (j.source ? ", źródło: " + j.source : "") + ".";
     }
     const STALE = { db: "Cena z bazy", db_stale: "Cena nieaktualna", buy: "Brak notowania" };
     let posRows = [], posTotals = null, posSort = { key: "weight_pct", dir: "desc" };
@@ -5604,6 +5693,13 @@ window.HomePage = (function () {
             panels().forEach(p => setCollapsed(p, c)); saveState(); syncToggleAll();
         });
         $("#hp-refresh").addEventListener("click", refresh);
+        $("#hp-mkts").addEventListener("click", e => { const t = e.target.closest(".hp-mk[data-mk]"); if (t) openMk(t.dataset.mk, t); });
+        $("#hp-mkts").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest(".hp-mk[data-mk]"); if (t) { e.preventDefault(); openMk(t.dataset.mk, t); } });
+        document.body.appendChild($("#mkc"));                                                          // okno wykresu na poziomie strony (position: fixed bez wpływu panelu zwijanego)
+        $("#mkc-x").addEventListener("click", closeMk);
+        $("#mkc").addEventListener("click", e => { if (e.target === $("#mkc")) closeMk(); });
+        $("#mkc-int").addEventListener("click", e => { const b = e.target.closest("button[data-tf]"); if (!b) return; mk.tf = b.dataset.tf; mkSegs(); drawMkChart(); });
+        $("#mkc-rng").addEventListener("click", e => { const b = e.target.closest("button[data-rng]"); if (!b) return; mk.rng = b.dataset.rng; mkSegs(); drawMkChart(); });
         $("#hp-pos-head").addEventListener("click", e => {
             const th = e.target.closest("th[data-sort]"); if (!th) return;
             const key = th.dataset.sort;
