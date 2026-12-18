@@ -32,19 +32,20 @@
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; width: 100%; } .kpi-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; } .kpi-card h4 { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; } .kpi-card .value { font-size: 1.15rem; font-weight: bold; color: var(--text-main); } @media (min-width: 768px) { .kpi-card { padding: 20px; } .kpi-card .value { font-size: 1.4rem; } }
         .tabs { display: flex; gap: 10px; border-bottom: 1px solid var(--border-color); margin-bottom: 15px; overflow-x:auto; padding-bottom: 5px; -webkit-overflow-scrolling: touch; width: 100%; } .tab-btn { background: none; border: none; padding: 8px 12px; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; font-weight: bold; font-size: 0.9rem; white-space:nowrap; } .tab-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); } .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; } .tab-content.active { display: block; }
         /* ---------- szybki dostęp (telefon / tablet): dwa przyciski z trójkątami po lewej i prawej, rozwijają moduły ---------- */
-        .mnav-fab { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 120; width: 48px; height: 52px; padding: 3px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.45); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .mnav-fab { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 3100; width: 48px; height: 52px; padding: 3px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.45); cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .mnav-fab.mnav-l { left: 12px; } .mnav-fab.mnav-r { right: 12px; }
         .mnav-fab .mnav-ic { font-size: 1.3rem; line-height: 1; } .mnav-fab .mnav-tri { font-size: .6rem; line-height: 1; color: var(--accent-hover); transition: transform .2s ease; }
         .mnav-fab.has-active { border-color: var(--accent); } .mnav-fab.open { border-color: var(--accent-hover); background: var(--bg-input); } .mnav-fab.open .mnav-tri { transform: rotate(180deg); }
-        .mnav-menu { position: fixed; bottom: calc(12px + 52px + 8px + env(safe-area-inset-bottom, 0px)); z-index: 121; width: min(260px, calc(100vw - 24px)); max-height: calc(100vh - 150px); overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
+        .mnav-menu { position: fixed; bottom: calc(12px + 52px + 8px + env(safe-area-inset-bottom, 0px)); z-index: 3101; width: min(260px, calc(100vw - 24px)); max-height: calc(100vh - 150px); overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
         .mnav-menu.mnav-l { left: 12px; } .mnav-menu.mnav-r { right: 12px; }
         .mnav-menu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .16s ease, transform .16s ease; }
         .mnav-title { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); padding: 6px 10px 4px; }
         .mnav-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; background: transparent; border: 0; border-radius: 10px; color: var(--text-main); padding: 8px 10px; font-size: .95rem; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .mnav-item:active { background: var(--bg-input); } .mnav-item.active { background: rgba(252,213,53,.12); color: var(--accent-hover); font-weight: 600; }
         .mnav-item .mnav-ico { width: 24px; text-align: center; font-size: 1.1rem; }
-        #mnav-bd { position: fixed; inset: 0; z-index: 119; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
+        #mnav-bd { position: fixed; inset: 0; z-index: 3099; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
         #mnav-bd.open { opacity: 1; visibility: visible; transition: opacity .16s ease; }
+        @media (max-width: 1199px) { .plx-overlay, #sd-overlay, .mkc-back, #edit-modal, #sell-modal, #notes-modal { padding-bottom: 84px !important; } }   /* okna nie chowają treści pod stale widocznymi przyciskami */
         .brief-carousel-container { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 10px 5px 20px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; } .brief-carousel-container::-webkit-scrollbar { display: none; } .brief-card { flex: 0 0 90%; scroll-snap-align: start; background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); } @media (min-width: 768px) { .brief-card { flex: 0 0 calc(50% - 8px); padding: 20px; } } .brief-card h4 { font-size: 1.05rem; color: var(--accent); line-height: 1.3; font-weight: 600; } .brief-text { font-size: 0.9rem; line-height: 1.5; color: var(--text-main); white-space: pre-line; overflow-y: auto; max-height: 340px; padding-right: 5px; } .brief-card-footer { margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 10px; text-align: right; } .brief-link { color: var(--text-muted); font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; } .brief-link:hover { color: var(--accent-hover); }
         body.privacy-active .sensitive { filter: blur(6px); user-select: none; opacity: 0.6; transition: filter 0.3s ease; pointer-events: none; }
         #edit-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center; padding: 15px; }
@@ -194,9 +195,6 @@
         .hp-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 2px 6px; border-radius: 6px; }
         .hp-x:hover { color: var(--danger); background: rgba(246,70,93,.1); }
         .hp-panel .dashboard-grid { padding: 0; }
-        .mn-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin: 4px 0 10px; } .mn-label:not(:first-child) { margin-top: 18px; }
-        .menu-card.mn-step { position: relative; gap: 6px; }
-        @media (min-width: 1200px) { .dashboard-grid.mn-flow { grid-template-columns: repeat(5, 1fr); } .mn-flow .mn-step:not(:last-child)::after { content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 800; z-index: 1; } }
 
         @media (max-width: 640px) {
             .hp-note-form { grid-template-columns: 1fr 1fr; } .hp-note-form input:nth-child(3), .hp-note-form button { grid-column: 1 / -1; }
@@ -394,7 +392,6 @@
             #side-nav { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 0; left: 0; bottom: 0; width: 232px; background: var(--bg-card); border-right: 1px solid var(--border-color); padding: 16px 12px; z-index: 150; overflow-y: auto; box-sizing: border-box; }
             body { padding-left: 232px; padding-bottom: 24px; }
             #mnav, .mnav-fab, .mnav-menu, #mnav-bd { display: none !important; }
-            [data-hp-panel="modules"] { display: none !important; }
             #back-btn { display: none !important; }
             header #app-title span { color: var(--accent); }
             .app-module { max-width: 1960px; padding: 20px 28px; }
@@ -839,27 +836,6 @@
             </section>
 
             </aside></div>
-            <section class="hp-panel" data-hp-panel="modules">
-                <button class="hp-head" type="button" aria-expanded="true"><h2><span class="hp-dot"></span>Moduły</h2><span class="hp-peek"></span><svg class="hp-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-                <div class="hp-body"><div class="hp-inner"><div class="hp-content">
-                    <div class="mn-label">Ścieżka inwestycji</div>
-                    <div class="dashboard-grid mn-flow">
-                        <div class="menu-card mn-step" onclick="openModule('form-module', 'Form')"><span class="icon">📝</span><h3>Form</h3></div>
-                        <div class="menu-card mn-step" onclick="openModule('focuslist-module', 'Radar zagrań')"><span class="icon">👁️</span><h3>Radar zagrań</h3></div>
-                        <div class="menu-card mn-step" onclick="openModule('focus2-module', 'Focus')"><span class="icon">🎯</span><h3>Focus</h3></div>
-                        <div class="menu-card mn-step" onclick="openModule('tradeslist-module', 'Transakcje')"><span class="icon">📊</span><h3>Transakcje</h3></div>
-                        <div class="menu-card mn-step" onclick="openModule('eod-module', 'Koniec dnia (EOD)')"><span class="icon">🌙</span><h3>EOD</h3></div>
-                    </div>
-                    <div class="mn-label">Narzędzia i analiza</div>
-                    <div class="dashboard-grid">
-                        <div class="menu-card" onclick="openModule('planner-module', 'Planer')"><span class="icon">🧭</span><h3>Planer</h3></div>
-                        <div class="menu-card" onclick="openModule('dailybrief-module', 'Przegląd dnia')"><span class="icon">📰</span><h3>Przegląd dnia</h3></div>
-                        <div class="menu-card" onclick="openModule('alerthistory-module', 'Historia alertów')"><span class="icon">🔔</span><h3>Historia alertów</h3></div>
-                        <div class="menu-card" onclick="openModule('summary-module', 'Podsumowanie')"><span class="icon">📈</span><h3>Podsumowanie</h3></div>
-                        <div class="menu-card" onclick="openModule('database-module', 'Baza danych')"><span class="icon">🗄️</span><h3>Baza danych</h3></div>
-                    </div>
-                </div></div></div>
-            </section>
         </div>
     </main>
 
@@ -1554,20 +1530,20 @@
     <nav id="mnav" aria-label="Szybki dostęp do modułów">
         <div class="mnav-menu mnav-l" id="mnav-menu-l" role="menu" aria-label="Ścieżka inwestycji">
             <div class="mnav-title">Ścieżka inwestycji</div>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="form-module" onclick="openModule('form-module', 'Form')"><span class="mnav-ico">📝</span>Form</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="focuslist-module" onclick="openModule('focuslist-module', 'Radar zagrań')"><span class="mnav-ico">👁️</span>Radar zagrań</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="focus2-module" onclick="openModule('focus2-module', 'Focus')"><span class="mnav-ico">🎯</span>Focus</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="tradeslist-module" onclick="openModule('tradeslist-module', 'Transakcje')"><span class="mnav-ico">📊</span>Transakcje</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="eod-module" onclick="openModule('eod-module', 'Koniec dnia (EOD)')"><span class="mnav-ico">🌙</span>EOD</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="form-module" onclick="mnavGo('form-module', 'Form')"><span class="mnav-ico">📝</span>Form</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="focuslist-module" onclick="mnavGo('focuslist-module', 'Radar zagrań')"><span class="mnav-ico">👁️</span>Radar zagrań</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="focus2-module" onclick="mnavGo('focus2-module', 'Focus')"><span class="mnav-ico">🎯</span>Focus</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="tradeslist-module" onclick="mnavGo('tradeslist-module', 'Transakcje')"><span class="mnav-ico">📊</span>Transakcje</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="eod-module" onclick="mnavGo('eod-module', 'Koniec dnia (EOD)')"><span class="mnav-ico">🌙</span>EOD</button>
         </div>
         <button type="button" class="mnav-fab mnav-l" id="mnav-btn-l" aria-haspopup="menu" aria-expanded="false" aria-controls="mnav-menu-l" aria-label="Ścieżka inwestycji – rozwiń moduły" onclick="mnavToggle('l')"><span class="mnav-tri" aria-hidden="true">▲</span><span class="mnav-ic" aria-hidden="true">🛤️</span></button>
         <div class="mnav-menu mnav-r" id="mnav-menu-r" role="menu" aria-label="Narzędzia i analiza">
             <div class="mnav-title">Narzędzia i analiza</div>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="planner-module" onclick="openModule('planner-module', 'Planer')"><span class="mnav-ico">🧭</span>Planer</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="dailybrief-module" onclick="openModule('dailybrief-module', 'Przegląd dnia')"><span class="mnav-ico">📰</span>Przegląd dnia</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="alerthistory-module" onclick="openModule('alerthistory-module', 'Historia alertów')"><span class="mnav-ico">🔔</span>Historia alertów</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="summary-module" onclick="openModule('summary-module', 'Podsumowanie')"><span class="mnav-ico">📈</span>Podsumowanie</button>
-            <button type="button" class="mnav-item" role="menuitem" data-bn="database-module" onclick="openModule('database-module', 'Baza danych')"><span class="mnav-ico">🗄️</span>Baza danych</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="planner-module" onclick="mnavGo('planner-module', 'Planer')"><span class="mnav-ico">🧭</span>Planer</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="dailybrief-module" onclick="mnavGo('dailybrief-module', 'Przegląd dnia')"><span class="mnav-ico">📰</span>Przegląd dnia</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="alerthistory-module" onclick="mnavGo('alerthistory-module', 'Historia alertów')"><span class="mnav-ico">🔔</span>Historia alertów</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="summary-module" onclick="mnavGo('summary-module', 'Podsumowanie')"><span class="mnav-ico">📈</span>Podsumowanie</button>
+            <button type="button" class="mnav-item" role="menuitem" data-bn="database-module" onclick="mnavGo('database-module', 'Baza danych')"><span class="mnav-ico">🗄️</span>Baza danych</button>
         </div>
         <button type="button" class="mnav-fab mnav-r" id="mnav-btn-r" aria-haspopup="menu" aria-expanded="false" aria-controls="mnav-menu-r" aria-label="Narzędzia i analiza – rozwiń moduły" onclick="mnavToggle('r')"><span class="mnav-tri" aria-hidden="true">▲</span><span class="mnav-ic" aria-hidden="true">🧰</span></button>
     </nav>
@@ -1821,6 +1797,14 @@
             menu.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
             document.getElementById('mnav-bd').classList.add('open');
         }
+        function mnavCloseWindows() {                                                    // przyciski są nad oknami: przejście do modułu zamyka otwarte okno
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            document.querySelectorAll('.plx-overlay.open').forEach(o => o.classList.remove('open'));
+            ['edit-modal', 'sell-modal', 'notes-modal'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+            const mk = document.getElementById('mkc'); if (mk && !mk.hidden) mk.hidden = true;
+            document.body.style.overflow = '';
+        }
+        function mnavGo(moduleId, title) { mnavCloseWindows(); openModule(moduleId, title); }
         function mnavSync(moduleId) {
             mnavClose();
             document.querySelectorAll('.mnav-item').forEach(b => b.classList.toggle('active', !!moduleId && b.dataset.bn === moduleId));
@@ -6523,6 +6507,12 @@ window.Planer = (function () {
         const xp = v => Math.min(100, Math.max(0, (Math.log(Math.max(v, 1e-9)) - a) / (b - a) * 100));
         return { s: s, px: px, inZ: inZ, up: up, dn: dn, xp: xp, near: near, rel: v => spct((v / px - 1) * 100, 1) };
     }
+    function axisFit(root) {                                                           // po wstawieniu do DOM: etykiety nie wychodzą poza oś (układ liczy tylko szacunkową szerokość)
+        root.querySelectorAll(".plx-hax").forEach(ax => {
+            const W = ax.clientWidth; if (!W) return;
+            ax.querySelectorAll(".plx-hax-l").forEach(l => { const w = l.offsetWidth, x = l.offsetLeft; if (x + w > W) l.style.left = Math.max(W - w, 0) + "px"; else if (x < 0) l.style.left = "0px"; });
+        });
+    }
     function axisHtml(p) {
         const m = axisModel(p); if (!m) return '<span class="db-help">brak kursu</span>';
         const s = m.s, px = m.px, xp = m.xp, rgb = z => SC_RGB(z.score, z.side);
@@ -6544,7 +6534,7 @@ window.Planer = (function () {
             (cls === "plx-hax-avg" ? top : bot).push({ x: x, text: text, color: color });
         };
         lvl(s.avg_price, "plx-hax-avg", "śr.", "#2f80ff"); lvl(s.sl, "plx-hax-sl", "SL", "#f6465d"); lvl(s.tp, "plx-hax-tp", "TP", "#0ecb81");
-        const W = window.innerWidth <= 760 ? Math.max(window.innerWidth - 36, 280) : 380, lt = axisLayout(top, W), lb = axisLayout(bot, W), RH = 14, ytop = Math.max(lt.rows, 1) * RH + 12, H = ytop + 12 + Math.max(lb.rows, 1) * RH + 2;
+        const W = window.innerWidth <= 760 ? Math.max(window.innerWidth - 74, 240) : 380, lt = axisLayout(top, W), lb = axisLayout(bot, W), RH = 14, ytop = Math.max(lt.rows, 1) * RH + 12, H = ytop + 12 + Math.max(lb.rows, 1) * RH + 2;
         const lab = (it, y) => '<span class="plx-hax-l" style="left:' + it.left + "%;top:" + y + "px;color:" + it.color + '">' + esc(it.text) + "</span>";
         return '<div class="plx-hax" style="height:' + H + 'px"><div class="plx-hax-line" style="top:' + ytop + 'px"></div>' +
             bands.map(b => b.replace('style="', 'style="top:' + (ytop - 5) + 'px;')).join("") +
@@ -6608,6 +6598,7 @@ window.Planer = (function () {
                 "<td>" + budCell(p) + "</td>" +
                 '<td class="hp-r"><button class="hp-btn" type="button">Szczegóły</button></td></tr>';
         }).join("");
+        axisFit(tb);
     }
     document.addEventListener("click", e => {
         const row = e.target.closest && e.target.closest("#plx-tbody tr.plx-row");
