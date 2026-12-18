@@ -179,3 +179,8 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 - **Wykres po kliknięciu kafelka** (też Enter/spacja): okno nad stroną (`#mkc`, przeniesione do `body`), świece z `/api/candles`, domyślnie interwał 1D i zakres 1R; przyciski interwału 1H/4H/1D/1W i zakresu 1M/3M/6M/1R/5L; dla VIX linie 20/25/30; zamykanie ✕, Esc, kliknięcie w tło (fokus wraca na kafelek). Stan wykresu w `data-*` na `#mkc-chart`. Test `markets.e2e.js` (99 asercji).
 - **Historia alertów:** nowy typ „VIX (powyżej 25 / 30)” w filtrze; kolor czerwony dla „VIX > 30”, pomarańczowy dla „VIX > 25”.
 - Test: `markets.e2e.js` (demo, 36 asercji: komputer, telefon 390 i 320) i ten sam plik z `QD_KEY` na produkcji (tylko odczyt).
+
+## Przegląd dnia: Analiza + Newsroom - 2026-12-18
+- Moduł `dailybrief-module` ma dwie zakładki: **Analiza** (Techniczna: streszczenie ostatniej sesji Nasdaq 100 z heniu.blog; Fundamentalna: placeholder do czasu zbioru analiz) i **Newsroom** (Posiadane, Radar, Baza, Makro, przełącznik „pokaż szum”). Kod: `const Newsroom = (() => {...})()` na końcu `index.html`; styl `.nr-*`.
+- API: `/api/newsroom/feed?segment=&noise=`, `/api/newsroom/analysis?kind=technical`, `POST /api/newsroom/feedback {id, vote}`; archiwum starych streszczeń z `/api/blog/briefs` ładuje się po rozwinięciu. Brak tabel (HTTP 503) pokazuje instrukcję z `sql/newsroom.sql`.
+- Treści z bazy są zawsze zamieniane na tekst (`esc`), linki tylko `http(s)`; test `pw-test/newsroom.e2e.js` (81 asercji, komputer i telefon 390/320) sprawdza to także na złośliwych danych.

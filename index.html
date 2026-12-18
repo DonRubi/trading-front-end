@@ -720,6 +720,34 @@
         .sd-table tr.sd-grp:hover td { background: rgba(201,148,0,0.14); }
         .sd-table tr.sd-child td:first-child { padding-left: 20px; }
         @media (max-width: 600px) { #sd-overlay { padding: 0; } .sd-panel { border-radius: 0; min-height: 100vh; border: 0; } #sd-chart { height: 320px; } }
+        /* ---- Przegląd dnia: Analiza + Newsroom ---- */
+        .nr-sub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+        .nr-pill { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 7px 14px; font-size: .85rem; font-weight: 600; cursor: pointer; min-height: 36px; }
+        .nr-pill.active { background: rgba(201,148,0,.16); color: var(--accent-hover); border-color: var(--accent); }
+        .nr-noise { margin-left: auto; color: var(--text-muted); font-size: .8rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .nr-status { color: var(--text-muted); font-size: .78rem; margin: -4px 0 10px; line-height: 1.5; } .nr-status b { color: var(--text-main); font-weight: 600; }
+        .nr-empty { color: var(--text-muted); text-align: center; padding: 22px 10px; font-size: .9rem; line-height: 1.6; }
+        .nr-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 3px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+        .nr-card.nr-imp-f { border-left-color: var(--accent); } .nr-card.nr-imp-n { border-left-color: #5b8def; } .nr-card.nr-imp-s { border-left-color: #4b5360; opacity: .78; }
+        .nr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .nr-name { font-weight: 700; } .nr-tk { color: var(--text-muted); font-size: .78rem; } .nr-time { margin-left: auto; color: var(--text-muted); font-size: .75rem; white-space: nowrap; }
+        .nr-chip { font-size: .66rem; font-weight: 800; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+        .nr-chip.f { color: var(--accent-hover); background: rgba(201,148,0,.14); } .nr-chip.n { color: #8fb0ff; background: rgba(91,141,239,.12); } .nr-chip.s { color: #8a93a0; background: rgba(138,147,160,.1); }
+        .nr-dir { font-size: .76rem; font-weight: 600; } .nr-dir.up { color: var(--success); } .nr-dir.down { color: var(--danger); } .nr-dir.mix { color: var(--accent-hover); } .nr-dir.na { color: var(--text-muted); }
+        .nr-tweet { font-size: .95rem; line-height: 1.5; margin: 2px 0 6px; overflow-wrap: anywhere; }
+        .nr-meta { color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+        .nr-card details { margin-top: 8px; } .nr-card summary { cursor: pointer; color: var(--text-muted); font-size: .78rem; } .nr-card summary:hover { color: var(--text-main); }
+        .nr-why { font-size: .8rem; line-height: 1.55; margin-top: 6px; color: var(--text-main); } .nr-why q { color: var(--text-muted); font-style: italic; } .nr-why ul { margin: 6px 0 0 18px; color: var(--text-muted); } .nr-why a { color: var(--accent-hover); }
+        .nr-rules { color: #e0b64a; font-size: .74rem; margin-top: 4px; }
+        .nr-vote { display: flex; gap: 6px; margin-top: 8px; } .nr-vote button { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: .8rem; min-height: 30px; }
+        .nr-vote button.on { border-color: var(--accent); color: var(--accent-hover); background: rgba(201,148,0,.14); }
+        .nr-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 8px; font-size: .8rem; font-variant-numeric: tabular-nums; } .nr-nums b { font-size: .95rem; } .nr-nums .up { color: var(--success); } .nr-nums .down { color: var(--danger); }
+        .nr-sum { font-size: .92rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .nr-terms { margin: 10px 0 0 18px; font-size: .82rem; color: var(--text-muted); line-height: 1.55; } .nr-terms b { color: var(--text-main); }
+        .nr-foot { margin-top: 10px; color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; } .nr-foot a { color: var(--accent-hover); }
+        .nr-tech-card.old { opacity: .85; }
+        .nr-setup { border: 1px dashed var(--accent); border-radius: 10px; padding: 14px; font-size: .85rem; line-height: 1.6; color: var(--text-main); background: rgba(201,148,0,.06); } .nr-setup code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
+        @media (max-width: 600px) { .nr-noise { margin-left: 0; width: 100%; } .nr-time { margin-left: 0; width: 100%; } }
     </style>
 </head>
 <body>
@@ -1522,8 +1550,30 @@
     </section>
 
     <section id="dailybrief-module" class="app-module">
-        <div class="macro-header-container"><h3>Wpisy makro (przegląd dnia)</h3></div>
-        <div class="brief-carousel-container" id="dailybrief-carousel"><p style="text-align:center; padding:20px;">Ładowanie...</p></div>
+        <div class="macro-header-container"><h3>Przegląd dnia</h3></div>
+        <div class="tabs nr-main" role="tablist" aria-label="Przegląd dnia">
+            <button type="button" class="tab-btn active" role="tab" data-nr-main="analysis">Analiza</button>
+            <button type="button" class="tab-btn" role="tab" data-nr-main="newsroom">Newsroom</button>
+        </div>
+        <div id="nr-analysis" class="nr-pane">
+            <div class="nr-sub" role="tablist" aria-label="Analiza">
+                <button type="button" class="nr-pill active" role="tab" data-nr-sub="tech">Techniczna</button>
+                <button type="button" class="nr-pill" role="tab" data-nr-sub="fund">Fundamentalna</button>
+            </div>
+            <div id="nr-tech"><p class="nr-empty">Ładowanie…</p></div>
+            <div id="nr-fund" style="display:none"></div>
+        </div>
+        <div id="nr-newsroom" class="nr-pane" style="display:none">
+            <div class="nr-sub" role="tablist" aria-label="Newsroom">
+                <button type="button" class="nr-pill active" role="tab" data-nr-seg="held">Posiadane</button>
+                <button type="button" class="nr-pill" role="tab" data-nr-seg="radar">Radar</button>
+                <button type="button" class="nr-pill" role="tab" data-nr-seg="base">Baza</button>
+                <button type="button" class="nr-pill" role="tab" data-nr-seg="macro">Makro</button>
+                <label class="nr-noise"><input type="checkbox" id="nr-noise"> pokaż szum</label>
+            </div>
+            <div id="nr-status" class="nr-status"></div>
+            <div id="nr-feed"><p class="nr-empty">Ładowanie…</p></div>
+        </div>
     </section>
 
     <div id="mnav-bd" onclick="mnavClose()"></div>
@@ -1827,7 +1877,7 @@
 
             if (moduleId === 'database-module') { loadDatabase(); loadMacroData(); switchDbTab(dbTabPending || dbTab); dbTabPending = null; }
             if (moduleId === 'alerthistory-module') loadAlertHistory();
-            if (moduleId === 'dailybrief-module') loadDailyBriefs();
+            if (moduleId === 'dailybrief-module') Newsroom.open();
             if (moduleId === 'form-module') initFormModule();
             if (moduleId === 'focus-module') initFocusModule();
             if (moduleId === 'focus2-module') FocusEod.loadFocus();
@@ -4624,7 +4674,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
             } catch(e) { alert('Błąd połączenia z serwerem: ' + (e.message || e)); }
             finally { window.__selling = false; if (btn) { btn.disabled = false; btn.style.opacity = ''; } }
         }
-        async function loadDailyBriefs() { try { const response = await fetch(`${API_BASE_URL}/api/blog/briefs`); const data = await response.json(); const container = document.getElementById('dailybrief-carousel'); container.innerHTML = ''; if(Array.isArray(data)) { data.forEach(item => { container.innerHTML += `<div class="brief-card"><h4>${item.title}</h4><div class="brief-text">${item.summary}</div><div class="brief-card-footer"><a href="${item.url}" target="_blank" class="brief-link">Oryginalny wpis 🔗</a></div></div>`; }); } } catch (error) {} }
+        // loadDailyBriefs zastąpione modułem Newsroom (Przegląd dnia: Analiza + Newsroom); archiwum starych streszczeń jest w Analiza > Techniczna.
         
         async function loadServiceModule() { 
             if(allTradesData.length === 0) { try { const res = await fetch(`${API_BASE_URL}/api/trades/entries`); allTradesData = await res.json() || []; } catch(e) {} } 
@@ -9753,6 +9803,151 @@ window.Analogs = (function () {
     });
     document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "an-ticker") search(); });
     return { open: open, search: search };
+})();
+// ===================== Przegląd dnia: Analiza (Techniczna, Fundamentalna) + Newsroom (Posiadane, Radar, Baza, Makro) =====================
+// Źródło: /api/newsroom/* (backend newsroom.py). Oceny „fundament / szum / niejasne” wykonuje zaplanowane zadanie Claude według rubryki R1; tu tylko odczyt i Twoja ocena trafności (👍/👎).
+const Newsroom = (() => {
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const $ = id => document.getElementById(id);
+    const st = { main: "analysis", sub: "tech", seg: "held", noise: false };
+    const SEG = {
+        held: "Spółki z otwartymi transakcjami · przegląd codziennie rano i wieczorem",
+        radar: "Wejście z Radaru zagrań do 10% · podsumowanie tygodnia w piątek + flaga przy ruchu ≥ 5%, wolumenie lub zgłoszeniu spółki",
+        base: "Pozostałe spółki z Bazy danych · tylko przy ruchu dnia ≥ 10%",
+        macro: "S&P 500 lub WIG20 ± 2% albo VIX ± 20% w dniu"
+    };
+    const IMP = { fundament: ["FUNDAMENT", "f"], szum: ["SZUM", "s"], niejasne: ["NIEJASNE", "n"] };
+    const DIR = { pozytywny: ["▲ pozytywny", "up"], negatywny: ["▼ negatywny", "down"], mieszany: ["◆ mieszany", "mix"], nieznany: ["? kierunek nieznany", "na"] };
+    const CAT = {
+        wyniki_vs_oczekiwania: "wyniki vs oczekiwania", prognoza_zmiana: "zmiana prognozy", przejecie_fuzja_aktywa: "przejęcie, fuzja, aktywa", istotna_umowa: "istotna umowa",
+        regulacja_decyzja: "decyzja regulatora", struktura_kapitalu: "struktura kapitału", zarzad_audytor: "zarząd, audytor", spor_sadowy_kwota: "spór sądowy", operacje: "operacje",
+        upadlosc_delisting: "upadłość, delisting", rekomendacja_cel: "rekomendacja, cena docelowa", komentarz_kursu: "komentarz do kursu", ranking_lista: "ranking, lista",
+        powtorka_agregat: "powtórka", opinia: "opinia", insider_rutynowy: "insiderzy (rutyna)", sektor_bez_wplywu: "sektor bez wpływu", pr_marketing: "PR, marketing",
+        drobna_umowa: "drobna umowa", plotka: "plotka", brak_kwoty: "brak kwoty", jedno_slabe_zrodlo: "słabe źródło", niepelny_tekst: "za mało tekstu"
+    };
+    const HOR = { dni: "dni", tygodnie: "tygodnie", kwartaly: "kwartały", trwaly: "trwały" };
+    const SRC = { dokument: "📄 dokument", spolka: "🏢 komunikat spółki", media: "📰 media" };
+    const CONF = { niska: "niska", srednia: "średnia", wysoka: "wysoka" };
+    const SETUP = '<div class="nr-setup"><b>Newsroom nie jest jeszcze uruchomiony.</b><br>Uruchom raz plik <code>sql/newsroom.sql</code> w Supabase (SQL Editor). Zbieranie wiadomości ruszy samo wg harmonogramu (8:20, 17:35, 22:40), a oceny dopisuje zaplanowane zadanie Claude (instrukcja: <code>docs/NEWSROOM_ZADANIE.md</code>).</div>';
+
+    async function api(path, init) {
+        try {
+            const r = await fetch(API_BASE_URL + path, init);
+            let j = null; try { j = await r.json(); } catch (e) {}
+            return { ok: r.ok, status: r.status, json: j };
+        } catch (e) { return { ok: false, status: 0, json: null }; }
+    }
+    const when = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; };
+    const day = iso => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : esc(iso); };
+    const num = (v, d) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("pl-PL", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? esc(u) : "#";
+
+    // ---------------- Analiza > Techniczna
+    function techCard(it, first) {
+        const n = it.numbers || {};
+        const nums = (n.ndx_zamkniecie != null || n.vix_zamkniecie != null) ? '<div class="nr-nums">' +
+            (n.ndx_zamkniecie != null ? `<span>Nasdaq 100 <b>${num(n.ndx_zamkniecie, 2)}</b> <span class="${n.ndx_zmiana_pct >= 0 ? "up" : "down"}">${n.ndx_zmiana_pct >= 0 ? "+" : ""}${num(n.ndx_zmiana_pct, 2)}%</span></span>` : "") +
+            (n.vix_zamkniecie != null ? `<span>VIX <b>${num(n.vix_zamkniecie, 2)}</b> <span class="${n.vix_zmiana_pct >= 0 ? "down" : "up"}">${n.vix_zmiana_pct >= 0 ? "+" : ""}${num(n.vix_zmiana_pct, 2)}%</span></span>` : "") + "</div>" : "";
+        const head = `<div class="nr-head"><span class="nr-name">Sesja ${day(it.day)}</span>${first ? '<span class="nr-chip f">NAJNOWSZA</span>' : ""}</div>`;
+        if (it.status !== "rated" || !it.summary) {
+            return `<div class="nr-card nr-imp-n nr-tech-card">${head}${nums}<p class="nr-empty" style="padding:6px 0">⏳ Czeka na streszczenie (zadanie AI jeszcze go nie przetworzyło).</p><div class="nr-foot"><a href="${safeUrl(it.source_url)}" target="_blank" rel="noopener">Oryginalny wpis (heniu.blog) 🔗</a></div></div>`;
+        }
+        const terms = (it.terms || []).length ? '<ul class="nr-terms">' + it.terms.map(t => `<li><b>${esc(t.term)}</b> – ${esc(t.plain)}</li>`).join("") + "</ul>" : "";
+        return `<div class="nr-card nr-imp-f nr-tech-card${first ? "" : " old"}">${head}${nums}<div class="nr-sum">${esc(it.summary)}</div>${terms}` +
+            `<div class="nr-foot"><span>Streszczenie AI wpisu heniu.blog${it.model ? " · " + esc(it.model) : ""}</span><a href="${safeUrl(it.source_url)}" target="_blank" rel="noopener">Oryginalny wpis 🔗</a></div></div>`;
+    }
+    async function loadTech() {
+        const box = $("nr-tech");
+        const r = await api("/api/newsroom/analysis?kind=technical");
+        if (r.status === 503) { box.innerHTML = SETUP + archiveHtml(); bindArchive(); return; }
+        if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać analizy technicznej.</p>' + archiveHtml(); bindArchive(); return; }
+        const items = r.json.items;
+        box.innerHTML = (items.length ? items.map((it, i) => techCard(it, i === 0)).join("") : '<p class="nr-empty">Brak streszczeń. Pierwsze pojawi się po najbliższym zbieraniu (rano i wieczorem w dni robocze).</p>') + archiveHtml();
+        bindArchive();
+    }
+    function archiveHtml() { return '<details id="nr-archive" class="nr-card nr-imp-s"><summary>Archiwum starszych streszczeń (do 7.10.2026)</summary><div id="nr-archive-body" class="nr-why"></div></details>'; }
+    function bindArchive() {
+        const d = $("nr-archive");
+        if (!d) return;
+        d.addEventListener("toggle", async () => {
+            const body = $("nr-archive-body");
+            if (!d.open || body.dataset.loaded) return;
+            const r = await api("/api/blog/briefs");
+            body.dataset.loaded = "1";
+            const arr = r.ok && Array.isArray(r.json) ? r.json : [];
+            body.innerHTML = arr.length ? arr.map(b => `<div style="margin:10px 0"><b>${esc(b.title)}</b><div class="nr-sum" style="font-size:.85rem">${esc(b.summary)}</div><div class="nr-foot"><a href="${safeUrl(b.url)}" target="_blank" rel="noopener">Oryginalny wpis 🔗</a></div></div>`).join("") : "Brak archiwalnych wpisów.";
+        });
+    }
+
+    // ---------------- Analiza > Fundamentalna
+    function renderFund() {
+        $("nr-fund").innerHTML = '<div class="nr-card nr-imp-n"><div class="nr-head"><span class="nr-name">Analiza fundamentalna</span><span class="nr-chip n">W PRZYGOTOWANIU</span></div>' +
+            '<div class="nr-why" style="margin-top:0">Zacznie działać po wczytaniu Twojego zbioru analiz z ostatnich 20 miesięcy. Najpierw odtworzę z niego reguły autora i sprawdzę je na późniejszych cenach, dopiero potem włączę powiadomienia. ' +
+            'Do tego czasu zgłoszenia spółek (8-K) i ich ocenę znajdziesz w Newsroomie.</div></div>';
+    }
+
+    // ---------------- Newsroom
+    function feedCard(it) {
+        const [imp, ic] = IMP[it.impact] || ["", "n"];
+        const [dir, dc] = DIR[it.direction] || ["", "na"];
+        const tickers = (it.tickers || []).map(t => t.replace(/^[A-Z]+:/, "")).join(", ");
+        const srcs = (it.sources || []).map(s => `<li><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>(${esc(s.publisher || "")}${s.published ? ", " + when(s.published) : ""})</span></li>`).join("");
+        const rules = (it.rules || []).length ? `<div class="nr-rules">Reguły twarde obniżyły ocenę: ${it.rules.map(esc).join("; ")}</div>` : "";
+        const conf = it.text_basis === "headline" ? `${CONF[it.confidence] || ""} (z nagłówków)` : (CONF[it.confidence] || "");
+        return `<div class="nr-card nr-imp-${ic}" data-id="${it.id}"><div class="nr-head"><span class="nr-name">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${esc(tickers)}</span>` : ""}` +
+            `<span class="nr-chip ${ic}">${imp}</span>${it.impact !== "szum" ? `<span class="nr-dir ${dc}">${dir}</span>` : ""}<span class="nr-time">${when(it.published || it.collected_at)}</span></div>` +
+            (it.tweet ? `<div class="nr-tweet">${esc(it.tweet)}</div>` : `<div class="nr-tweet" style="color:var(--text-muted)">${esc(it.why || "")}</div>`) +
+            `<div class="nr-meta"><span>${esc(CAT[it.category] || it.category || "")}</span>${it.horizon && it.impact !== "szum" ? `<span>horyzont: ${esc(HOR[it.horizon] || it.horizon)}</span>` : ""}` +
+            `<span>${SRC[it.source_class] || ""}${it.n_sources > 1 ? ` · ${it.n_sources} serwisy` : ""}</span><span>pewność: ${esc(conf)}</span><span>${esc(it.trigger || "")}</span></div>` +
+            `<details><summary>Dlaczego ta ocena i źródła</summary><div class="nr-why">${esc(it.why || "")}${it.evidence ? `<br>Dowód z tekstu: <q>${esc(it.evidence)}</q>` : ""}${rules}<ul>${srcs}</ul></div></details>` +
+            `<div class="nr-vote"><button type="button" data-nr-vote="up" class="${it.feedback === "up" ? "on" : ""}" title="Ocena trafna">👍</button><button type="button" data-nr-vote="down" class="${it.feedback === "down" ? "on" : ""}" title="Ocena nietrafna">👎</button></div></div>`;
+    }
+    function filteredCount(run) {
+        const f = run && run.stats && run.stats.filtered;
+        return f ? Object.values(f).reduce((a, b) => a + (+b || 0), 0) : null;
+    }
+    async function loadFeed() {
+        const box = $("nr-feed"), stat = $("nr-status");
+        stat.textContent = "";
+        const r = await api(`/api/newsroom/feed?segment=${st.seg}&noise=${st.noise ? 1 : 0}`);
+        if (r.status === 503) { stat.innerHTML = ""; box.innerHTML = SETUP; return; }
+        if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać Newsroomu.</p>'; return; }
+        const j = r.json, run = j.last_run, fc = filteredCount(run);
+        stat.innerHTML = `${esc(SEG[st.seg])}<br>` + (j.pending ? `⏳ <b>${j.pending}</b> czeka na ocenę agenta · ` : "") +
+            (run ? `ostatnie zbieranie: ${esc(when(run.run_at))}${fc != null ? `, odfiltrowano ${fc} pozycji przed oceną` : ""}` : "jeszcze nie zbierano") + (j.hidden_noise ? ` · ukryty szum: ${j.hidden_noise}` : "") + ` · rubryka ${esc(j.rubric || "")}`;
+        box.innerHTML = j.items.length ? j.items.map(feedCard).join("") : `<p class="nr-empty">Brak istotnych wiadomości w tym segmencie${fc != null && run ? ` (przy ostatnim zbieraniu odfiltrowano ${fc} pozycji)` : ""}.${j.hidden_noise ? "<br>Ukryty szum można pokazać przełącznikiem powyżej." : ""}</p>`;
+    }
+
+    // ---------------- przełączanie
+    function show() {
+        $("nr-analysis").style.display = st.main === "analysis" ? "" : "none";
+        $("nr-newsroom").style.display = st.main === "newsroom" ? "" : "none";
+        document.querySelectorAll("[data-nr-main]").forEach(b => b.classList.toggle("active", b.dataset.nrMain === st.main));
+        document.querySelectorAll("[data-nr-sub]").forEach(b => b.classList.toggle("active", b.dataset.nrSub === st.sub));
+        document.querySelectorAll("[data-nr-seg]").forEach(b => b.classList.toggle("active", b.dataset.nrSeg === st.seg));
+        $("nr-tech").style.display = st.sub === "tech" ? "" : "none";
+        $("nr-fund").style.display = st.sub === "fund" ? "" : "none";
+    }
+    function open() {
+        show();
+        if (st.main === "analysis") { loadTech(); renderFund(); } else loadFeed();
+    }
+    document.addEventListener("click", async e => {
+        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote]") : null;
+        if (!t || !$("dailybrief-module").contains(t)) return;
+        if (t.dataset.nrMain) { st.main = t.dataset.nrMain; open(); }
+        else if (t.dataset.nrSub) { st.sub = t.dataset.nrSub; show(); }
+        else if (t.dataset.nrSeg) { st.seg = t.dataset.nrSeg; show(); loadFeed(); }
+        else if (t.dataset.nrVote) {
+            const card = t.closest(".nr-card"), id = card && +card.dataset.id;
+            if (!id) return;
+            const cur = card.querySelector(`[data-nr-vote].on`), same = cur && cur.dataset.nrVote === t.dataset.nrVote, vote = same ? null : t.dataset.nrVote;
+            const r = await api("/api/newsroom/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, vote }) });
+            if (r.ok) card.querySelectorAll("[data-nr-vote]").forEach(b => b.classList.toggle("on", b.dataset.nrVote === vote));
+        }
+    });
+    document.addEventListener("change", e => { if (e.target && e.target.id === "nr-noise") { st.noise = e.target.checked; loadFeed(); } });
+    return { open: open };
 })();
 </script>
 </body>
