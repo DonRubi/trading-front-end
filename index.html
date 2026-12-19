@@ -746,6 +746,36 @@
         .nr-terms { margin: 10px 0 0 18px; font-size: .82rem; color: var(--text-muted); line-height: 1.55; } .nr-terms b { color: var(--text-main); }
         .nr-foot { margin-top: 10px; color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; } .nr-foot a { color: var(--accent-hover); }
         .nr-tech-card.old { opacity: .85; }
+        /* Analiza > Fundamentalna */
+        .fd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .fd-head .fd-asof { color: var(--text-muted); font-size: .8rem; }
+        .fd-sum { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+        .fd-top { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-start; }
+        .fd-big { display: flex; flex-direction: column; gap: 5px; min-width: 150px; } .fd-big small { color: var(--text-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+        .fd-chip { display: inline-block; font-weight: 800; font-size: .92rem; padding: 5px 12px; border-radius: 8px; border: 1px solid currentColor; letter-spacing: .03em; }
+        .fd-chip.bull { color: var(--success); background: rgba(14,203,129,.10); } .fd-chip.bear { color: var(--danger); background: rgba(246,70,93,.10); } .fd-chip.neu { color: #c9ced6; background: rgba(138,147,160,.12); }
+        .fd-chip.gold { color: var(--accent-hover); background: rgba(201,148,0,.14); } .fd-chip.na { color: var(--text-muted); background: transparent; }
+        .fd-bar { display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: var(--bg-input); min-width: 150px; } .fd-bar i { display: block; height: 100%; } .fd-bar .b { background: var(--success); } .fd-bar .n { background: #4b5360; } .fd-bar .r { background: var(--danger); }
+        .fd-cnt { font-size: .76rem; color: var(--text-muted); } .fd-cnt b.bull { color: var(--success); } .fd-cnt b.bear { color: var(--danger); }
+        .fd-gauge { min-width: 200px; } .fd-g-track { position: relative; height: 8px; border-radius: 6px; background: linear-gradient(90deg, #5b8def, #6b7280 50%, #ff9800); margin: 8px 0 5px; }
+        .fd-g-track span { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+        .fd-g-lab { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; color: var(--text-muted); } .fd-g-lab b { color: var(--text-main); font-size: .8rem; }
+        .fd-lines { margin: 12px 0 0; padding-left: 18px; font-size: .86rem; line-height: 1.6; } .fd-lines li { margin-bottom: 4px; } .fd-lines li.warn { color: #e6c229; } .fd-lines li.ev { color: var(--text-muted); font-size: .8rem; }
+        .fd-gh { font-weight: 700; margin: 16px 2px 7px; font-size: .9rem; color: var(--text-main); }
+        .fd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-left: 3px solid var(--border-color); border-radius: 8px; margin-bottom: 6px; }
+        .fd-row.bull { border-left-color: var(--success); } .fd-row.bear { border-left-color: var(--danger); } .fd-row.dim { opacity: .72; }
+        .fd-name { font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; } .fd-val { font-size: .84rem; grid-column: 1 / -1; overflow-wrap: anywhere; } .fd-ctx { color: var(--text-muted); font-size: .76rem; grid-column: 1 / -1; line-height: 1.5; overflow-wrap: anywhere; }
+        .fd-sig { font-weight: 800; font-size: .68rem; letter-spacing: .05em; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; align-self: start; }
+        .fd-sig.bull { color: var(--success); background: rgba(14,203,129,.10); } .fd-sig.bear { color: var(--danger); background: rgba(246,70,93,.10); } .fd-sig.neu { color: #c9ced6; } .fd-sig.na { color: var(--text-muted); }
+        .fd-tag { font-size: .62rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; vertical-align: middle; }
+        .fd-tag.mode { color: var(--text-muted); border: 1px solid var(--border-color); } .fd-tag.fear1 { color: #8fb0ff; background: rgba(91,141,239,.14); } .fd-tag.fear2 { color: #fff; background: #3d6fd8; } .fd-tag.greed { color: #ff9800; background: rgba(255,152,0,.14); }
+        .fd-row details { grid-column: 1 / -1; } .fd-row summary { cursor: pointer; color: var(--text-muted); font-size: .74rem; } .fd-why { font-size: .76rem; color: var(--text-muted); line-height: 1.55; margin-top: 4px; }
+        .fd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .fd-tbl { width: 100%; border-collapse: collapse; font-size: .8rem; } .fd-tbl th, .fd-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; } .fd-tbl th { color: var(--text-muted); font-weight: 600; } .fd-tbl th:first-child, .fd-tbl td:first-child { text-align: left; }
+        .fd-up { color: var(--success); } .fd-down { color: var(--danger); }
+        .fd-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-top: 12px; } .fd-box > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
+        .fd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .fd-form input, .fd-form select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
+        .fd-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; line-height: 1.5; } .fd-msg { font-size: .8rem; margin-top: 6px; } .fd-msg.err { color: var(--danger); } .fd-msg.ok { color: var(--success); }
+        .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--border-color); font-size: .8rem; } .fd-man span:first-child { flex: 1 1 200px; }
+        @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
         .nr-setup { border: 1px dashed var(--accent); border-radius: 10px; padding: 14px; font-size: .85rem; line-height: 1.6; color: var(--text-main); background: rgba(201,148,0,.06); } .nr-setup code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
         @media (max-width: 600px) { .nr-noise { margin-left: 0; width: 100%; } .nr-time { margin-left: 0; width: 100%; } }
     </style>
@@ -9880,11 +9910,106 @@ const Newsroom = (() => {
     }
 
     // ---------------- Analiza > Fundamentalna
-    function renderFund() {
-        $("nr-fund").innerHTML = '<div class="nr-card nr-imp-n"><div class="nr-head"><span class="nr-name">Analiza fundamentalna</span><span class="nr-chip n">W PRZYGOTOWANIU</span></div>' +
-            '<div class="nr-why" style="margin-top:0">Zacznie działać po wczytaniu Twojego zbioru analiz z ostatnich 20 miesięcy. Najpierw odtworzę z niego reguły autora i sprawdzę je na późniejszych cenach, dopiero potem włączę powiadomienia. ' +
-            'Do tego czasu zgłoszenia spółek (8-K) i ich ocenę znajdziesz w Newsroomie.</div></div>';
+    // Źródło: /api/fundamental/* (backend fundamental.py). Raport liczy serwer z darmowych danych (Yahoo, AAII, FINRA, CFTC) wg jawnych reguł; tu tylko odczyt oraz wpisy ręczne z danych płatnych.
+    const FD_SIG = { byczy: ["BYCZY", "bull"], niedzwiedzi: ["NIEDŹWIEDZI", "bear"], neutralny: ["NEUTRALNY", "neu"], brak: ["BRAK DANYCH", "na"] };
+    const FD_MODE = { trend: "trend", kontrarianski: "strach / chciwość", info: "informacja" };
+    const FD_EV = { brak: "reguła autora, bez naszego testu", slaby: "słaby dowód (mała próba lub efekt z odbicia rynku)", test_nie: "nasz test nie wykazał przewagi" };
+    const FD_EDGE = { byki: ["PO STRONIE BYKÓW", "bull"], niedzwiedzie: ["PO STRONIE NIEDŹWIEDZI", "bear"], wyrownana: ["WYRÓWNANA", "neu"] };
+    const FD_OPP = { silna: ["SILNA", "bull"], wstepna: ["WSTĘPNA", "gold"], brak: ["BRAK", "na"] };
+    let fdPresets = {};
+    const fdTag = i => i.fear >= 2 ? '<span class="fd-tag fear2">EKSTREMALNY STRACH</span>' : i.fear === 1 ? '<span class="fd-tag fear1">STRACH</span>' : i.fear <= -1 ? '<span class="fd-tag greed">CHCIWOŚĆ</span>' : "";
+    const fdPct = v => v == null || isNaN(v) ? "–" : `<span class="${v >= 0 ? "fd-up" : "fd-down"}">${v >= 0 ? "+" : ""}${num(v, 1)}%</span>`;
+    function fdSummary(rep) {
+        const s = rep.summary, [el, ec] = FD_EDGE[s.edge] || ["", "neu"], [ol, oc] = FD_OPP[s.opportunity] || ["", "na"];
+        const tot = (s.bull + s.bear + s.neutral) || 1, se = s.sentiment || {};
+        const gauge = se.value == null ? '<div class="fd-big fd-gauge"><small>Indeks nastrojów (proxy)</small><span class="fd-cnt">za mało danych</span></div>' :
+            `<div class="fd-big fd-gauge"><small>Indeks nastrojów (proxy)</small><div class="fd-g-track"><span style="left:${Math.max(0, Math.min(100, se.value))}%"></span></div><div class="fd-g-lab"><span>strach</span><b>${num(se.value, 0)} / 100 · ${esc(se.label)}</b><span>chciwość</span></div></div>`;
+        const lines = (s.lines || []).map(l => `<li class="${(s.warnings || []).includes(l) ? "warn" : l.startsWith("Dowód") ? "ev" : ""}">${esc(l)}</li>`).join("");
+        return `<div class="fd-sum" id="fd-summary"><div class="fd-top">` +
+            `<div class="fd-big"><small>Przewaga</small><span class="fd-chip ${ec}">${el}</span><div class="fd-bar" title="byczych ${s.bull}, neutralnych ${s.neutral}, niedźwiedzich ${s.bear}"><i class="b" style="width:${100 * s.bull / tot}%"></i><i class="n" style="width:${100 * s.neutral / tot}%"></i><i class="r" style="width:${100 * s.bear / tot}%"></i></div>` +
+            `<span class="fd-cnt"><b class="bull">${s.bull} byczych</b> · ${s.neutral} neutralnych · <b class="bear">${s.bear} niedźwiedzich</b> (z ${s.counted} liczonych)</span></div>` +
+            `<div class="fd-big"><small>Okazja kupowania strachu</small><span class="fd-chip ${oc}">${ol}</span><span class="fd-cnt">${s.fear_n} z ${s.contra_n} mierników strachu w strefie strachu${s.fear_extreme_n ? `, ekstremalny: ${s.fear_extreme_n}` : ""}</span></div>${gauge}</div>` +
+            `<ul class="fd-lines">${lines}</ul></div>`;
     }
+    function fdRow(i) {
+        const [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
+        const dim = i.signal !== "brak" && !i.counts;
+        const note = i.stale ? "dane nieświeże, miernik nie głosuje" : dim ? "pokazany jako informacja, nie liczy się do przewagi" : "";
+        const why = `<details><summary>dlaczego taki werdykt</summary><div class="fd-why">${i.rule ? `<div><b>Reguła:</b> ${esc(i.rule)}</div>` : ""}<div><b>Dowód:</b> ${esc(FD_EV[i.ev] || i.ev)}${i.evidence ? ` · ${esc(i.evidence)}` : ""}</div>` +
+            `<div><b>Źródło:</b> ${esc(i.source || "")}${i.asof ? ` · stan na ${esc(i.asof)}` : ""}${i.score != null ? ` · wynik do indeksu nastrojów: ${num(i.score, 0)}/100` : ""}</div></div></details>`;
+        return `<div class="fd-row ${i.counts ? sc : ""}${dim || i.stale ? " dim" : ""}" data-fd-id="${esc(i.id)}"><div class="fd-name">${esc(i.name)}<span class="fd-tag mode">${esc(FD_MODE[i.mode] || i.mode)}</span>${fdTag(i)}</div><span class="fd-sig ${sc}">${sl}</span>` +
+            `<div class="fd-val">${esc(i.display || "–")}</div>${i.context ? `<div class="fd-ctx">${esc(i.context)}</div>` : ""}${note ? `<div class="fd-ctx">${esc(note)}</div>` : ""}${i.signal !== "brak" ? why : ""}</div>`;
+    }
+    function fdSectors(rows) {
+        if (!rows || !rows.length) return "";
+        const body = rows.map(r => `<tr><td>${esc(r.name)} <span style="color:var(--text-muted)">${esc(r.sym)}</span></td><td>${fdPct(r.r1)}</td><td>${fdPct(r.r5)}</td><td>${fdPct(r.r20)}</td><td>${fdPct(r.rel20)}</td><td>${r.above50 ? '<span class="fd-up">tak</span>' : '<span class="fd-down">nie</span>'}</td></tr>`).join("");
+        return `<div class="fd-gh">Sektory USA (SPDR): kierunek przepływu kapitału</div><div class="fd-box" style="margin-top:0"><div class="fd-scroll"><table class="fd-tbl" id="fd-sectors"><thead><tr><th>Sektor</th><th>1 dz.</th><th>5 sesji</th><th>20 sesji</th><th>vs S&amp;P 20</th><th>ponad 50 DMA</th></tr></thead><tbody>${body}</tbody></table></div>` +
+            '<div class="fd-hint">„vs S&amp;P 20” = nadwyżka stopy zwrotu nad S&amp;P 500 w 20 sesji (w pp). Posortowane od najsilniejszego względem rynku.</div></div>';
+    }
+    function fdHistory(h) {
+        if (!h || h.length < 1) return "";
+        const body = h.map(x => { const [el, ec] = FD_EDGE[x.edge] || ["–", "na"], [ol] = FD_OPP[x.opportunity] || ["–"]; return `<tr><td>${esc(x.asof)}</td><td><span class="fd-sig ${ec}">${el}</span></td><td>${x.bull ?? "–"} : ${x.bear ?? "–"}</td><td>${ol}</td><td>${x.sentiment == null ? "–" : num(x.sentiment, 0)}</td><td>${num(x.spx_close, 0)}</td></tr>`; }).join("");
+        return `<details class="fd-box"><summary>Historia raportów (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Sesja</th><th>Przewaga</th><th>Byki : niedźw.</th><th>Okazja strachu</th><th>Nastroje</th><th>S&amp;P 500</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+    }
+    function fdManualBox(missing) {
+        const opts = Object.entries(fdPresets).map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}</option>`).join("");
+        const sql = missing ? '<div class="nr-setup" style="margin-top:8px">Tabela odczytów ręcznych nie istnieje. Uruchom raz plik <code>sql/fundamental.sql</code> w Supabase (SQL Editor).</div>' : "";
+        return `<details class="fd-box" id="fd-manual"><summary>Odczyty ręczne z wpisów autora (dane płatne: Goldman, Morgan Stanley, BofA, CTA)</summary>${sql}` +
+            '<div class="fd-hint">Wpisz liczbę z wykresu, który autor wkleił (np. percentyl lewaru funduszy L/S). Odczyt wchodzi do raportu od razu i przestaje głosować po 21 dniach. Werdykt wynika wyłącznie z percentyla albo wartości, które podasz.</div>' +
+            `<div class="fd-form"><select id="fd-m-metric">${opts}</select><input id="fd-m-pct" type="number" step="any" min="0" max="100" placeholder="percentyl 0–100"><input id="fd-m-val" type="number" step="any" placeholder="wartość (z-score lub %)"><input id="fd-m-date" type="date"><input id="fd-m-note" type="text" maxlength="200" placeholder="notatka (opcjonalnie)"><button type="button" class="nr-pill" data-fd="add">Dodaj odczyt</button></div>` +
+            '<div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div><div id="fd-m-list"></div></details>';
+    }
+    function fdHint() {
+        const k = $("fd-m-metric") && $("fd-m-metric").value, p = fdPresets[k];
+        if ($("fd-m-hint")) $("fd-m-hint").textContent = p ? `${p.hint}. Wymagane: ${p.kind.startsWith("pct") ? "percentyl" : "wartość"}.` : "";
+    }
+    async function fdLoadManual() {
+        const r = await api("/api/fundamental/manual");
+        const box = $("fd-m-list");
+        if (!box) return;
+        const items = r.ok && r.json && Array.isArray(r.json.items) ? r.json.items : [];
+        box.innerHTML = items.length ? items.map(it => { const p = fdPresets[it.metric] || { name: it.metric }; return `<div class="fd-man"><span>${esc(p.name)}: <b>${it.percentile != null ? num(it.percentile, 0) + ". percentyl" : num(it.value, 1)}</b>${it.note ? ` · ${esc(it.note)}` : ""}</span><span>odczyt z ${esc(it.asof)}</span><button type="button" class="nr-pill" data-fd="del" data-id="${+it.id}">Usuń</button></div>`; }).join("") : '<div class="fd-hint">Brak wpisów.</div>';
+    }
+    async function loadFund() {
+        const box = $("nr-fund");
+        const r = await api("/api/fundamental/report");
+        if (r.status === 503) { box.innerHTML = SETUP; return; }
+        if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać raportu fundamentalnego.</p>'; return; }
+        const j = r.json, rep = j.report;
+        fdPresets = j.presets || {};
+        const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na sesję ${esc(day(rep.asof))} · policzono ${esc(when(rep.generated_at))}` : "Brak raportu"}</span><button type="button" class="nr-pill" data-fd="refresh">Przelicz teraz</button></div>`;
+        if (!rep) {
+            box.innerHTML = head + '<p class="nr-empty">Pierwszy raport powstanie o 22:55 w dni robocze albo po kliknięciu „Przelicz teraz”.</p>' + fdManualBox(j.manual_missing);
+        } else {
+            const groups = (j.groups || []).map(([gid, gname]) => {
+                const rows = (rep.indicators || []).filter(i => i.group === gid);
+                return rows.length ? `<div class="fd-gh">${esc(gname)}</div>${rows.map(fdRow).join("")}` : "";
+            }).join("");
+            box.innerHTML = head + fdSummary(rep) + groups + fdSectors(rep.sectors) + fdHistory(j.history) + fdManualBox(j.manual_missing) +
+                '<div class="fd-hint" style="margin-top:12px">Reguły werdyktów są jawne i pochodzą głównie z metody autora; większość nie ma jeszcze naszego testu na historii. Raport nie zmienia ocen ani budżetów i nie wysyła alertów.</div>';
+        }
+        if ($("fd-m-date")) $("fd-m-date").value = new Date().toISOString().slice(0, 10);
+        if ($("fd-m-metric")) $("fd-m-metric").addEventListener("change", fdHint);
+        fdHint();
+        fdLoadManual();
+    }
+    document.addEventListener("click", async e => {
+        const t = e.target.closest ? e.target.closest("[data-fd]") : null;
+        if (!t || !$("nr-fund") || !$("nr-fund").contains(t)) return;
+        const msg = $("fd-m-msg");
+        if (t.dataset.fd === "refresh") {
+            t.disabled = true; t.textContent = "Liczę…";
+            await api("/api/cron/fundamental-report");
+            loadFund();
+        } else if (t.dataset.fd === "add") {
+            const body = { metric: $("fd-m-metric").value, percentile: $("fd-m-pct").value, value: $("fd-m-val").value, asof: $("fd-m-date").value, note: $("fd-m-note").value };
+            const r = await api("/api/fundamental/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+            if (r.ok) { loadFund(); } else if (msg) { msg.className = "fd-msg err"; msg.textContent = (r.json && r.json.message) || "Nie udało się zapisać odczytu."; }
+        } else if (t.dataset.fd === "del") {
+            const r = await api("/api/fundamental/manual/" + (+t.dataset.id), { method: "DELETE" });
+            if (r.ok) loadFund(); else if (msg) { msg.className = "fd-msg err"; msg.textContent = "Nie udało się usunąć odczytu."; }
+        }
+    });
 
     // ---------------- Newsroom
     function feedCard(it) {
@@ -9930,7 +10055,7 @@ const Newsroom = (() => {
     }
     function open() {
         show();
-        if (st.main === "analysis") { loadTech(); renderFund(); } else loadFeed();
+        if (st.main === "analysis") { loadTech(); loadFund(); } else loadFeed();
     }
     document.addEventListener("click", async e => {
         const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote]") : null;
