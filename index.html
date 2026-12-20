@@ -746,6 +746,12 @@
         .nr-terms { margin: 10px 0 0 18px; font-size: .82rem; color: var(--text-muted); line-height: 1.55; } .nr-terms b { color: var(--text-main); }
         .nr-foot { margin-top: 10px; color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; } .nr-foot a { color: var(--accent-hover); }
         .nr-tech-card.old { opacity: .85; }
+        .nr-tp { display: flex; gap: 6px; margin: 0 0 10px; } .nr-tp .nr-pill { padding: 5px 12px; font-size: .8rem; min-height: 32px; }
+        .nr-chip.up { color: var(--success); background: rgba(14,203,129,.10); } .nr-chip.down { color: var(--danger); background: rgba(246,70,93,.10); } .nr-chip.flat { color: #c9ced6; background: rgba(138,147,160,.12); } .nr-chip.tempo { color: #8fb0ff; background: rgba(91,141,239,.12); }
+        .nr-per-head { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin: 4px 0 10px; overflow-wrap: anywhere; }
+        .nr-per-sec { margin: 12px 0 0; } .nr-per-sec h4 { margin: 0 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-hover); } .nr-per-sec p { margin: 0; font-size: .9rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .nr-per-note { font-size: .72rem; color: var(--text-muted); line-height: 1.5; margin: 0 2px 10px; }
+        .nr-gloss { margin-top: 12px; } .nr-gloss li { margin-bottom: 8px; } .nr-gloss .ex { display: block; color: var(--text-muted); font-style: italic; margin-top: 2px; }
         /* Analiza > Fundamentalna */
         .fd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .fd-head .fd-asof { color: var(--text-muted); font-size: .8rem; }
         .fd-sum { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
@@ -9839,7 +9845,7 @@ window.Analogs = (function () {
 const Newsroom = (() => {
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const $ = id => document.getElementById(id);
-    const st = { main: "analysis", sub: "tech", seg: "held", noise: false };
+    const st = { main: "analysis", sub: "tech", seg: "held", noise: false, tp: "day" };
     const SEG = {
         held: "Spółki z otwartymi transakcjami · przegląd codziennie rano i wieczorem",
         radar: "Wejście z Radaru zagrań do 10% · podsumowanie tygodnia w piątek + flaga przy ruchu ≥ 5%, wolumenie lub zgłoszeniu spółki",
@@ -9886,13 +9892,46 @@ const Newsroom = (() => {
         return `<div class="nr-card nr-imp-f nr-tech-card${first ? "" : " old"}">${head}${nums}<div class="nr-sum">${esc(it.summary)}</div>${terms}` +
             `<div class="nr-foot"><span>Streszczenie AI wpisu heniu.blog${it.model ? " · " + esc(it.model) : ""}</span><a href="${safeUrl(it.source_url)}" target="_blank" rel="noopener">Oryginalny wpis 🔗</a></div></div>`;
     }
+    const TP = { day: ["technical", "Dzień"], week: ["technical_week", "Tydzień"], month: ["technical_month", "Miesiąc"] };
+    const tpTabs = () => '<div class="nr-tp" role="tablist" aria-label="Okres">' + Object.entries(TP).map(([k, v]) => `<button type="button" class="nr-pill${st.tp === k ? " active" : ""}" role="tab" data-nr-tp="${k}">${v[1]}</button>`).join("") + "</div>";
+    function periodSections(summary) {
+        const parts = String(summary || "").split(/\n## /);
+        const head = parts.shift().replace(/^## /, "").trim();
+        return { head, secs: parts.map(p => { const i = p.indexOf("\n"); return { title: i < 0 ? p : p.slice(0, i), body: i < 0 ? "" : p.slice(i + 1).trim() }; }) };
+    }
+    function periodCard(it, first) {
+        const n = it.numbers || {}, lab = n.etykiety || {};
+        const dir = lab.kierunek === "wzrostowy" ? "up" : lab.kierunek === "spadkowy" ? "down" : "flat";
+        const chips = (lab.kierunek ? `<span class="nr-chip ${dir}" title="Kierunek liczy serwer z zamknięcia Nasdaq-100">KIERUNEK: ${esc(String(lab.kierunek).toUpperCase())}</span>` : "") +
+            (lab.tempo ? `<span class="nr-chip tempo" title="Tempo porównane z poprzednim okresem">TEMPO: ${esc(String(lab.tempo).toUpperCase())}</span>` : "");
+        const nums = '<div class="nr-nums">' + (n.ndx_zamkniecie != null ? `<span>Nasdaq 100 <b>${num(n.ndx_zamkniecie, 2)}</b> <span class="${n.ndx_zmiana_pct >= 0 ? "up" : "down"}">${n.ndx_zmiana_pct >= 0 ? "+" : ""}${num(n.ndx_zmiana_pct, 2)}%</span></span>` : "") +
+            (n.vix_zamkniecie != null ? `<span>VIX <b>${num(n.vix_zamkniecie, 2)}</b> <span class="${n.vix_zmiana_pct >= 0 ? "down" : "up"}">${n.vix_zmiana_pct >= 0 ? "+" : ""}${num(n.vix_zmiana_pct, 2)}%</span></span>` : "") +
+            (n.od_szczytu_pct != null ? `<span>od rocznego szczytu <b class="down">${num(n.od_szczytu_pct, 2)}%</b></span>` : "") + "</div>";
+        const head = `<div class="nr-head"><span class="nr-name">${esc(it.source_title || it.day)}</span>${first ? '<span class="nr-chip f">NAJNOWSZY</span>' : ""}${chips}</div>`;
+        if (it.status !== "rated" || !it.summary) {
+            return `<div class="nr-card nr-imp-n nr-tech-card">${head}${nums}<p class="nr-empty" style="padding:6px 0">⏳ Czeka na raport (zadanie AI jeszcze go nie napisało). Kierunek i tempo są już policzone z cen.</p></div>`;
+        }
+        const { head: h, secs } = periodSections(it.summary);
+        const body = secs.map(x => `<div class="nr-per-sec"><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></div>`).join("");
+        const terms = (it.terms || []).length ? `<details class="nr-gloss"><summary>Słowniczek: pojęcia z tego raportu (${it.terms.length})</summary><ul class="nr-terms">${it.terms.map(t => `<li><b>${esc(t.term)}</b> – ${esc(t.plain)}${t.example ? `<span class="ex">Przykład: ${esc(t.example)}</span>` : ""}</li>`).join("")}</ul></details>` : "";
+        return `<div class="nr-card nr-imp-f nr-tech-card${first ? "" : " old"}">${head}${nums}<div class="nr-per-head">${esc(h)}</div>${body}${terms}` +
+            `<div class="nr-foot"><span>Raport AI na podstawie wpisów heniu.blog z okresu${it.model ? " · " + esc(it.model) : ""}</span></div></div>`;
+    }
     async function loadTech() {
         const box = $("nr-tech");
+        if (st.tp !== "day") {
+            const r = await api(`/api/newsroom/analysis?kind=${TP[st.tp][0]}`);
+            if (r.status === 503) { box.innerHTML = tpTabs() + SETUP; return; }
+            if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = tpTabs() + '<p class="nr-empty">Nie udało się wczytać raportu.</p>'; return; }
+            const note = '<p class="nr-per-note">Kierunek i tempo liczy serwer z cen zamknięcia Nasdaq-100 (próg „boczny”: ±0,5% w tygodniu, ±1,5% w miesiącu; tempo to porównanie z poprzednim okresem). Tekst pisze AI prostym językiem na podstawie wpisów heniu.blog. To opis rynku, nie rekomendacja.</p>';
+            box.innerHTML = tpTabs() + note + (r.json.items.length ? r.json.items.map((it, i) => periodCard(it, i === 0)).join("") : `<p class="nr-empty">Brak raportów ${st.tp === "week" ? "tygodniowych. Pierwszy pojawi się po zakończeniu tygodnia (w piątek wieczorem)" : "miesięcznych. Pierwszy pojawi się po ostatniej sesji miesiąca"}.</p>`);
+            return;
+        }
         const r = await api("/api/newsroom/analysis?kind=technical");
-        if (r.status === 503) { box.innerHTML = SETUP + archiveHtml(); bindArchive(); return; }
-        if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać analizy technicznej.</p>' + archiveHtml(); bindArchive(); return; }
+        if (r.status === 503) { box.innerHTML = tpTabs() + SETUP + archiveHtml(); bindArchive(); return; }
+        if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = tpTabs() + '<p class="nr-empty">Nie udało się wczytać analizy technicznej.</p>' + archiveHtml(); bindArchive(); return; }
         const items = r.json.items;
-        box.innerHTML = (items.length ? items.map((it, i) => techCard(it, i === 0)).join("") : '<p class="nr-empty">Brak streszczeń. Pierwsze pojawi się po najbliższym zbieraniu (rano i wieczorem w dni robocze).</p>') + archiveHtml();
+        box.innerHTML = tpTabs() + (items.length ? items.map((it, i) => techCard(it, i === 0)).join("") : '<p class="nr-empty">Brak streszczeń. Pierwsze pojawi się po najbliższym zbieraniu (rano i wieczorem w dni robocze).</p>') + archiveHtml();
         bindArchive();
     }
     function archiveHtml() { return '<details id="nr-archive" class="nr-card nr-imp-s"><summary>Archiwum starszych streszczeń (do 7.10.2026)</summary><div id="nr-archive-body" class="nr-why"></div></details>'; }
@@ -10065,10 +10104,11 @@ const Newsroom = (() => {
         if (st.main === "analysis") { loadTech(); loadFund(); } else loadFeed();
     }
     document.addEventListener("click", async e => {
-        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote]") : null;
+        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote],[data-nr-tp]") : null;
         if (!t || !$("dailybrief-module").contains(t)) return;
         if (t.dataset.nrMain) { st.main = t.dataset.nrMain; open(); }
         else if (t.dataset.nrSub) { st.sub = t.dataset.nrSub; show(); }
+        else if (t.dataset.nrTp) { st.tp = t.dataset.nrTp; loadTech(); }
         else if (t.dataset.nrSeg) { st.seg = t.dataset.nrSeg; show(); loadFeed(); }
         else if (t.dataset.nrVote) {
             const card = t.closest(".nr-card"), id = card && +card.dataset.id;
