@@ -200,5 +200,6 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 ## Fundamentalna: panel odczytów ręcznych WYCOFANY - 2026-12-20
 - Użytkownik zrezygnował z ręcznego wpisywania płatnych odczytów autora (BofA, CTA, Goldman, Morgan Stanley, ZBT), więc z `loadFund` zniknęły `fdManualBox`, `fdHint`, `fdManRow`, `fdLoadManual`, stan `fdPresets`, obsługa „add/del” i style `.fd-form`, `.fd-msg`, `.fd-man`, `.fd-chk`, `.chip-est` (`.fd-box` i `.fd-hint` zostały: używają ich sektory i historia).
 - Kliknięcia w Fundamentalnej obsługują już tylko `data-fd=refresh` („Przelicz teraz”). Odpowiedź `/api/fundamental/report` nie ma `presets` ani `manual_missing`.
-- Test: `pw-test/fundamental.e2e.js` (78 asercji na demo): raport, sektory, historia, brak panelu odczytów ręcznych, „Przelicz teraz”; na produkcji tylko odczyt. Poprzednią wersję (P2, 114 asercji) odtworzysz z commitu `d6d4d4b`.
+- 2026-12-20: backend dodał 18. miernik „CTA (model z cen S&P 500)” (grupa dźwigni, tryb informacja); frontend renderuje go bez zmian (przyciemniony, „nie liczy się do przewagi”). Demo serwuje dla niego długą serię S&P 500.
+- Test: `pw-test/fundamental.e2e.js` (87 asercji na demo, w tym wiersz CTA): raport, sektory, historia, brak panelu odczytów ręcznych, „Przelicz teraz”; na produkcji tylko odczyt. Poprzednią wersję (P2, 114 asercji) odtworzysz z commitu `d6d4d4b`.
 
