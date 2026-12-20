@@ -781,6 +781,10 @@
         .fd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .fd-form input, .fd-form select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
         .fd-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; line-height: 1.5; } .fd-msg { font-size: .8rem; margin-top: 6px; } .fd-msg.err { color: var(--danger); } .fd-msg.ok { color: var(--success); }
         .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--border-color); font-size: .8rem; } .fd-man span:first-child { flex: 1 1 200px; }
+        .fd-man a { color: var(--accent-hover); overflow-wrap: anywhere; } .fd-man > span:first-child { overflow-wrap: anywhere; }
+        @media (max-width: 600px) { .fd-form #fd-m-src, .fd-form #fd-m-url, .fd-form #fd-m-note, .fd-form .fd-chk { grid-column: 1 / -1; } }
+        .fd-form [hidden] { display: none !important; } .fd-chk { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--text-muted); } .fd-chk input { width: auto; min-height: 0; }
+        .fd-man .chip-est { font-size: .66rem; font-weight: 800; letter-spacing: .05em; padding: 1px 7px; border-radius: 999px; border: 1px solid #e0b64a; color: #e0b64a; } .fd-man .exp { color: var(--danger); }
         @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
         .nr-setup { border: 1px dashed var(--accent); border-radius: 10px; padding: 14px; font-size: .85rem; line-height: 1.6; color: var(--text-main); background: rgba(201,148,0,.06); } .nr-setup code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
         @media (max-width: 600px) { .nr-noise { margin-left: 0; width: 100%; } .nr-time { margin-left: 0; width: 100%; } }
@@ -10000,21 +10004,40 @@ const Newsroom = (() => {
     function fdManualBox(missing) {
         const opts = Object.entries(fdPresets).map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}</option>`).join("");
         const sql = missing ? '<div class="nr-setup" style="margin-top:8px">Tabela odczytów ręcznych nie istnieje. Uruchom raz plik <code>sql/fundamental.sql</code> w Supabase (SQL Editor).</div>' : "";
-        return `<details class="fd-box" id="fd-manual"><summary>Odczyty ręczne z wpisów autora (dane płatne: Goldman, Morgan Stanley, BofA, CTA)</summary>${sql}` +
-            '<div class="fd-hint">Wpisz liczbę z wykresu, który autor wkleił (np. percentyl lewaru funduszy L/S). Odczyt wchodzi do raportu od razu i przestaje głosować po 21 dniach. Werdykt wynika wyłącznie z percentyla albo wartości, które podasz.</div>' +
-            `<div class="fd-form"><select id="fd-m-metric">${opts}</select><input id="fd-m-pct" type="number" step="any" min="0" max="100" placeholder="percentyl 0–100"><input id="fd-m-val" type="number" step="any" placeholder="wartość (z-score lub %)"><input id="fd-m-date" type="date"><input id="fd-m-note" type="text" maxlength="200" placeholder="notatka (opcjonalnie)"><button type="button" class="nr-pill" data-fd="add">Dodaj odczyt</button></div>` +
+        return `<details class="fd-box" id="fd-manual"><summary>Odczyty ręczne z wpisów autora (dane płatne: Goldman, Morgan Stanley, BofA, CTA, ZBT)</summary>${sql}<div id="fd-m-cols"></div>` +
+            '<div class="fd-hint">Wpisz liczbę dokładnie tak, jak podaje źródło (poziom, σ albo percentyl jednego horyzontu) i nazwę źródła. Nie wpisuj szacunków jako odczytów: pole „to szacunek” zapisze wpis, ale nie pozwoli mu głosować. Odczyt wchodzi do raportu od razu i po terminie ważności (zależnym od miernika) przestaje głosować.</div>' +
+            `<div class="fd-form"><select id="fd-m-metric">${opts}</select><input id="fd-m-pct" type="number" step="any" min="0" max="100" placeholder="percentyl 0–100"><input id="fd-m-val" type="number" step="any" placeholder="wartość"><input id="fd-m-date" type="date" title="data odczytu"><input id="fd-m-src" type="text" maxlength="160" placeholder="źródło (np. BofA FMS grudzień 2026)"><input id="fd-m-url" type="url" maxlength="300" placeholder="adres źródła (opcjonalnie, https://…)"><input id="fd-m-note" type="text" maxlength="200" placeholder="notatka (opcjonalnie)"><label class="fd-chk"><input id="fd-m-est" type="checkbox"> to szacunek, nie odczyt (nie głosuje)</label><button type="button" class="nr-pill" data-fd="add">Dodaj odczyt</button></div>` +
             '<div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div><div id="fd-m-list"></div></details>';
     }
+    const FD_NEED = { percentile: "percentyl 0–100", value: "wartość", date: "data uaktywnienia" };
     function fdHint() {
         const k = $("fd-m-metric") && $("fd-m-metric").value, p = fdPresets[k];
-        if ($("fd-m-hint")) $("fd-m-hint").textContent = p ? `${p.hint}. Wymagane: ${p.kind.startsWith("pct") ? "percentyl" : "wartość"}.` : "";
+        if (!p || !$("fd-m-hint")) return;
+        const need = p.need || "value", pct = $("fd-m-pct"), val = $("fd-m-val");
+        pct.hidden = need !== "percentile";
+        val.hidden = need === "date";
+        pct.placeholder = p.ph_pct || "percentyl 0–100";
+        val.placeholder = p.ph_value || "wartość";
+        if (p.min != null) { val.min = p.min; val.max = p.max; } else { val.removeAttribute("min"); val.removeAttribute("max"); }
+        $("fd-m-src").placeholder = p.source_hint || "źródło odczytu";
+        $("fd-m-date").title = need === "date" ? "data uaktywnienia sygnału" : "data odczytu";
+        $("fd-m-hint").textContent = `${p.hint}. Wymagane: ${FD_NEED[need] || need}${p.value_optional ? " (wartość w % opcjonalnie)" : ""}. Ważny ${p.max_age} dni od daty, potem przestaje głosować. Źródło: ${p.source_hint}.`;
+    }
+    function fdManRow(it) {
+        const p = fdPresets[it.metric] || { name: it.metric, need: "value" }, est = !!it.is_estimate;
+        const main = p.need === "date" ? "uaktywniony" : it.percentile != null ? `${num(it.percentile, 0)}. percentyl${p.horizon ? " " + esc(p.horizon) : ""}${it.value != null ? `, ${num(it.value, 1)}%` : ""}` : (it.value != null ? `${num(it.value, 1)} ${esc(p.unit || "")}` : "–");
+        let exp = "";
+        if (p.max_age && it.asof) { const d = new Date(it.asof + "T12:00:00"); d.setDate(d.getDate() + p.max_age); exp = d < new Date() ? `<span class="exp">po terminie ważności (od ${d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} nie głosuje)</span>` : `<span>głosuje do ${d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })}</span>`; }
+        const src = it.source ? ` · źródło: ${it.source_url && /^https?:\/\//i.test(it.source_url) ? `<a href="${esc(it.source_url)}" target="_blank" rel="noopener">${esc(it.source)}</a>` : esc(it.source)}` : "";
+        return `<div class="fd-man"><span>${esc(p.name)}: <b>${main}</b>${est ? ' <span class="chip-est">SZACUNEK</span>' : ""}${src}${it.note ? ` · ${esc(it.note)}` : ""}</span><span>odczyt z ${esc(it.asof)}</span>${est ? "<span>nie głosuje</span>" : exp}<button type="button" class="nr-pill" data-fd="del" data-id="${+it.id}">Usuń</button></div>`;
     }
     async function fdLoadManual() {
         const r = await api("/api/fundamental/manual");
         const box = $("fd-m-list");
         if (!box) return;
         const items = r.ok && r.json && Array.isArray(r.json.items) ? r.json.items : [];
-        box.innerHTML = items.length ? items.map(it => { const p = fdPresets[it.metric] || { name: it.metric }; return `<div class="fd-man"><span>${esc(p.name)}: <b>${it.percentile != null ? num(it.percentile, 0) + ". percentyl" : num(it.value, 1)}</b>${it.note ? ` · ${esc(it.note)}` : ""}</span><span>odczyt z ${esc(it.asof)}</span><button type="button" class="nr-pill" data-fd="del" data-id="${+it.id}">Usuń</button></div>`; }).join("") : '<div class="fd-hint">Brak wpisów.</div>';
+        if ($("fd-m-cols")) $("fd-m-cols").innerHTML = r.ok && r.json && r.json.columns_missing ? '<div class="nr-setup" style="margin-top:8px">Brakuje nowych kolumn (źródło, szacunek). Uruchom ponownie plik <code>sql/fundamental.sql</code> w Supabase (SQL Editor); jest bezpieczny do ponownego uruchomienia.</div>' : "";
+        box.innerHTML = items.length ? items.map(fdManRow).join("") : '<div class="fd-hint">Brak wpisów.</div>';
     }
     async function loadFund() {
         const box = $("nr-fund");
@@ -10048,7 +10071,7 @@ const Newsroom = (() => {
             await api("/api/cron/fundamental-report");
             loadFund();
         } else if (t.dataset.fd === "add") {
-            const body = { metric: $("fd-m-metric").value, percentile: $("fd-m-pct").value, value: $("fd-m-val").value, asof: $("fd-m-date").value, note: $("fd-m-note").value };
+            const body = { metric: $("fd-m-metric").value, percentile: $("fd-m-pct").hidden ? "" : $("fd-m-pct").value, value: $("fd-m-val").hidden ? "" : $("fd-m-val").value, asof: $("fd-m-date").value, note: $("fd-m-note").value, source: $("fd-m-src").value, source_url: $("fd-m-url").value, is_estimate: $("fd-m-est").checked };
             const r = await api("/api/fundamental/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
             if (r.ok) { loadFund(); } else if (msg) { msg.className = "fd-msg err"; msg.textContent = (r.json && r.json.message) || "Nie udało się zapisać odczytu."; }
         } else if (t.dataset.fd === "del") {
