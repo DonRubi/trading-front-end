@@ -782,6 +782,13 @@
         .fd-up { color: var(--success); } .fd-down { color: var(--danger); }
         .fd-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-top: 12px; } .fd-box > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .fd-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; line-height: 1.5; } 
+        .fs-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+        .fs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .fs-title { font-weight: 700; font-size: .92rem; }
+        .fs-chip { font-size: .7rem; font-weight: 700; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 999px; padding: 2px 8px; } .fs-chip.up { color: var(--success); border-color: currentColor; } .fs-chip.down { color: var(--danger); border-color: currentColor; }
+        .fs-sub { color: var(--text-muted); font-size: .76rem; margin-top: 3px; line-height: 1.5; } .fs-ev { font-size: .82rem; margin-top: 8px; } .fs-ev b.up, .fs-t .up { color: var(--success); } .fs-ev b.down, .fs-t .down { color: var(--danger); }
+        .fs-t { width: 100%; max-width: 620px; border-collapse: collapse; margin-top: 6px; font-size: .8rem; table-layout: fixed; } .fs-t th, .fs-t td { text-align: right; padding: 4px 3px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        .fs-t th { color: var(--text-muted); font-weight: 600; font-size: .72rem; } .fs-t th:first-child, .fs-t td:first-child { text-align: left; width: 17%; } .fs-t small { display: block; color: var(--text-muted); font-size: .68rem; } .fs-t .fs-dim { color: var(--text-muted); }
+        @media (max-width: 420px) { .fs-t { font-size: .72rem; } .fs-t th { font-size: .66rem; } .fs-card { padding: 10px; } }
         .fd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .fd-form input, .fd-form select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
         .fd-form [hidden] { display: none !important; } .fd-form #fd-m-note { grid-column: span 2; } @media (max-width: 600px) { .fd-form #fd-m-note { grid-column: 1 / -1; } }
         .fd-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .fd-sg { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 36px; }
@@ -1614,7 +1621,11 @@
                 <button type="button" class="nr-pill" role="tab" data-nr-sub="fund">Fundamentalna</button>
             </div>
             <div id="nr-tech"><p class="nr-empty">Ładowanie…</p></div>
-            <div id="nr-fund" style="display:none"></div>
+            <div id="nr-fund" style="display:none">
+                <div class="nr-sub" id="fd-tabs" role="tablist"><button type="button" class="nr-pill active" role="tab" data-fd="tab" data-v="main">Wskaźniki</button><button type="button" class="nr-pill" role="tab" data-fd="tab" data-v="sig">Sygnały historyczne</button></div>
+                <div id="fd-main"></div>
+                <div id="fd-sig" style="display:none"></div>
+            </div>
         </div>
         <div id="nr-newsroom" class="nr-pane" style="display:none">
             <div class="nr-sub" role="tablist" aria-label="Newsroom">
@@ -10100,8 +10111,52 @@ const Newsroom = (() => {
         const r = await api("/api/fundamental/manual");
         if (r.ok && r.json && Array.isArray(r.json.items) && $("fd-m-list")) $("fd-m-list").innerHTML = fdManList(r.json.items);
     }
+    // Sygnały historyczne: mediana i % na plusie z tabel kanału obok faktycznego przebiegu i tła.
+    const fsPct = v => v == null ? "–" : `${v > 0 ? "+" : ""}${num(v, 1)}%`;
+    const fsDate = iso => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" }) : esc(iso); };
+    function fsActual(v, exp) {
+        if (v == null) return '<span class="fs-dim">w toku</span>';
+        if (!exp) return fsPct(v);
+        const diff = v - exp.med;
+        return `<span class="${diff >= 0 ? "up" : "down"}">${fsPct(v)}</span><small>${diff >= 0 ? "+" : ""}${num(diff, 1)} pp</small>`;
+    }
+    function fsCard(s, hz) {
+        const last = s.events[0];
+        const rows = hz.map(m => {
+            const t = s.table[m], b = s.base[m];
+            return `<tr><td>${m} mies.</td><td>${t ? `${fsPct(t.med)}${t.own ? "*" : ""}<small>${t.pct}% na plus</small>` : "–"}</td>` +
+                `<td>${last ? fsActual(last.ret[m], t) : '<span class="fs-dim">–</span>'}</td><td class="fs-dim">${b ? `${fsPct(b.med)}<small>${b.pct}% na plus</small>` : "–"}</td></tr>`;
+        }).join("");
+        const ev = last ? `<div class="fs-ev">Ostatni sygnał <b>${fsDate(last.date)}</b> (${last.sessions} sesji temu), od tamtej pory <b class="${last.now >= 0 ? "up" : "down"}">${fsPct(last.now)}</b>${last.origin === "wykryty" ? " · wykryty przez aplikację" : ""}</div>`
+            : '<div class="fs-ev fs-sub">Brak sygnału w ostatnich dwóch latach.</div>';
+        const older = s.events.slice(1);
+        const olderT = older.length ? `<table class="fs-t"><thead><tr><th>Sygnał</th>${hz.map(m => `<th>${m} mies.</th>`).join("")}</tr></thead><tbody>${older.map(e => `<tr><td>${fsDate(e.date).slice(0, 5)}.${e.date.slice(2, 4)}</td>${hz.map(m => `<td>${fsActual(e.ret[m], s.table[m])}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+        return `<div class="fs-card" data-fs="${esc(s.id)}"><div class="fs-head"><span class="fs-title">${esc(s.title)}</span><span class="fs-chip ${esc(s.verdict.cls)}">${esc(s.verdict.text)}</span></div>` +
+            `<div class="fs-sub">${esc(s.condition)} · ${esc(s.index)}</div>${ev}` +
+            `<table class="fs-t"><thead><tr><th>Po</th><th>Z tabeli</th><th>Faktycznie</th><th>Zwykły dzień</th></tr></thead><tbody>${rows}</tbody></table>` +
+            `<div class="fs-sub">${esc(s.state)}</div>` +
+            `<details><summary class="fs-sub" style="cursor:pointer">Źródło i uwagi${older.length ? `, wcześniejsze sygnały (${older.length})` : ""}</summary><div class="fs-sub">${esc(s.source)}. ${esc(s.note)}</div>${olderT}</details></div>`;
+    }
+    async function loadSignals() {
+        const box = $("fd-sig");
+        const r = await api("/api/fundamental/signals");
+        if (r.status === 503) { box.innerHTML = SETUP; return; }
+        if (!r.ok || !r.json || r.json.status !== "success" || !r.json.report) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać sygnałów historycznych.</p>'; return; }
+        const rep = r.json.report, hz = rep.horizons || [1, 2, 3, 6];
+        box.innerHTML = `<div class="fd-head"><span class="fd-asof">Stan na sesję ${esc(day(rep.asof))} · policzono ${esc(when(rep.generated_at))}</span><button type="button" class="nr-pill" data-fd="sigrefresh">Przelicz teraz</button></div>` +
+            '<div class="fd-hint">„Z tabeli” to mediana i % przypadków na plusie z historii sygnału, „Faktycznie” to przebieg po ostatnim sygnale (pod spodem różnica), „Zwykły dzień” to dowolna sesja z tego samego okresu. ' +
+            'Miesiąc = 21 sesji. * = tabela nie podaje tego okresu, policzone z jej dat. Próby są małe, więc to kontekst, nie sygnał kupna.</div>' +
+            (rep.warnings || []).map(w => `<div class="nr-setup" style="margin-top:8px">${esc(w)}</div>`).join("") +
+            rep.signals.map(s => fsCard(s, hz)).join("");
+    }
+    function fsTab(v) {
+        document.querySelectorAll('#fd-tabs [data-fd="tab"]').forEach(b => b.classList.toggle("active", b.dataset.v === v));
+        $("fd-main").style.display = v === "main" ? "" : "none";
+        $("fd-sig").style.display = v === "sig" ? "" : "none";
+        if (v === "sig") { if (!$("fd-sig").innerHTML) $("fd-sig").innerHTML = '<p class="nr-empty">Liczę…</p>'; loadSignals(); }
+    }
     async function loadFund() {
-        const box = $("nr-fund");
+        const box = $("fd-main");
         const manOpen = !!($("fd-manual") && $("fd-manual").open);
         const r = await api("/api/fundamental/report");
         if (r.status === 503) { box.innerHTML = SETUP; return; }
@@ -10123,7 +10178,13 @@ const Newsroom = (() => {
     document.addEventListener("click", async e => {
         const t = e.target.closest ? e.target.closest("[data-fd]") : null;
         if (!t || !$("nr-fund") || !$("nr-fund").contains(t)) return;
-        if (t.dataset.fd === "refresh") {
+        if (t.dataset.fd === "tab") {
+            fsTab(t.dataset.v);
+        } else if (t.dataset.fd === "sigrefresh") {
+            t.disabled = true; t.textContent = "Liczę…";
+            await api("/api/cron/fundamental-signals");
+            loadSignals();
+        } else if (t.dataset.fd === "refresh") {
             t.disabled = true; t.textContent = "Liczę…";
             await api("/api/cron/fundamental-report");
             loadFund();
