@@ -787,6 +787,14 @@
         .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: .82rem; } .fd-man .fd-man-n { flex: 1 1 210px; font-weight: 600; overflow-wrap: anywhere; } .fd-man .fd-man-d { color: var(--text-muted); font-size: .76rem; }
         .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-man.dim { opacity: .6; } .fd-man .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
         @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
+        .nr-man { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } .nr-man > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
+        .nr-man-form { display: grid; grid-template-columns: 170px 1fr; gap: 8px; margin-top: 10px; } .nr-man-form input { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
+        .nr-man-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .nr-man-lab { color: var(--text-muted); font-size: .78rem; margin-left: 4px; } .nr-man-btns .nr-man-lab:first-child { margin-left: 0; }
+        .nr-mg { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 36px; }
+        .nr-mg.on { border-color: var(--accent); color: var(--accent-hover); background: rgba(201,148,0,.14); } .nr-mg.up.on { color: var(--success); border-color: currentColor; background: rgba(14,203,129,.10); } .nr-mg.down.on { color: var(--danger); border-color: currentColor; background: rgba(246,70,93,.10); } .nr-mg.mix.on { color: #c9ced6; border-color: currentColor; background: rgba(201,206,214,.10); }
+        .nr-man-msg { font-size: .8rem; margin-top: 6px; } .nr-man-msg.err { color: var(--danger); } .nr-man-msg.ok { color: var(--success); } .nr-man-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; }
+        .nr-card.nr-manual { border-style: dashed; } .nr-vote button.nr-del { margin-left: auto; }
+        @media (max-width: 600px) { .nr-man-form { grid-template-columns: 1fr; } }
         .nr-setup { border: 1px dashed var(--accent); border-radius: 10px; padding: 14px; font-size: .85rem; line-height: 1.6; color: var(--text-main); background: rgba(201,148,0,.06); } .nr-setup code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
         @media (max-width: 600px) { .nr-noise { margin-left: 0; width: 100%; } .nr-time { margin-left: 0; width: 100%; } }
     </style>
@@ -1612,6 +1620,19 @@
                 <button type="button" class="nr-pill" role="tab" data-nr-seg="macro">Makro</button>
                 <label class="nr-noise"><input type="checkbox" id="nr-noise"> pokaż szum</label>
             </div>
+            <details class="nr-man" id="nr-man">
+                <summary>＋ Dodaj wpis ręczny</summary>
+                <div class="nr-man-form"><input id="nr-m-tk" type="text" maxlength="15" autocomplete="off" autocapitalize="characters" placeholder="ticker (np. ASML)" aria-label="Ticker"><input id="nr-m-note" type="text" maxlength="280" autocomplete="off" placeholder="krótka notka (do 280 znaków)" aria-label="Notka"></div>
+                <div class="nr-man-btns">
+                    <span class="nr-man-lab">To jest:</span>
+                    <button type="button" class="nr-mg" data-nr-mimp="fundament">Fundament</button><button type="button" class="nr-mg" data-nr-mimp="szum">Nie fundament</button>
+                    <span class="nr-man-lab">Sentyment:</span>
+                    <button type="button" class="nr-mg up" data-nr-msent="pozytywny">Pozytywny</button><button type="button" class="nr-mg down" data-nr-msent="negatywny">Negatywny</button><button type="button" class="nr-mg mix" data-nr-msent="neutralny">Neutralny</button>
+                    <button type="button" class="nr-pill" data-nr-madd>Dodaj wpis</button>
+                </div>
+                <div class="nr-man-msg" id="nr-m-msg"></div>
+                <div class="nr-man-hint">Wpis znika po 7 dniach. Segment (Posiadane, Radar, Baza albo Makro dla SPX, WIG20, VIX) dobiera się sam według tickera. Nie jest wysyłany do oceny przez agenta.</div>
+            </details>
             <div id="nr-status" class="nr-status"></div>
             <div id="nr-feed"><p class="nr-empty">Ładowanie…</p></div>
         </div>
@@ -9850,7 +9871,7 @@ window.Analogs = (function () {
 const Newsroom = (() => {
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const $ = id => document.getElementById(id);
-    const st = { main: "analysis", sub: "tech", seg: "held", noise: false, tp: "day" };
+    const st = { main: "analysis", sub: "tech", seg: "held", noise: false, tp: "day", mimp: "", msent: "" };
     const SEG = {
         held: "Spółki z otwartymi transakcjami · przegląd codziennie rano i wieczorem",
         radar: "Wejście z Radaru zagrań do 10% · podsumowanie tygodnia w piątek + flaga przy ruchu ≥ 5%, wolumenie lub zgłoszeniu spółki",
@@ -9858,7 +9879,7 @@ const Newsroom = (() => {
         macro: "S&P 500 lub WIG20 ± 2% albo VIX ± 20% w dniu"
     };
     const IMP = { fundament: ["FUNDAMENT", "f"], szum: ["SZUM", "s"], niejasne: ["NIEJASNE", "n"] };
-    const DIR = { pozytywny: ["▲ pozytywny", "up"], negatywny: ["▼ negatywny", "down"], mieszany: ["◆ mieszany", "mix"], nieznany: ["? kierunek nieznany", "na"] };
+    const DIR = { pozytywny: ["▲ pozytywny", "up"], negatywny: ["▼ negatywny", "down"], mieszany: ["◆ mieszany", "mix"], neutralny: ["◆ neutralny", "mix"], nieznany: ["? kierunek nieznany", "na"] };
     const CAT = {
         wyniki_vs_oczekiwania: "wyniki vs oczekiwania", prognoza_zmiana: "zmiana prognozy", przejecie_fuzja_aktywa: "przejęcie, fuzja, aktywa", istotna_umowa: "istotna umowa",
         regulacja_decyzja: "decyzja regulatora", struktura_kapitalu: "struktura kapitału", zarzad_audytor: "zarząd, audytor", spor_sadowy_kwota: "spór sądowy", operacje: "operacje",
@@ -9867,7 +9888,7 @@ const Newsroom = (() => {
         drobna_umowa: "drobna umowa", plotka: "plotka", brak_kwoty: "brak kwoty", jedno_slabe_zrodlo: "słabe źródło", niepelny_tekst: "za mało tekstu"
     };
     const HOR = { dni: "dni", tygodnie: "tygodnie", kwartaly: "kwartały", trwaly: "trwały" };
-    const SRC = { dokument: "📄 dokument", spolka: "🏢 komunikat spółki", media: "📰 media" };
+    const SRC = { dokument: "📄 dokument", spolka: "🏢 komunikat spółki", media: "📰 media", reczny: "✍ wpis ręczny" };
     const CONF = { niska: "niska", srednia: "średnia", wysoka: "wysoka" };
     const SETUP = '<div class="nr-setup"><b>Newsroom nie jest jeszcze uruchomiony.</b><br>Uruchom raz plik <code>sql/newsroom.sql</code> w Supabase (SQL Editor). Zbieranie wiadomości ruszy samo wg harmonogramu (8:20, 17:35, 22:40), a oceny dopisuje zaplanowane zadanie Claude (instrukcja: <code>docs/NEWSROOM_ZADANIE.md</code>).</div>';
 
@@ -10113,17 +10134,22 @@ const Newsroom = (() => {
     function feedCard(it) {
         const [imp, ic] = IMP[it.impact] || ["", "n"];
         const [dir, dc] = DIR[it.direction] || ["", "na"];
+        const man = it.source_class === "reczny";
         const tickers = (it.tickers || []).map(t => t.replace(/^[A-Z]+:/, "")).join(", ");
         const srcs = (it.sources || []).map(s => `<li><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>(${esc(s.publisher || "")}${s.published ? ", " + when(s.published) : ""})</span></li>`).join("");
         const rules = (it.rules || []).length ? `<div class="nr-rules">Reguły twarde obniżyły ocenę: ${it.rules.map(esc).join("; ")}</div>` : "";
         const conf = it.text_basis === "headline" ? `${CONF[it.confidence] || ""} (z nagłówków)` : (CONF[it.confidence] || "");
-        return `<div class="nr-card nr-imp-${ic}" data-id="${it.id}"><div class="nr-head"><span class="nr-name">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${esc(tickers)}</span>` : ""}` +
-            `<span class="nr-chip ${ic}">${imp}</span>${it.impact !== "szum" ? `<span class="nr-dir ${dc}">${dir}</span>` : ""}<span class="nr-time">${when(it.published || it.collected_at)}</span></div>` +
+        const exp = man && it.expires_at ? new Date(it.expires_at).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" }) : "";
+        const meta = man ? `<span>${SRC.reczny}</span><span>${esc(it.trigger || "")}</span><span>znika ${esc(exp)}</span>`
+            : `<span>${esc(CAT[it.category] || it.category || "")}</span>${it.horizon && it.impact !== "szum" ? `<span>horyzont: ${esc(HOR[it.horizon] || it.horizon)}</span>` : ""}` +
+              `<span>${SRC[it.source_class] || ""}${it.n_sources > 1 ? ` · ${it.n_sources} serwisy` : ""}</span><span>pewność: ${esc(conf)}</span><span>${esc(it.trigger || "")}</span>`;
+        return `<div class="nr-card nr-imp-${ic}${man ? " nr-manual" : ""}" data-id="${it.id}"><div class="nr-head"><span class="nr-name">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${esc(tickers)}</span>` : ""}` +
+            `<span class="nr-chip ${ic}">${imp}</span>${it.impact !== "szum" || man ? `<span class="nr-dir ${dc}">${dir}</span>` : ""}<span class="nr-time">${when(it.published || it.collected_at)}</span></div>` +
             (it.tweet ? `<div class="nr-tweet">${esc(it.tweet)}</div>` : `<div class="nr-tweet" style="color:var(--text-muted)">${esc(it.why || "")}</div>`) +
-            `<div class="nr-meta"><span>${esc(CAT[it.category] || it.category || "")}</span>${it.horizon && it.impact !== "szum" ? `<span>horyzont: ${esc(HOR[it.horizon] || it.horizon)}</span>` : ""}` +
-            `<span>${SRC[it.source_class] || ""}${it.n_sources > 1 ? ` · ${it.n_sources} serwisy` : ""}</span><span>pewność: ${esc(conf)}</span><span>${esc(it.trigger || "")}</span></div>` +
-            `<details><summary>Dlaczego ta ocena i źródła</summary><div class="nr-why">${esc(it.why || "")}${it.evidence ? `<br>Dowód z tekstu: <q>${esc(it.evidence)}</q>` : ""}${rules}<ul>${srcs}</ul></div></details>` +
-            `<div class="nr-vote"><button type="button" data-nr-vote="up" class="${it.feedback === "up" ? "on" : ""}" title="Ocena trafna">👍</button><button type="button" data-nr-vote="down" class="${it.feedback === "down" ? "on" : ""}" title="Ocena nietrafna">👎</button></div></div>`;
+            `<div class="nr-meta">${meta}</div>` +
+            (man ? "" : `<details><summary>Dlaczego ta ocena i źródła</summary><div class="nr-why">${esc(it.why || "")}${it.evidence ? `<br>Dowód z tekstu: <q>${esc(it.evidence)}</q>` : ""}${rules}<ul>${srcs}</ul></div></details>`) +
+            (man ? '<div class="nr-vote"><button type="button" class="nr-del" data-nr-del title="Usuń ten wpis" aria-label="Usuń ten wpis">🗑 Usuń</button></div>'
+                 : `<div class="nr-vote"><button type="button" data-nr-vote="up" class="${it.feedback === "up" ? "on" : ""}" title="Ocena trafna">👍</button><button type="button" data-nr-vote="down" class="${it.feedback === "down" ? "on" : ""}" title="Ocena nietrafna">👎</button></div>`) + `</div>`;
     }
     function filteredCount(run) {
         const f = run && run.stats && run.stats.filtered;
@@ -10156,12 +10182,34 @@ const Newsroom = (() => {
         if (st.main === "analysis") { loadTech(); loadFund(); } else loadFeed();
     }
     document.addEventListener("click", async e => {
-        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote],[data-nr-tp]") : null;
+        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote],[data-nr-tp],[data-nr-mimp],[data-nr-msent],[data-nr-madd],[data-nr-del]") : null;
         if (!t || !$("dailybrief-module").contains(t)) return;
         if (t.dataset.nrMain) { st.main = t.dataset.nrMain; open(); }
         else if (t.dataset.nrSub) { st.sub = t.dataset.nrSub; show(); }
         else if (t.dataset.nrTp) { st.tp = t.dataset.nrTp; loadTech(); }
         else if (t.dataset.nrSeg) { st.seg = t.dataset.nrSeg; show(); loadFeed(); }
+        else if (t.dataset.nrMimp) { st.mimp = t.dataset.nrMimp; document.querySelectorAll("[data-nr-mimp]").forEach(b => b.classList.toggle("on", b === t)); }
+        else if (t.dataset.nrMsent) { st.msent = t.dataset.nrMsent; document.querySelectorAll("[data-nr-msent]").forEach(b => b.classList.toggle("on", b === t)); }
+        else if (t.dataset.nrMadd !== undefined) {
+            const msg = $("nr-m-msg"), SEGN = { held: "Posiadane", radar: "Radar", base: "Baza", macro: "Makro" };
+            t.disabled = true;
+            const r = await api("/api/newsroom/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: $("nr-m-tk").value, note: $("nr-m-note").value, impact: st.mimp, sentiment: st.msent }) });
+            t.disabled = false;
+            if (r.ok && r.json && r.json.status === "success") {
+                const j = r.json;
+                $("nr-m-tk").value = ""; $("nr-m-note").value = ""; st.mimp = ""; st.msent = "";
+                document.querySelectorAll("[data-nr-mimp],[data-nr-msent]").forEach(b => b.classList.remove("on"));
+                msg.className = "nr-man-msg ok";
+                msg.textContent = `Dodano do segmentu: ${SEGN[j.segment] || j.segment}${j.in_base ? "" : " (ticker spoza bazy)"}. Wpis zniknie ${new Date(j.expires_at).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })}.`;
+                st.seg = j.segment; show(); loadFeed();
+            } else { msg.className = "nr-man-msg err"; msg.textContent = (r.json && r.json.message) || "Nie udało się dodać wpisu."; }
+        }
+        else if (t.dataset.nrDel !== undefined) {
+            const card = t.closest(".nr-card"), id = card && +card.dataset.id;
+            if (!id || !confirm("Usunąć ten wpis ręczny?")) return;
+            const r = await api("/api/newsroom/manual/" + id, { method: "DELETE" });
+            if (r.ok) loadFeed();
+        }
         else if (t.dataset.nrVote) {
             const card = t.closest(".nr-card"), id = card && +card.dataset.id;
             if (!id) return;
