@@ -10144,7 +10144,7 @@ const Newsroom = (() => {
         if (!r.ok || !r.json || r.json.status !== "success" || !r.json.report) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać sygnałów historycznych.</p>'; return; }
         const rep = r.json.report, hz = rep.horizons || [1, 2, 3, 6];
         box.innerHTML = `<div class="fd-head"><span class="fd-asof">Stan na sesję ${esc(day(rep.asof))} · policzono ${esc(when(rep.generated_at))}</span><button type="button" class="nr-pill" data-fd="sigrefresh">Przelicz teraz</button></div>` +
-            '<div class="fd-hint">„Z tabeli” to mediana i % przypadków na plusie z historii sygnału, „Faktycznie” to przebieg po ostatnim sygnale (pod spodem różnica), „Zwykły dzień” to dowolna sesja z tego samego okresu. ' +
+            '<div class="fd-hint">„Z tabeli” to mediana i % przypadków na plusie z historii sygnału, „Faktycznie” to przebieg po ostatnim sygnale (pod spodem różnica; zielony = lepiej niż w tabeli, czerwony = gorzej, nawet gdy wynik jest dodatni), „Zwykły dzień” to dowolna sesja z tego samego okresu. ' +
             'Miesiąc = 21 sesji. * = tabela nie podaje tego okresu, policzone z jej dat. Próby są małe, więc to kontekst, nie sygnał kupna.</div>' +
             (rep.warnings || []).map(w => `<div class="nr-setup" style="margin-top:8px">${esc(w)}</div>`).join("") +
             rep.signals.map(s => fsCard(s, hz)).join("");
