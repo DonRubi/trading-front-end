@@ -293,6 +293,9 @@
         .dbx-log { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; font-size: 0.86em; color: var(--text-muted); line-height: 1.5; }
         .dbx-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
         .dbx-actions .hp-btn { padding: 11px 14px; text-align: left; }
+        .qd-key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; }
+        .qd-key-row input { flex: 1 1 200px; min-width: 0; min-height: 40px; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; font-size: .85rem; box-sizing: border-box; }
+        .qd-key-row .hp-btn { padding: 9px 14px; text-align: center; } .qd-key-st { flex-basis: 100%; font-size: .78rem; color: var(--text-muted); } .qd-key-st.ok { color: var(--success); } .qd-key-st.err { color: var(--danger); }
         .dbx-danger { color: var(--danger); border-color: rgba(246,70,93,.5); } .dbx-blue { color: #60a5fa; border-color: rgba(96,165,250,.5); } .dbx-green { color: var(--success); border-color: rgba(14,203,129,.5); }
         .dbx-link { color: var(--accent); }
         .dbx .lim-panel { background: var(--bg-card); }
@@ -1508,6 +1511,7 @@
                         <button class="hp-btn dbx-danger" onclick="forceAlertsCheck()">🔔 Wymuś sprawdzenie alertów</button>
                         <button class="hp-btn dbx-blue" onclick="forceCronPricesUpdate()">📈 Wymuś aktualizację cen</button>
                         <button class="hp-btn" onclick="if (qdSetApiKey() !== null) location.reload()" title="Klucz dostępu do API zapamiętany w tej przeglądarce">🔑 Klucz dostępu</button>
+                        <div class="qd-key-row"><input id="qd-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Wklej klucz dostępu do API" aria-label="Klucz dostępu do API"><button class="hp-btn" id="qd-key-save" type="button" onclick="qdSaveKeyField()">Zapisz klucz</button><span class="qd-key-st" id="qd-key-st"></span></div>
                         <button class="hp-btn dbx-green" onclick="fixTickerNames()">🏢 Pobierz nazwy spółek z Yahoo</button>
                         <button class="hp-btn" onclick="fixHistoricalFxRates()">🛠️ Nadpisz kursy „4.0” w Supabase</button>
                         <button class="hp-btn" onclick="forceCurrencyUpdate()">🔄 Przelicz i napraw waluty wg giełd</button>
@@ -1769,6 +1773,22 @@
             try { k.trim() ? localStorage.setItem(QD_KEY_STORE, k.trim()) : localStorage.removeItem(QD_KEY_STORE); } catch (e) {}
             return k.trim();
         }
+        // Pole klucza w Serwisie (zamiast okna prompt, którego nie obsługuje każda przeglądarka). Klucz nie jest nigdzie wyświetlany, tylko stan „zapamiętany / brak”.
+        function qdKeyStatus(msg, cls) {
+            const el = document.getElementById('qd-key-st'); if (!el) return;
+            el.className = 'qd-key-st' + (cls ? ' ' + cls : '');
+            el.textContent = msg || (qdApiKey() ? 'Klucz jest zapamiętany w tej przeglądarce.' : 'Brak zapamiętanego klucza.');
+        }
+        function qdSaveKeyField() {
+            const inp = document.getElementById('qd-key-input'); if (!inp) return;
+            const k = inp.value.trim();
+            if (!k) { qdKeyStatus('Wklej klucz do pola. (Usunięcie klucza: przycisk „🔑 Klucz dostępu” i puste pole.)', 'err'); return; }
+            try { localStorage.setItem(QD_KEY_STORE, k); } catch (e) { qdKeyStatus('Nie udało się zapisać klucza w tej przeglądarce.', 'err'); return; }
+            inp.value = '';
+            qdKeyStatus('Zapisano. Odświeżam stronę…', 'ok');
+            setTimeout(() => location.reload(), 600);
+        }
+        document.addEventListener('DOMContentLoaded', () => { qdKeyStatus(); const i = document.getElementById('qd-key-input'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') qdSaveKeyField(); }); });
         (() => {
             const nativeFetch = window.fetch.bind(window);
             let asking = null;                                          // jedno okno z pytaniem naraz, choć zapytań jest wiele
