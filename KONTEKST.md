@@ -211,3 +211,4 @@ Plik `index.html` ma końce linii CRLF. Domyślny backend: **serwer IONOS `https
 
 - **Sygnały historyczne (2026-12-21):** w Fundamentalnej przełączniki „Wskaźniki” / „Sygnały historyczne” (`#fd-tabs`, `#fd-main`, `#fd-sig`); karty z `GET /api/fundamental/signals`, „Przelicz teraz” woła `/api/cron/fundamental-signals`. Ładowane dopiero po kliknięciu przełącznika. Test: `pw-test/signals.e2e.js`.
 - **Sygnały historyczne, zmiana tego samego dnia:** zamiast kart dziennik wystąpień (wiersze „Jest” / „Powinno”, `.fs-now` / `.fs-exp`, puste pola = data wypełnienia) i zwinięte `#fs-tracked`.
+- **Sygnały historyczne, druga poprawka 2026-12-21:** przy przyszłych datach w nawiasie zmiana od dnia sygnału (kolor = zgodność kierunku z historią; wypełnione pola nadal lepiej/gorzej niż „Powinno”); „Śledzone sygnały” to teraz „Opis śledzonych sygnałów” (nie logi) z warunkiem i tabelą „Historia”.

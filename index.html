@@ -788,9 +788,9 @@
         .fs-sub { color: var(--text-muted); font-size: .76rem; margin-top: 3px; line-height: 1.5; }
         .fs-t { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: .82rem; table-layout: fixed; } .fs-t th, .fs-t td { text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
         .fs-t th { color: var(--text-muted); font-weight: 600; font-size: .72rem; } .fs-t th:first-child, .fs-t td:first-child { text-align: left; width: 16%; color: var(--text-muted); } .fs-t small { display: block; color: var(--text-muted); font-size: .66rem; }
-        .fs-t .fs-now td { font-weight: 700; } .fs-t .fs-now .up { color: var(--success); } .fs-t .fs-now .down { color: var(--danger); } .fs-t .fs-now td.fs-wait, .fs-t .fs-now td:first-child { font-weight: 400; color: var(--text-muted); }
-        .fs-t tbody tr:last-child td { border-bottom: 0; } .fs-tr { border-top: 1px solid var(--border-color); padding: 8px 0; font-size: .82rem; } #fs-tracked { max-width: 760px; }
-        @media (max-width: 420px) { .fs-t { font-size: .72rem; } .fs-t th { font-size: .66rem; } .fs-t th:first-child, .fs-t td:first-child { width: 19%; } .fs-t small { font-size: .6rem; } .fs-card { padding: 9px 10px; } }
+        .fs-t .fs-now td { font-weight: 700; } .fs-t .fs-now .up, .fs-t .fs-now small.up { color: var(--success); } .fs-t .fs-now .down, .fs-t .fs-now small.down { color: var(--danger); } .fs-t .fs-now td.fs-wait, .fs-t .fs-now td:first-child { font-weight: 400; color: var(--text-muted); }
+        .fs-t tbody tr:last-child td { border-bottom: 0; } .fs-t .fs-now small { font-size: .74rem; font-weight: 600; } .fs-tr { border-top: 1px solid var(--border-color); padding: 8px 0; font-size: .82rem; } #fs-tracked { max-width: 760px; }
+        @media (max-width: 420px) { .fs-t { font-size: .72rem; } .fs-t th { font-size: .66rem; } .fs-t th:first-child, .fs-t td:first-child { width: 19%; } .fs-t small { font-size: .6rem; } .fs-card { padding: 9px 10px; } .fs-t .fs-now small { font-size: .66rem; } }
         .fd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .fd-form input, .fd-form select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
         .fd-form [hidden] { display: none !important; } .fd-form #fd-m-note { grid-column: span 2; } @media (max-width: 600px) { .fd-form #fd-m-note { grid-column: 1 / -1; } }
         .fd-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .fd-sg { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 36px; }
@@ -10118,20 +10118,27 @@ const Newsroom = (() => {
     const fsDate = (iso, year) => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: year || "numeric" }) : esc(iso); };
     function fsActual(e, m) {
         const v = e.ret[m], t = e.table[m];
-        if (v == null) return `<td class="fs-wait">${fsDate(e.fill[m], "2-digit")}</td>`;
+        if (v == null) {
+            // w nawiasie zmiana od dnia sygnału; kolor mówi tylko, czy kierunek zgadza się z historią
+            const same = e.now && t && t.med ? (e.now > 0) === (t.med > 0) : null;
+            return `<td class="fs-wait">${fsDate(e.fill[m], "2-digit")}<small class="${same === null ? "" : same ? "up" : "down"}">(${fsPct(e.now)})</small></td>`;
+        }
         return `<td class="${t ? (v >= t.med ? "up" : "down") : ""}">${fsPct(v)}</td>`;
     }
+    const fsHead = hz => `<thead><tr><th></th>${hz.map(m => `<th>${m} mies.</th>`).join("")}</tr></thead>`;
+    const fsCells = (table, hz) => hz.map(m => { const t = table[m]; return t ? `<td>${fsPct(t.med)}${t.own ? "*" : ""}<small>${t.pct}% na plus</small></td>` : "<td>–</td>"; }).join("");
     function fsEntry(e, hz) {
-        const exp = hz.map(m => { const t = e.table[m]; return t ? `<td>${fsPct(t.med)}${t.own ? "*" : ""}<small>${t.pct}% na plus</small></td>` : "<td>–</td>"; }).join("");
         return `<div class="fs-card" data-fs="${esc(e.id)}" data-date="${esc(e.date)}"><div class="fs-head"><span class="fs-title">${esc(e.title)}</span>${e.remove_on ? `<span class="fs-chip">komplet, znika ${fsDate(e.remove_on).slice(0, 5)}</span>` : ""}</div>` +
             `<div class="fs-sub">Sygnał <b>${fsDate(e.date)}</b> · ${esc(e.index)} · wcześniej ${e.prior} ${e.prior === 1 ? "raz" : "razy"}${e.since ? ` (od ${e.since} r.)` : ""}</div>` +
-            `<table class="fs-t"><thead><tr><th></th>${hz.map(m => `<th>${m} mies.</th>`).join("")}</tr></thead><tbody>` +
-            `<tr class="fs-now"><td>Jest</td>${hz.map(m => fsActual(e, m)).join("")}</tr><tr class="fs-exp"><td>Powinno</td>${exp}</tr></tbody></table></div>`;
+            `<table class="fs-t">${fsHead(hz)}<tbody>` +
+            `<tr class="fs-now"><td>Jest</td>${hz.map(m => fsActual(e, m)).join("")}</tr><tr class="fs-exp"><td>Powinno</td>${fsCells(e.table, hz)}</tr></tbody></table></div>`;
     }
-    function fsTracked(list) {
-        const rows = list.map(t => `<div class="fs-tr" data-fs="${esc(t.id)}"><b>${esc(t.title)}</b><div class="fs-sub">w historii ${t.count} ${t.count === 1 ? "raz" : "razy"}${t.since ? ` od ${t.since} r.` : ""}, ostatnio ${fsDate(t.last)} · ${esc(t.state)}</div>` +
-            `<div class="fs-sub">${esc(t.verdict.text)} · ${esc(t.source)}. ${esc(t.note)}</div></div>`).join("");
-        return `<details class="fd-box" id="fs-tracked"><summary>Śledzone sygnały (${list.length})</summary>${rows}</details>`;
+    function fsTracked(list, hz) {
+        const rows = list.map(t => `<div class="fs-tr" data-fs="${esc(t.id)}"><b>${esc(t.title)}</b>` +
+            `<div class="fs-sub"><b>Kiedy:</b> ${esc(t.condition)}.<br><b>Teraz:</b> ${esc(t.state)}.</div>` +
+            `<table class="fs-t">${fsHead(hz)}<tbody><tr class="fs-hist"><td>Historia</td>${fsCells(t.table, hz)}</tr></tbody></table>` +
+            `<div class="fs-sub">${esc(t.index)}. Wystąpił ${t.count} ${t.count === 1 ? "raz" : "razy"}${t.since ? ` od ${t.since} r.` : ""}, ostatnio ${fsDate(t.last)}; ${esc(t.verdict.text)}.<br>Źródło: ${esc(t.source)}. ${esc(t.note)}</div></div>`).join("");
+        return `<details class="fd-box" id="fs-tracked"><summary>Opis śledzonych sygnałów (${list.length})</summary><div class="fs-sub">To nie są logi, tylko lista zjawisk, na które aplikacja czeka. Gdy któreś wystąpi, pojawi się wpis w dzienniku wyżej. „Historia” = typowy zwrot (mediana) po takim sygnale i jak często był na plusie.</div>${rows}</details>`;
     }
     async function loadSignals() {
         const box = $("fd-sig");
@@ -10140,9 +10147,9 @@ const Newsroom = (() => {
         if (!r.ok || !r.json || r.json.status !== "success" || !r.json.report) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać sygnałów historycznych.</p>'; return; }
         const rep = r.json.report, hz = rep.horizons || [1, 2, 3, 6], open = !!($("fs-tracked") && $("fs-tracked").open);
         box.innerHTML = `<div class="fd-head"><span class="fd-asof">Stan na sesję ${esc(day(rep.asof))}</span><button type="button" class="nr-pill" data-fd="sigrefresh">Przelicz teraz</button></div>` +
-            '<div class="fd-hint">Data w wierszu „Jest” to sesja, po której pole się wypełni. Zielony = lepiej niż „powinno”, czerwony = gorzej. Miesiąc = 21 sesji. * = policzone z dat tabeli. Komplet znika po tygodniu.</div>' +
+            '<div class="fd-hint">Data = sesja, po której pole się wypełni. W nawiasie zmiana od dnia sygnału: zielona idzie w tę samą stronę co historia, czerwona w przeciwną. Wypełnione pole: zielone = lepiej niż „Powinno”, czerwone = gorzej. Miesiąc = 21 sesji. * = policzone z dat tabeli. Komplet znika po tygodniu.</div>' +
             (rep.warnings || []).map(w => `<div class="nr-setup" style="margin-top:8px">${esc(w)}</div>`).join("") +
-            (rep.log.length ? rep.log.map(e => fsEntry(e, hz)).join("") : '<p class="nr-empty">Brak otwartych sygnałów.</p>') + fsTracked(rep.tracked || []);
+            (rep.log.length ? rep.log.map(e => fsEntry(e, hz)).join("") : '<p class="nr-empty">Brak otwartych sygnałów.</p>') + fsTracked(rep.tracked || [], hz);
         if (open) $("fs-tracked").open = true;
     }
     function fsTab(v) {
