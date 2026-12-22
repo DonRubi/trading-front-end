@@ -10037,7 +10037,7 @@ const Newsroom = (() => {
     }
     function fdSummary(rep, shown) {
         const v = FD_SIG[rep.sentiment], lines = (rep.compact ? ["Szczegóły starsze niż 30 dni są usunięte."] : rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
-        const top = (v ? `<div class="fd-big"><small>Sentyment · przewaga 2:1</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep, shown);
+        const top = (v ? `<div class="fd-big"><small>Sentyment · 2:1 i min. 45%</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep, shown);
         if (!top && !lines) return "";
         return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
