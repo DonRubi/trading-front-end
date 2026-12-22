@@ -798,7 +798,7 @@
         .fd-sg.on.bull { color: var(--success); border-color: currentColor; background: rgba(14,203,129,.10); } .fd-sg.on.bear { color: var(--danger); border-color: currentColor; background: rgba(246,70,93,.10); } .fd-sg.on.neu { color: #c9ced6; border-color: currentColor; background: rgba(201,206,214,.10); }
         .fd-msg { font-size: .8rem; margin-top: 6px; } .fd-msg.err { color: var(--danger); } .fd-msg.ok { color: var(--success); }
         .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: .82rem; } .fd-man .fd-man-n { flex: 1 1 210px; font-weight: 600; overflow-wrap: anywhere; } .fd-man .fd-man-d { color: var(--text-muted); font-size: .76rem; }
-        .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-right { display: flex; align-items: center; gap: 4px; justify-self: end; align-self: start; } .fd-right .fd-x { margin: -7px -6px -7px 0; } .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
+        .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-right { display: flex; align-items: center; gap: 4px; justify-self: end; align-self: start; } .fd-right .fd-x { margin: -7px -6px -7px 0; } .fd-ctx .fd-old { color: var(--warning, #d9a521); font-weight: 600; } .fd-row.stale { border-left-color: var(--warning, #d9a521); border-style: dashed; border-left-style: solid; } .fd-sig.fd-stale { color: var(--warning, #d9a521); display: inline-block; margin-left: 4px; vertical-align: 1px; } .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
         @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
         .nr-man { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } .nr-man > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .nr-man-form { display: grid; grid-template-columns: 170px 1fr; gap: 8px; margin-top: 10px; } .nr-man-form input { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
@@ -10042,9 +10042,9 @@ const Newsroom = (() => {
     function fdReadRow(x) {
         const [sl, sc] = FD_SIG[x.signal] || FD_SIG.brak;
         const val = x.value == null ? "" : `${Number(x.value).toLocaleString("pl-PL", { maximumFractionDigits: 2 })}${x.unit === "data" ? "" : " " + x.unit}`;
-        return `<div class="fd-row ${sc}" data-reading="${esc(x.metric)}"><div class="fd-name">${esc(x.name)}</div>` +
+        return `<div class="fd-row ${sc}${x.stale ? " stale" : ""}" data-reading="${esc(x.metric)}"><div class="fd-name">${esc(x.name)}${x.stale ? ' <span class="fd-sig fd-stale">PRZETERMINOWANY</span>' : ""}</div>` +
             `<span class="fd-right"><span class="fd-sig ${sc}">${sl}</span><button type="button" class="fd-x" data-fd="del" data-id="${+x.id}" title="Usuń ten odczyt" aria-label="Usuń odczyt: ${esc(x.name)}">✕</button></span>` +
-            `${val ? `<div class="fd-val">${esc(val)}</div>` : ""}<div class="fd-ctx">${x.unit === "data" ? "od" : "z"} ${esc(fdDay(x.asof))} (${esc(fdAge(x.asof))})${x.note ? " · " + esc(x.note) : ""}</div></div>`;
+            `${val ? `<div class="fd-val">${esc(val)}</div>` : ""}<div class="fd-ctx">${x.unit === "data" ? "od" : "z"} ${esc(fdDay(x.asof))} (${esc(fdAge(x.asof))})${x.stale ? ` · <b class="fd-old">starszy niż 30 dni, liczony jako neutralny (Twoja ocena: ${(FD_SIG[x.user_signal] || FD_SIG.brak)[0].toLowerCase()})</b>` : ""}${x.note ? " · " + esc(x.note) : ""}</div></div>`;
     }
     // Grupy: wskaźniki z pliku i odczyty ręczne pod wspólnymi nagłówkami.
     const FD_ORDER = ["Strach i chciwość", "Dźwignia i pozycjonowanie", "Rotacja i przepływy (względna siła)", "Szerokość i trend", "Kredyt"];
@@ -10115,7 +10115,7 @@ const Newsroom = (() => {
             '<input id="fd-m-note" type="text" maxlength="200" autocomplete="off" placeholder="krótki komentarz (opcjonalnie)" aria-label="Komentarz"></div>' +
             '<div class="fd-sent" id="fd-m-sent"><button type="button" class="fd-sg bull" data-fd="sent" data-v="byczy">Byczy</button><button type="button" class="fd-sg bear" data-fd="sent" data-v="niedzwiedzi">Niedźwiedzi</button><button type="button" class="fd-sg neu" data-fd="sent" data-v="neutralny">Neutralny</button>' +
             '<button type="button" class="nr-pill" data-fd="add">Zapisz odczyt</button></div><div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div>' +
-            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">Najnowszy odczyt stoi w swojej grupie i liczy się do sentymentu, dopóki nie dodasz nowszego albo go nie usuniesz. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
+            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">Najnowszy odczyt stoi w swojej grupie i liczy się do sentymentu; starszy niż 30 dni liczy się jako neutralny. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
         $("fd-m-date").value = new Date().toLocaleDateString("sv-SE");
         $("fd-m-metric").addEventListener("change", fdManHint);
         fdManHint();
