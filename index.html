@@ -10023,19 +10023,19 @@ const Newsroom = (() => {
         const c = rep.counts || { bull: 0, bear: 0, neutral: 0 }, bull = c.bull, bear = c.bear, neu = c.neutral, tot = bull + bear + neu;
         if (!tot) return "";
         const w = x => `style="width:${100 * x / tot}%"`;
-        return `<div class="fd-big" id="fd-counts"><small>Wskaźniki z oceną: ${tot}${shown > tot ? ` z ${shown}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
+        return `<div class="fd-big" id="fd-counts"><small>Liczone wskaźniki: ${tot}${shown > tot ? ` z ${shown}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
             `<span class="fd-cnt"><b class="bull">Bycze: ${bull}</b> · <b class="bear">Niedźwiedzie: ${bear}</b> · Neutralne: ${neu}</span></div>`;
     }
     function fdSummary(rep, shown) {
         const v = FD_SIG[rep.sentiment], lines = (rep.compact ? ["Szczegóły starsze niż 30 dni są usunięte."] : rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
-        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep, shown);
+        const top = (v ? `<div class="fd-big"><small>Sentyment · przewaga 2:1</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep, shown);
         if (!top && !lines) return "";
         return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
     function fdRow(i) {
         const has = i.signal && i.signal !== "brak", [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
-        const ctx = [i.comment, i.source].filter(Boolean).map(esc).join(" · ");
-        return `<div class="fd-row ${has ? sc : ""}"><div class="fd-name">${esc(i.name)}</div>${has ? `<span class="fd-sig ${sc}">${sl}</span>` : "<span></span>"}` +
+        const ctx = [i.info ? "informacja, nie liczy się do sentymentu" : "", i.comment, i.source].filter(Boolean).map(esc).join(" · ");
+        return `<div class="fd-row ${has ? sc : ""}${i.info ? " dim" : ""}"><div class="fd-name">${esc(i.name)}</div>${has ? `<span class="fd-sig ${sc}">${sl}</span>` : "<span></span>"}` +
             `${i.value ? `<div class="fd-val">${esc(i.value)}</div>` : ""}${ctx ? `<div class="fd-ctx">${ctx}</div>` : ""}</div>`;
     }
     // odczyt ręczny = taki sam wiersz jak wskaźnik z pliku, z datą i przyciskiem usuwania
