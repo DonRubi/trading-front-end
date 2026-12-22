@@ -793,13 +793,7 @@
         .fs-t .fs-now td { font-weight: 700; } .fs-t .fs-now .up, .fs-t .fs-now small.up { color: var(--success); } .fs-t .fs-now .down, .fs-t .fs-now small.down { color: var(--danger); } .fs-t .fs-now td.fs-wait, .fs-t .fs-now td:first-child { font-weight: 400; color: var(--text-muted); }
         .fs-t tbody tr:last-child td { border-bottom: 0; } .fs-t .fs-now small { font-size: .74rem; font-weight: 600; } .fs-tr { border-top: 1px solid var(--border-color); padding: 8px 0; font-size: .82rem; } #fs-tracked { max-width: 760px; }
         @media (max-width: 420px) { .fs-t { font-size: .72rem; } .fs-t th { font-size: .66rem; } .fs-t th:first-child, .fs-t td:first-child { width: 19%; } .fs-t small { font-size: .6rem; } .fs-card { padding: 9px 10px; } .fs-t .fs-now small { font-size: .66rem; } }
-        .fd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; } .fd-form input, .fd-form select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
-        .fd-form [hidden] { display: none !important; } .fd-form #fd-m-note { grid-column: span 2; } @media (max-width: 600px) { .fd-form #fd-m-note { grid-column: 1 / -1; } }
-        .fd-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; } .fd-sg { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 36px; }
-        .fd-sg.on.bull { color: var(--success); border-color: currentColor; background: rgba(14,203,129,.10); } .fd-sg.on.bear { color: var(--danger); border-color: currentColor; background: rgba(246,70,93,.10); } .fd-sg.on.neu { color: #c9ced6; border-color: currentColor; background: rgba(201,206,214,.10); }
-        .fd-msg { font-size: .8rem; margin-top: 6px; } .fd-msg.err { color: var(--danger); } .fd-msg.ok { color: var(--success); }
-        .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: .82rem; } .fd-man .fd-man-n { flex: 1 1 210px; font-weight: 600; overflow-wrap: anywhere; } .fd-man .fd-man-d { color: var(--text-muted); font-size: .76rem; }
-        .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-right { display: flex; align-items: center; gap: 4px; justify-self: end; align-self: start; } .fd-right .fd-x { margin: -7px -6px -7px 0; } .fd-ctx .fd-old { color: var(--warning, #d9a521); font-weight: 600; } .fd-row.stale { border-left-color: var(--warning, #d9a521); border-style: dashed; border-left-style: solid; } .fd-sig.fd-stale { color: var(--warning, #d9a521); display: inline-block; margin-left: 4px; vertical-align: 1px; } .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
+        .fd-right { display: flex; align-items: center; gap: 4px; justify-self: end; align-self: start; } .fd-right .fd-x { margin: -7px -6px -7px 0; } .fd-ctx .fd-old { color: var(--warning, #d9a521); font-weight: 600; } .fd-row.stale { border-left-color: var(--warning, #d9a521); border-style: dashed; border-left-style: solid; } .fd-sig.fd-stale { color: var(--warning, #d9a521); display: inline-block; margin-left: 4px; vertical-align: 1px; } .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
         @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
         .nr-man { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } .nr-man > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .nr-man-form { display: grid; grid-template-columns: 170px 1fr; gap: 8px; margin-top: 10px; } .nr-man-form input { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
@@ -10082,64 +10076,9 @@ const Newsroom = (() => {
         const body = h.map(x => { const v = FD_SIG[x.sentiment]; return `<tr><td>${esc(x.asof)}</td><td>${v ? `<span class="fd-sig ${v[1]}">${v[0]}</span>` : "–"}</td><td class="fd-up">${x.bull}</td><td class="fd-down">${x.bear}</td><td>${x.neutral}</td>${notes ? `<td style="white-space:normal">${esc(x.line || "")}</td>` : ""}</tr>`; }).join("");
         return `<details class="fd-box"><summary>Historia (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Dzień</th><th>Sentyment</th><th title="Bycze">Bycze</th><th title="Niedźwiedzie">Niedźw.</th><th title="Neutralne">Neutr.</th>${notes ? "<th>Notatka</th>" : ""}</tr></thead><tbody>${body}</tbody></table></div></details>`;
     }
-    // Odczyty ręczne (dane płatne cytowane przez autora): użytkownik wpisuje datę, wartość, komentarz i swój sentyment. Aktualny odczyt stoi w swojej grupie wyżej.
-    let fdPresets = {}, fdSent = "";
+    // Odczyty ręczne (dane płatne cytowane przez autora): wgrywane plikiem (sekcja „odczyty”); aktualny odczyt stoi w swojej grupie jak zwykły wskaźnik.
     const fdDay = iso => String(iso || "").split("-").reverse().join(".");
     const fdAge = iso => { const n = Math.round((Date.now() - new Date(iso + "T12:00:00").getTime()) / 86400000); return n <= 0 ? "dziś" : n === 1 ? "wczoraj" : `${n} dni temu`; };
-    function fdManualBox(open) {
-        return `<details class="fd-box" id="fd-manual"${open ? " open" : ""}><summary>Dodaj odczyt ręczny <span id="fd-m-count" style="color:var(--text-muted);font-weight:400"></span></summary><div id="fd-m-body"><div class="fd-hint">Wczytuję…</div></div></details>`;
-    }
-    function fdManLine(it) {
-        const p = fdPresets[it.metric] || { name: it.metric, unit: "" }, [sl, sc] = FD_SIG[it.signal] || ["–", "na"];
-        const val = it.value == null ? "" : `<b>${esc(Number(it.value).toLocaleString("pl-PL", { maximumFractionDigits: 2 }))}</b> <span class="fd-man-d">${esc(p.unit === "data" ? "" : p.unit)}</span>`;
-        return `<div class="fd-man"><span class="fd-man-n">${esc(p.name)}</span>${val}<span class="fd-sig ${sc}">${sl}</span><span class="fd-man-d">${p.unit === "data" ? "od" : "z"} ${esc(fdDay(it.asof))} (${esc(fdAge(it.asof))})</span>` +
-            `<button type="button" class="fd-x" data-fd="del" data-id="${+it.id}" title="Usuń ten odczyt" aria-label="Usuń ten odczyt">✕</button>${it.note ? `<span class="fd-man-c">${esc(it.note)}</span>` : ""}</div>`;
-    }
-    function fdManList(items) {
-        const by = {}, newest = (a, b) => String(b.asof || "").localeCompare(String(a.asof || "")) || (b.id - a.id);
-        items.slice().sort(newest).forEach(it => (by[it.metric] = by[it.metric] || []).push(it));
-        const keys = Object.keys(fdPresets), missing = keys.filter(k => !by[k]);
-        if ($("fd-m-count")) $("fd-m-count").textContent = `· uzupełnione ${keys.length - missing.length} z ${keys.length}`;
-        const older = Object.keys(by).flatMap(k => by[k].slice(1)).sort(newest);
-        return (missing.length ? `<div class="fd-hint">Bez odczytu: ${missing.map(k => esc(fdPresets[k].name)).join(", ")}.</div>` : "") +
-            (older.length ? `<details style="margin-top:8px"><summary class="fd-hint" style="cursor:pointer">Wcześniejsze odczyty (${older.length})</summary>${older.map(fdManLine).join("")}</details>` : "");
-    }
-    function fdManHint() {
-        const k = $("fd-m-metric") && $("fd-m-metric").value, p = fdPresets[k];
-        if (!p || !$("fd-m-hint")) return;
-        const noVal = !!p.value_optional && p.unit === "data";
-        $("fd-m-val").hidden = noVal;
-        $("fd-m-val").placeholder = `wartość (${p.unit})`;
-        $("fd-m-date").title = noVal ? "data uaktywnienia sygnału" : "data odczytu";
-        $("fd-m-hint").textContent = `${p.hint}.`;
-    }
-    async function fdLoadManual() {
-        const body = $("fd-m-body");
-        if (!body) return;
-        const r = await api("/api/fundamental/manual");
-        if (!r.ok || !r.json || r.json.status !== "success") { body.innerHTML = '<div class="fd-hint">Nie udało się wczytać odczytów ręcznych.</div>'; return; }
-        const j = r.json;
-        fdPresets = j.presets || {};
-        if (j.table_missing || j.columns_missing) {
-            body.innerHTML = `<div class="nr-setup" style="margin-top:8px">${j.table_missing ? "Brakuje tabeli odczytów ręcznych." : "Brakuje kolumny „signal” (sentyment)."} Uruchom raz plik <code>sql/fundamental_manual.sql</code> w Supabase (SQL Editor), potem odśwież stronę.</div>`;
-            return;
-        }
-        const opts = Object.entries(fdPresets).map(([k, p]) => `<option value="${esc(k)}">${esc(p.name)}</option>`).join("");
-        fdSent = "";
-        body.innerHTML = `<div class="fd-form"><select id="fd-m-metric" aria-label="Wskaźnik">${opts}</select><input id="fd-m-date" type="date" aria-label="Data odczytu"><input id="fd-m-val" type="text" inputmode="decimal" autocomplete="off" aria-label="Wartość">` +
-            '<input id="fd-m-note" type="text" maxlength="200" autocomplete="off" placeholder="krótki komentarz (opcjonalnie)" aria-label="Komentarz"></div>' +
-            '<div class="fd-sent" id="fd-m-sent"><button type="button" class="fd-sg bull" data-fd="sent" data-v="byczy">Byczy</button><button type="button" class="fd-sg bear" data-fd="sent" data-v="niedzwiedzi">Niedźwiedzi</button><button type="button" class="fd-sg neu" data-fd="sent" data-v="neutralny">Neutralny</button>' +
-            '<button type="button" class="nr-pill" data-fd="add">Zapisz odczyt</button></div><div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div>' +
-            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">Najnowszy odczyt stoi w swojej grupie i liczy się do sentymentu; starszy niż 30 dni liczy się jako neutralny. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
-        $("fd-m-date").value = new Date().toLocaleDateString("sv-SE");
-        $("fd-m-metric").addEventListener("change", fdManHint);
-        fdManHint();
-        $("fd-m-list").innerHTML = fdManList(j.items || []);
-    }
-    async function fdRefreshManList() {
-        const r = await api("/api/fundamental/manual");
-        if (r.ok && r.json && Array.isArray(r.json.items) && $("fd-m-list")) $("fd-m-list").innerHTML = fdManList(r.json.items);
-    }
     // Sygnały historyczne: dziennik wystąpień z pliku. „Powinno” = mediana i % na plusie z historii, „Jest” = faktyczny zwrot albo data, w której pole się wypełni.
     const fsPct = v => v == null ? "–" : `${v > 0 ? "+" : ""}${num(v, 1)}%`;
     const fsDate = (iso, year) => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: year || "numeric" }) : esc(iso || "–"); };
@@ -10202,45 +10141,26 @@ const Newsroom = (() => {
     }
     async function loadFund(keepForm) {
         const box = $("fd-main");
-        const manOpen = !!($("fd-manual") && $("fd-manual").open);
         const r = await api("/api/fundamental/report");
         if (r.status === 503) { box.innerHTML = SETUP; return; }
         if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać raportu fundamentalnego.</p>'; return; }
-        if (keepForm && $("fd-report")) {                   // po dodaniu / usunięciu odczytu: nowe liczby i wiersze, historia zostaje rozwinięta
+        if (keepForm && $("fd-report")) {                   // po usunięciu odczytu: nowe liczby i wiersze, historia zostaje rozwinięta
             const hist = !!($("fd-history") && $("fd-history").closest("details").open);
             $("fd-report").innerHTML = fdReport(r.json);
             if (hist && $("fd-history")) $("fd-history").closest("details").open = true;
             return;
         }
-        box.innerHTML = `<div id="fd-report">${fdReport(r.json)}</div>` + fdManualBox(manOpen);
-        fdLoadManual();
+        box.innerHTML = `<div id="fd-report">${fdReport(r.json)}</div>`;
     }
     document.addEventListener("click", async e => {
         const t = e.target.closest ? e.target.closest("[data-fd]") : null;
         if (!t || !$("nr-fund") || !$("nr-fund").contains(t)) return;
         if (t.dataset.fd === "tab") {
             fsTab(t.dataset.v);
-        } else if (t.dataset.fd === "sent") {
-            fdSent = t.dataset.v;
-            t.parentNode.querySelectorAll(".fd-sg").forEach(b => b.classList.toggle("on", b === t));
-        } else if (t.dataset.fd === "add") {
-            const msg = $("fd-m-msg");
-            const body = { metric: $("fd-m-metric").value, asof: $("fd-m-date").value, value: $("fd-m-val").hidden ? "" : $("fd-m-val").value, note: $("fd-m-note").value, signal: fdSent };
-            t.disabled = true;
-            const r = await api("/api/fundamental/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-            t.disabled = false;
-            if (r.ok) {
-                $("fd-m-val").value = ""; $("fd-m-note").value = ""; fdSent = ""; $("fd-m-date").value = new Date().toLocaleDateString("sv-SE");     // data wraca do dzisiejszej, żeby stara data nie trafiła do kolejnego odczytu
-                document.querySelectorAll("#fd-m-sent .fd-sg").forEach(b => b.classList.remove("on"));
-                if (msg) { msg.className = "fd-msg ok"; msg.textContent = "Zapisano."; }
-                fdRefreshManList();
-                loadFund(true);
-            } else if (msg) { msg.className = "fd-msg err"; msg.textContent = (r.json && r.json.message) || "Nie udało się zapisać odczytu."; }
         } else if (t.dataset.fd === "del") {
             if (!confirm("Usunąć ten odczyt?")) return;
             const r = await api("/api/fundamental/manual/" + (+t.dataset.id), { method: "DELETE" });
-            const msg = $("fd-m-msg");
-            if (r.ok) { fdRefreshManList(); loadFund(true); }
+            if (r.ok) loadFund(true);
             else alert("Nie udało się usunąć odczytu.");
         }
     });
