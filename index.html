@@ -798,7 +798,7 @@
         .fd-sg.on.bull { color: var(--success); border-color: currentColor; background: rgba(14,203,129,.10); } .fd-sg.on.bear { color: var(--danger); border-color: currentColor; background: rgba(246,70,93,.10); } .fd-sg.on.neu { color: #c9ced6; border-color: currentColor; background: rgba(201,206,214,.10); }
         .fd-msg { font-size: .8rem; margin-top: 6px; } .fd-msg.err { color: var(--danger); } .fd-msg.ok { color: var(--success); }
         .fd-man { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: .82rem; } .fd-man .fd-man-n { flex: 1 1 210px; font-weight: 600; overflow-wrap: anywhere; } .fd-man .fd-man-d { color: var(--text-muted); font-size: .76rem; }
-        .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-man.dim { opacity: .6; } .fd-man .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
+        .fd-man .fd-man-c { flex: 1 1 100%; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; } .fd-right { display: flex; align-items: center; gap: 4px; justify-self: end; align-self: start; } .fd-right .fd-x { margin: -7px -6px -7px 0; } .fd-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 32px; min-height: 32px; }
         @media (max-width: 700px) { .fd-top { gap: 12px; } .fd-big, .fd-gauge { min-width: 0; flex: 1 1 100%; } .fd-row { padding: 9px 10px; } }
         .nr-man { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; } .nr-man > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .nr-man-form { display: grid; grid-template-columns: 170px 1fr; gap: 8px; margin-top: 10px; } .nr-man-form input { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 40px; font-size: .85rem; width: 100%; box-sizing: border-box; }
@@ -10018,20 +10018,17 @@ const Newsroom = (() => {
     const FD_SIG = { byczy: ["BYCZY", "bull"], niedzwiedzi: ["NIEDŹWIEDZI", "bear"], neutralny: ["NEUTRALNY", "neu"], brak: ["BRAK", "na"] };
     const fdPct = v => v == null || isNaN(v) ? "–" : `<span class="${v >= 0 ? "fd-up" : "fd-down"}">${v >= 0 ? "+" : ""}${num(v, 1)}%</span>`;
     const fdFrom = src => src === "reczny" ? "z Twojego pliku" : "ostatni stan automatyczny, zastąpi go Twój plik";
-    // Pole „Sentyment” = podsumowanie całej sekcji: Twój ogólny sentyment z pliku + policzone oceny wskaźników z listy (bez odczytów ręcznych).
-    function fdCounts(rep) {
-        // po 30 dniach lista wskaźników znika z bazy i zostają same liczby (rep.compact)
-        const inds = rep.indicators || [], n = k => inds.filter(i => i.signal === k).length;
-        const c = rep.compact ? rep.counts : { bull: n("byczy"), bear: n("niedzwiedzi"), neutral: n("neutralny") };
-        const bull = c.bull, bear = c.bear, neu = c.neutral, tot = bull + bear + neu;
+    // Pole „Sentyment” = podsumowanie całej sekcji: Twój ogólny sentyment z pliku + liczby z serwera (wskaźniki z pliku i odczyty ręczne na równych zasadach).
+    function fdCounts(rep, shown) {
+        const c = rep.counts || { bull: 0, bear: 0, neutral: 0 }, bull = c.bull, bear = c.bear, neu = c.neutral, tot = bull + bear + neu;
         if (!tot) return "";
         const w = x => `style="width:${100 * x / tot}%"`;
-        return `<div class="fd-big" id="fd-counts"><small>Wskaźniki z oceną: ${tot}${inds.length > tot ? ` z ${inds.length}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
+        return `<div class="fd-big" id="fd-counts"><small>Wskaźniki z oceną: ${tot}${shown > tot ? ` z ${shown}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
             `<span class="fd-cnt"><b class="bull">Bycze: ${bull}</b> · <b class="bear">Niedźwiedzie: ${bear}</b> · Neutralne: ${neu}</span></div>`;
     }
-    function fdSummary(rep) {
+    function fdSummary(rep, shown) {
         const v = FD_SIG[rep.sentiment], lines = (rep.compact ? ["Szczegóły starsze niż 30 dni są usunięte."] : rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
-        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep);
+        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep, shown);
         if (!top && !lines) return "";
         return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
@@ -10040,6 +10037,24 @@ const Newsroom = (() => {
         const ctx = [i.comment, i.source].filter(Boolean).map(esc).join(" · ");
         return `<div class="fd-row ${has ? sc : ""}"><div class="fd-name">${esc(i.name)}</div>${has ? `<span class="fd-sig ${sc}">${sl}</span>` : "<span></span>"}` +
             `${i.value ? `<div class="fd-val">${esc(i.value)}</div>` : ""}${ctx ? `<div class="fd-ctx">${ctx}</div>` : ""}</div>`;
+    }
+    // odczyt ręczny = taki sam wiersz jak wskaźnik z pliku, z datą i przyciskiem usuwania
+    function fdReadRow(x) {
+        const [sl, sc] = FD_SIG[x.signal] || FD_SIG.brak;
+        const val = x.value == null ? "" : `${Number(x.value).toLocaleString("pl-PL", { maximumFractionDigits: 2 })}${x.unit === "data" ? "" : " " + x.unit}`;
+        return `<div class="fd-row ${sc}" data-reading="${esc(x.metric)}"><div class="fd-name">${esc(x.name)}</div>` +
+            `<span class="fd-right"><span class="fd-sig ${sc}">${sl}</span><button type="button" class="fd-x" data-fd="del" data-id="${+x.id}" title="Usuń ten odczyt" aria-label="Usuń odczyt: ${esc(x.name)}">✕</button></span>` +
+            `${val ? `<div class="fd-val">${esc(val)}</div>` : ""}<div class="fd-ctx">${x.unit === "data" ? "od" : "z"} ${esc(fdDay(x.asof))} (${esc(fdAge(x.asof))})${x.note ? " · " + esc(x.note) : ""}</div></div>`;
+    }
+    // Grupy: wskaźniki z pliku i odczyty ręczne pod wspólnymi nagłówkami.
+    const FD_ORDER = ["Strach i chciwość", "Dźwignia i pozycjonowanie", "Rotacja i przepływy (względna siła)", "Szerokość i trend", "Kredyt"];
+    function fdGroups(inds, readings) {
+        const key = g => String(g || "").trim().toLowerCase(), groups = new Map();
+        const add = (g, html) => { if (!groups.has(key(g))) groups.set(key(g), { name: g, rows: [] }); groups.get(key(g)).rows.push(html); };
+        inds.forEach(i => add(i.group, fdRow(i)));
+        const rank = g => { const n = FD_ORDER.indexOf(g); return n < 0 ? FD_ORDER.length : n; };
+        readings.slice().sort((a, b) => rank(a.group) - rank(b.group)).forEach(x => add(x.group, fdReadRow(x)));
+        return [...groups.values()].map(g => `<div class="fd-gh">${esc(g.name)}</div>${g.rows.join("")}`).join("");
     }
     function fdSectors(rows) {
         if (!rows || !rows.length) return "";
@@ -10052,12 +10067,12 @@ const Newsroom = (() => {
         const body = h.map(x => { const v = FD_SIG[x.sentiment]; return `<tr><td>${esc(x.asof)}</td><td>${v ? `<span class="fd-sig ${v[1]}">${v[0]}</span>` : "–"}</td><td class="fd-up">${x.bull}</td><td class="fd-down">${x.bear}</td><td>${x.neutral}</td>${notes ? `<td style="white-space:normal">${esc(x.line || "")}</td>` : ""}</tr>`; }).join("");
         return `<details class="fd-box"><summary>Historia (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Dzień</th><th>Sentyment</th><th title="Bycze">Bycze</th><th title="Niedźwiedzie">Niedźw.</th><th title="Neutralne">Neutr.</th>${notes ? "<th>Notatka</th>" : ""}</tr></thead><tbody>${body}</tbody></table></div></details>`;
     }
-    // Odczyty ręczne (dane płatne cytowane przez autora): użytkownik wpisuje datę, wartość, komentarz i swój sentyment. Nie wchodzą do raportu.
+    // Odczyty ręczne (dane płatne cytowane przez autora): użytkownik wpisuje datę, wartość, komentarz i swój sentyment. Aktualny odczyt stoi w swojej grupie wyżej.
     let fdPresets = {}, fdSent = "";
     const fdDay = iso => String(iso || "").split("-").reverse().join(".");
     const fdAge = iso => { const n = Math.round((Date.now() - new Date(iso + "T12:00:00").getTime()) / 86400000); return n <= 0 ? "dziś" : n === 1 ? "wczoraj" : `${n} dni temu`; };
     function fdManualBox(open) {
-        return `<details class="fd-box" id="fd-manual"${open ? " open" : ""}><summary>Odczyty ręczne z wpisów autora <span id="fd-m-count" style="color:var(--text-muted);font-weight:400"></span></summary><div id="fd-m-body"><div class="fd-hint">Wczytuję…</div></div></details>`;
+        return `<details class="fd-box" id="fd-manual"${open ? " open" : ""}><summary>Dodaj odczyt ręczny <span id="fd-m-count" style="color:var(--text-muted);font-weight:400"></span></summary><div id="fd-m-body"><div class="fd-hint">Wczytuję…</div></div></details>`;
     }
     function fdManLine(it) {
         const p = fdPresets[it.metric] || { name: it.metric, unit: "" }, [sl, sc] = FD_SIG[it.signal] || ["–", "na"];
@@ -10066,13 +10081,13 @@ const Newsroom = (() => {
             `<button type="button" class="fd-x" data-fd="del" data-id="${+it.id}" title="Usuń ten odczyt" aria-label="Usuń ten odczyt">✕</button>${it.note ? `<span class="fd-man-c">${esc(it.note)}</span>` : ""}</div>`;
     }
     function fdManList(items) {
-        const by = {};
-        items.slice().sort((a, b) => String(b.asof || "").localeCompare(String(a.asof || "")) || (b.id - a.id)).forEach(it => (by[it.metric] = by[it.metric] || []).push(it));
-        const keys = Object.keys(fdPresets), filled = keys.filter(k => by[k]).length;
-        if ($("fd-m-count")) $("fd-m-count").textContent = `· uzupełnione ${filled} z ${keys.length}`;
-        const latest = keys.map(k => by[k] ? fdManLine(by[k][0]) : `<div class="fd-man dim"><span class="fd-man-n">${esc(fdPresets[k].name)}</span><span class="fd-man-d">brak odczytu</span></div>`).join("");
-        const older = Object.keys(by).flatMap(k => by[k].slice(1)).sort((a, b) => String(b.asof || "").localeCompare(String(a.asof || "")));
-        return latest + (older.length ? `<details style="margin-top:8px"><summary class="fd-hint" style="cursor:pointer">Wcześniejsze odczyty (${older.length})</summary>${older.map(fdManLine).join("")}</details>` : "");
+        const by = {}, newest = (a, b) => String(b.asof || "").localeCompare(String(a.asof || "")) || (b.id - a.id);
+        items.slice().sort(newest).forEach(it => (by[it.metric] = by[it.metric] || []).push(it));
+        const keys = Object.keys(fdPresets), missing = keys.filter(k => !by[k]);
+        if ($("fd-m-count")) $("fd-m-count").textContent = `· uzupełnione ${keys.length - missing.length} z ${keys.length}`;
+        const older = Object.keys(by).flatMap(k => by[k].slice(1)).sort(newest);
+        return (missing.length ? `<div class="fd-hint">Bez odczytu: ${missing.map(k => esc(fdPresets[k].name)).join(", ")}.</div>` : "") +
+            (older.length ? `<details style="margin-top:8px"><summary class="fd-hint" style="cursor:pointer">Wcześniejsze odczyty (${older.length})</summary>${older.map(fdManLine).join("")}</details>` : "");
     }
     function fdManHint() {
         const k = $("fd-m-metric") && $("fd-m-metric").value, p = fdPresets[k];
@@ -10100,7 +10115,7 @@ const Newsroom = (() => {
             '<input id="fd-m-note" type="text" maxlength="200" autocomplete="off" placeholder="krótki komentarz (opcjonalnie)" aria-label="Komentarz"></div>' +
             '<div class="fd-sent" id="fd-m-sent"><button type="button" class="fd-sg bull" data-fd="sent" data-v="byczy">Byczy</button><button type="button" class="fd-sg bear" data-fd="sent" data-v="niedzwiedzi">Niedźwiedzi</button><button type="button" class="fd-sg neu" data-fd="sent" data-v="neutralny">Neutralny</button>' +
             '<button type="button" class="nr-pill" data-fd="add">Zapisz odczyt</button></div><div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div>' +
-            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">To Twoje notatki. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
+            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">Najnowszy odczyt stoi w swojej grupie i liczy się do sentymentu, dopóki nie dodasz nowszego albo go nie usuniesz. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
         $("fd-m-date").value = new Date().toLocaleDateString("sv-SE");
         $("fd-m-metric").addEventListener("change", fdManHint);
         fdManHint();
@@ -10163,21 +10178,26 @@ const Newsroom = (() => {
         $("fd-sig").style.display = v === "sig" ? "" : "none";
         if (v === "sig") { if (!$("fd-sig").innerHTML) $("fd-sig").innerHTML = '<p class="nr-empty">Ładowanie…</p>'; loadSignals(); }
     }
-    async function loadFund() {
+    function fdReport(j) {
+        const rep = j.report, readings = j.readings || [], inds = (rep && rep.indicators) || [];
+        const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na ${esc(day(rep.asof))} · ${fdFrom(rep.source)}` : "Brak danych z pliku"}</span></div>`;
+        if (!rep) return head + '<p class="nr-empty">Wgraj plik z sekcją „fundamentalna” (przycisk „Wczytaj JSON” u góry).</p>' +
+            (readings.length ? fdSummary({ counts: j.reading_counts }, readings.length) + fdGroups([], readings) : "");
+        return head + fdSummary(rep, inds.length + readings.length) + fdGroups(inds, readings) + fdSectors(rep.sectors) + fdHistory(j.history);
+    }
+    async function loadFund(keepForm) {
         const box = $("fd-main");
         const manOpen = !!($("fd-manual") && $("fd-manual").open);
         const r = await api("/api/fundamental/report");
         if (r.status === 503) { box.innerHTML = SETUP; return; }
         if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać raportu fundamentalnego.</p>'; return; }
-        const j = r.json, rep = j.report;
-        const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na ${esc(day(rep.asof))} · ${fdFrom(rep.source)}` : "Brak danych"}</span></div>`;
-        if (!rep) {
-            box.innerHTML = head + '<p class="nr-empty">Wgraj plik z sekcją „fundamentalna” (przycisk „Wczytaj JSON” u góry).</p>' + fdManualBox(manOpen);
-        } else {
-            const inds = rep.indicators || [];
-            const groups = [...new Set(inds.map(i => i.group))].map(g => `<div class="fd-gh">${esc(g)}</div>${inds.filter(i => i.group === g).map(fdRow).join("")}`).join("");
-            box.innerHTML = head + fdSummary(rep) + groups + fdSectors(rep.sectors) + fdHistory(j.history) + fdManualBox(manOpen);
+        if (keepForm && $("fd-report")) {                   // po dodaniu / usunięciu odczytu: nowe liczby i wiersze, historia zostaje rozwinięta
+            const hist = !!($("fd-history") && $("fd-history").closest("details").open);
+            $("fd-report").innerHTML = fdReport(r.json);
+            if (hist && $("fd-history")) $("fd-history").closest("details").open = true;
+            return;
         }
+        box.innerHTML = `<div id="fd-report">${fdReport(r.json)}</div>` + fdManualBox(manOpen);
         fdLoadManual();
     }
     document.addEventListener("click", async e => {
@@ -10199,12 +10219,14 @@ const Newsroom = (() => {
                 document.querySelectorAll("#fd-m-sent .fd-sg").forEach(b => b.classList.remove("on"));
                 if (msg) { msg.className = "fd-msg ok"; msg.textContent = "Zapisano."; }
                 fdRefreshManList();
+                loadFund(true);
             } else if (msg) { msg.className = "fd-msg err"; msg.textContent = (r.json && r.json.message) || "Nie udało się zapisać odczytu."; }
         } else if (t.dataset.fd === "del") {
             if (!confirm("Usunąć ten odczyt?")) return;
             const r = await api("/api/fundamental/manual/" + (+t.dataset.id), { method: "DELETE" });
             const msg = $("fd-m-msg");
-            if (r.ok) fdRefreshManList(); else if (msg) { msg.className = "fd-msg err"; msg.textContent = "Nie udało się usunąć odczytu."; }
+            if (r.ok) { fdRefreshManList(); loadFund(true); }
+            else alert("Nie udało się usunąć odczytu.");
         }
     });
 
