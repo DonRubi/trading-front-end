@@ -738,7 +738,7 @@
         .nr-chip.f { color: var(--accent-hover); background: rgba(201,148,0,.14); } .nr-chip.n { color: #8fb0ff; background: rgba(91,141,239,.12); } .nr-chip.s { color: #8a93a0; background: rgba(138,147,160,.1); }
         .nr-dir { font-size: .76rem; font-weight: 600; } .nr-dir.up { color: var(--success); } .nr-dir.down { color: var(--danger); } .nr-dir.mix { color: var(--accent-hover); } .nr-dir.na { color: var(--text-muted); }
         .nr-tweet { font-size: .95rem; line-height: 1.5; margin: 2px 0 6px; overflow-wrap: anywhere; }
-        .nr-meta { color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+        .nr-meta { color: var(--text-muted); font-size: .74rem; display: flex; flex-wrap: wrap; gap: 4px 12px; } .nr-meta a { color: var(--accent-hover); }
         .nr-card details { margin-top: 8px; } .nr-card summary { cursor: pointer; color: var(--text-muted); font-size: .78rem; } .nr-card summary:hover { color: var(--text-main); }
         .nr-why { font-size: .8rem; line-height: 1.55; margin-top: 6px; color: var(--text-main); } .nr-why q { color: var(--text-muted); font-style: italic; } .nr-why ul { margin: 6px 0 0 18px; color: var(--text-muted); } .nr-why a { color: var(--accent-hover); }
         .nr-rules { color: #e0b64a; font-size: .74rem; margin-top: 4px; }
@@ -805,6 +805,8 @@
         .nr-mg { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 36px; }
         .nr-mg.on { border-color: var(--accent); color: var(--accent-hover); background: rgba(201,148,0,.14); } .nr-mg.up.on { color: var(--success); border-color: currentColor; background: rgba(14,203,129,.10); } .nr-mg.down.on { color: var(--danger); border-color: currentColor; background: rgba(246,70,93,.10); } .nr-mg.mix.on { color: #c9ced6; border-color: currentColor; background: rgba(201,206,214,.10); }
         .nr-man-msg { font-size: .8rem; margin-top: 6px; } .nr-man-msg.err { color: var(--danger); } .nr-man-msg.ok { color: var(--success); } .nr-man-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; }
+        .nr-io { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; } .nr-io-msg { flex-basis: 100%; font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; } .nr-io-msg:empty { display: none; }
+        .nr-io-msg.err { color: var(--danger); } .nr-io-msg.ok { color: var(--success); } .nr-io-msg ul { margin: 4px 0 0 18px; color: var(--text-muted); }
         .nr-card.nr-manual { border-style: dashed; } .nr-vote button.nr-del { margin-left: auto; }
         @media (max-width: 600px) { .nr-man-form { grid-template-columns: 1fr; } }
         .nr-setup { border: 1px dashed var(--accent); border-radius: 10px; padding: 14px; font-size: .85rem; line-height: 1.6; color: var(--text-main); background: rgba(201,148,0,.06); } .nr-setup code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
@@ -1617,6 +1619,13 @@
             <button type="button" class="tab-btn active" role="tab" data-nr-main="analysis">Analiza</button>
             <button type="button" class="tab-btn" role="tab" data-nr-main="newsroom">Newsroom</button>
         </div>
+        <div class="nr-io" id="nr-io">
+            <button type="button" class="nr-pill" data-io="pick">⬆ Wczytaj JSON</button>
+            <button type="button" class="nr-pill" data-io="export">⬇ Obecne dane</button>
+            <button type="button" class="nr-pill" data-io="template">⬇ Wzór</button>
+            <input type="file" id="nr-io-file" accept=".json,application/json" hidden>
+            <div class="nr-io-msg" id="nr-io-msg" aria-live="polite"></div>
+        </div>
         <div id="nr-analysis" class="nr-pane">
             <div class="nr-sub" role="tablist" aria-label="Analiza">
                 <button type="button" class="nr-pill active" role="tab" data-nr-sub="tech">Techniczna</button>
@@ -1635,7 +1644,6 @@
                 <button type="button" class="nr-pill" role="tab" data-nr-seg="radar">Radar</button>
                 <button type="button" class="nr-pill" role="tab" data-nr-seg="base">Baza</button>
                 <button type="button" class="nr-pill" role="tab" data-nr-seg="macro">Makro</button>
-                <label class="nr-noise"><input type="checkbox" id="nr-noise"> pokaż szum</label>
             </div>
             <details class="nr-man" id="nr-man">
                 <summary>＋ Dodaj wpis ręczny</summary>
@@ -1648,7 +1656,7 @@
                     <button type="button" class="nr-pill" data-nr-madd>Dodaj wpis</button>
                 </div>
                 <div class="nr-man-msg" id="nr-m-msg"></div>
-                <div class="nr-man-hint">Wpis znika po 7 dniach. Segment (Posiadane, Radar, Baza albo Makro dla SPX, WIG20, VIX) dobiera się sam według tickera. Nie jest wysyłany do oceny przez agenta.</div>
+                <div class="nr-man-hint">Wpis znika po 7 dniach. Segment (Posiadane, Radar, Baza albo Makro dla SPX, WIG20, VIX) dobiera się sam według tickera.</div>
             </details>
             <div id="nr-status" class="nr-status"></div>
             <div id="nr-feed"><p class="nr-empty">Ładowanie…</p></div>
@@ -9900,16 +9908,16 @@ window.Analogs = (function () {
     return { open: open, search: search };
 })();
 // ===================== Przegląd dnia: Analiza (Techniczna, Fundamentalna) + Newsroom (Posiadane, Radar, Baza, Makro) =====================
-// Źródło: /api/newsroom/* (backend newsroom.py). Oceny „fundament / szum / niejasne” wykonuje zaplanowane zadanie Claude według rubryki R1; tu tylko odczyt i Twoja ocena trafności (👍/👎).
+// Źródło: /api/daily/*, /api/newsroom/*, /api/fundamental/*. Od 2026-12-22 wszystkie dane zakładki wpisuje użytkownik (plik JSON albo formularze); aplikacja nic nie pobiera i nie ocenia.
 const Newsroom = (() => {
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const $ = id => document.getElementById(id);
     const st = { main: "analysis", sub: "tech", seg: "held", noise: false, tp: "day", mimp: "", msent: "" };
     const SEG = {
-        held: "Spółki z otwartymi transakcjami · przegląd codziennie rano i wieczorem",
-        radar: "Wejście z Radaru zagrań do 10% · podsumowanie tygodnia w piątek + flaga przy ruchu ≥ 5%, wolumenie lub zgłoszeniu spółki",
-        base: "Pozostałe spółki z Bazy danych · tylko przy ruchu dnia ≥ 10%",
-        macro: "S&P 500 lub WIG20 ± 2% albo VIX ± 20% w dniu"
+        held: "Spółki z otwartymi transakcjami",
+        radar: "Spółki z Radaru zagrań do 10% od wejścia",
+        base: "Pozostałe spółki (z Bazy danych albo spoza niej)",
+        macro: "S&P 500, WIG20 i VIX"
     };
     const IMP = { fundament: ["FUNDAMENT", "f"], szum: ["SZUM", "s"], niejasne: ["NIEJASNE", "n"] };
     const DIR = { pozytywny: ["▲ pozytywny", "up"], negatywny: ["▼ negatywny", "down"], mieszany: ["◆ mieszany", "mix"], neutralny: ["◆ neutralny", "mix"], nieznany: ["? kierunek nieznany", "na"] };
@@ -9923,7 +9931,7 @@ const Newsroom = (() => {
     const HOR = { dni: "dni", tygodnie: "tygodnie", kwartaly: "kwartały", trwaly: "trwały" };
     const SRC = { dokument: "📄 dokument", spolka: "🏢 komunikat spółki", media: "📰 media", reczny: "✍ wpis ręczny" };
     const CONF = { niska: "niska", srednia: "średnia", wysoka: "wysoka" };
-    const SETUP = '<div class="nr-setup"><b>Newsroom nie jest jeszcze uruchomiony.</b><br>Uruchom raz plik <code>sql/newsroom.sql</code> w Supabase (SQL Editor). Zbieranie wiadomości ruszy samo wg harmonogramu (8:20, 17:35, 22:40), a oceny dopisuje zaplanowane zadanie Claude (instrukcja: <code>docs/NEWSROOM_ZADANIE.md</code>).</div>';
+    const SETUP = '<div class="nr-setup"><b>Brakuje tabel w bazie.</b><br>Uruchom raz plik <code>sql/newsroom.sql</code> w Supabase (SQL Editor).</div>';
 
     async function api(path, init) {
         try {
@@ -9938,18 +9946,19 @@ const Newsroom = (() => {
     const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? esc(u) : "#";
 
     // ---------------- Analiza > Techniczna
+    function techFoot(it, aiLabel) {
+        const mine = it.model === "wpis ręczny", link = (it.numbers || {}).link || (/^https?:/i.test(it.source_url || "") ? it.source_url : "");
+        return `<span>${mine ? "✍ Twój wpis" : aiLabel}</span>${link ? `<a href="${safeUrl(link)}" target="_blank" rel="noopener">Źródło 🔗</a>` : ""}`;
+    }
     function techCard(it, first) {
         const n = it.numbers || {};
         const nums = (n.ndx_zamkniecie != null || n.vix_zamkniecie != null) ? '<div class="nr-nums">' +
             (n.ndx_zamkniecie != null ? `<span>Nasdaq 100 <b>${num(n.ndx_zamkniecie, 2)}</b> <span class="${n.ndx_zmiana_pct >= 0 ? "up" : "down"}">${n.ndx_zmiana_pct >= 0 ? "+" : ""}${num(n.ndx_zmiana_pct, 2)}%</span></span>` : "") +
             (n.vix_zamkniecie != null ? `<span>VIX <b>${num(n.vix_zamkniecie, 2)}</b> <span class="${n.vix_zmiana_pct >= 0 ? "down" : "up"}">${n.vix_zmiana_pct >= 0 ? "+" : ""}${num(n.vix_zmiana_pct, 2)}%</span></span>` : "") + "</div>" : "";
         const head = `<div class="nr-head"><span class="nr-name">Sesja ${day(it.day)}</span>${first ? '<span class="nr-chip f">NAJNOWSZA</span>' : ""}</div>`;
-        if (it.status !== "rated" || !it.summary) {
-            return `<div class="nr-card nr-imp-n nr-tech-card">${head}${nums}<p class="nr-empty" style="padding:6px 0">⏳ Czeka na streszczenie (zadanie AI jeszcze go nie przetworzyło).</p><div class="nr-foot"><a href="${safeUrl(it.source_url)}" target="_blank" rel="noopener">Oryginalny wpis (heniu.blog) 🔗</a></div></div>`;
-        }
         const terms = (it.terms || []).length ? '<ul class="nr-terms">' + it.terms.map(t => `<li><b>${esc(t.term)}</b> – ${esc(t.plain)}</li>`).join("") + "</ul>" : "";
         return `<div class="nr-card nr-imp-f nr-tech-card${first ? "" : " old"}">${head}${nums}<div class="nr-sum">${esc(it.summary)}</div>${terms}` +
-            `<div class="nr-foot"><span>Streszczenie AI wpisu heniu.blog${it.model ? " · " + esc(it.model) : ""}</span><a href="${safeUrl(it.source_url)}" target="_blank" rel="noopener">Oryginalny wpis 🔗</a></div></div>`;
+            `<div class="nr-foot">${techFoot(it, "Starsze streszczenie AI")}</div></div>`;
     }
     const TP = { day: ["technical", "Dzień"], week: ["technical_week", "Tydzień"], month: ["technical_month", "Miesiąc"] };
     const tpTabs = () => '<div class="nr-tp" role="tablist" aria-label="Okres">' + Object.entries(TP).map(([k, v]) => `<button type="button" class="nr-pill${st.tp === k ? " active" : ""}" role="tab" data-nr-tp="${k}">${v[1]}</button>`).join("") + "</div>";
@@ -9961,20 +9970,17 @@ const Newsroom = (() => {
     function periodCard(it, first) {
         const n = it.numbers || {}, lab = n.etykiety || {};
         const dir = lab.kierunek === "wzrostowy" ? "up" : lab.kierunek === "spadkowy" ? "down" : "flat";
-        const chips = (lab.kierunek ? `<span class="nr-chip ${dir}" title="Kierunek liczy serwer z zamknięcia Nasdaq-100">KIERUNEK: ${esc(String(lab.kierunek).toUpperCase())}</span>` : "") +
-            (lab.tempo ? `<span class="nr-chip tempo" title="Tempo porównane z poprzednim okresem">TEMPO: ${esc(String(lab.tempo).toUpperCase())}</span>` : "");
+        const chips = (lab.kierunek ? `<span class="nr-chip ${dir}" title="Kierunek">KIERUNEK: ${esc(String(lab.kierunek).toUpperCase())}</span>` : "") +
+            (lab.tempo ? `<span class="nr-chip tempo" title="Tempo">TEMPO: ${esc(String(lab.tempo).toUpperCase())}</span>` : "");
         const nums = '<div class="nr-nums">' + (n.ndx_zamkniecie != null ? `<span>Nasdaq 100 <b>${num(n.ndx_zamkniecie, 2)}</b> <span class="${n.ndx_zmiana_pct >= 0 ? "up" : "down"}">${n.ndx_zmiana_pct >= 0 ? "+" : ""}${num(n.ndx_zmiana_pct, 2)}%</span></span>` : "") +
             (n.vix_zamkniecie != null ? `<span>VIX <b>${num(n.vix_zamkniecie, 2)}</b> <span class="${n.vix_zmiana_pct >= 0 ? "down" : "up"}">${n.vix_zmiana_pct >= 0 ? "+" : ""}${num(n.vix_zmiana_pct, 2)}%</span></span>` : "") +
             (n.od_szczytu_pct != null ? `<span>od rocznego szczytu <b class="down">${num(n.od_szczytu_pct, 2)}%</b></span>` : "") + "</div>";
         const head = `<div class="nr-head"><span class="nr-name">${esc(it.source_title || it.day)}</span>${first ? '<span class="nr-chip f">NAJNOWSZY</span>' : ""}${chips}</div>`;
-        if (it.status !== "rated" || !it.summary) {
-            return `<div class="nr-card nr-imp-n nr-tech-card">${head}${nums}<p class="nr-empty" style="padding:6px 0">⏳ Czeka na raport (zadanie AI jeszcze go nie napisało). Kierunek i tempo są już policzone z cen.</p></div>`;
-        }
         const { head: h, secs } = periodSections(it.summary);
         const body = secs.map(x => `<div class="nr-per-sec"><h4>${esc(x.title)}</h4><p>${esc(x.body)}</p></div>`).join("");
         const terms = (it.terms || []).length ? `<details class="nr-gloss"><summary>Słowniczek: pojęcia z tego raportu (${it.terms.length})</summary><ul class="nr-terms">${it.terms.map(t => `<li><b>${esc(t.term)}</b> – ${esc(t.plain)}${t.example ? `<span class="ex">Przykład: ${esc(t.example)}</span>` : ""}</li>`).join("")}</ul></details>` : "";
         return `<div class="nr-card nr-imp-f nr-tech-card${first ? "" : " old"}">${head}${nums}<div class="nr-per-head">${esc(h)}</div>${body}${terms}` +
-            `<div class="nr-foot"><span>Raport AI na podstawie wpisów heniu.blog z okresu${it.model ? " · " + esc(it.model) : ""}</span></div></div>`;
+            `<div class="nr-foot">${techFoot(it, "Starszy raport AI")}</div></div>`;
     }
     async function loadTech() {
         const box = $("nr-tech");
@@ -9982,15 +9988,14 @@ const Newsroom = (() => {
             const r = await api(`/api/newsroom/analysis?kind=${TP[st.tp][0]}`);
             if (r.status === 503) { box.innerHTML = tpTabs() + SETUP; return; }
             if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = tpTabs() + '<p class="nr-empty">Nie udało się wczytać raportu.</p>'; return; }
-            const note = '<p class="nr-per-note">Kierunek i tempo liczy serwer z cen zamknięcia Nasdaq-100 (próg „boczny”: ±0,5% w tygodniu, ±1,5% w miesiącu; tempo to porównanie z poprzednim okresem). Tekst pisze AI prostym językiem na podstawie wpisów heniu.blog. To opis rynku, nie rekomendacja.</p>';
-            box.innerHTML = tpTabs() + note + (r.json.items.length ? r.json.items.map((it, i) => periodCard(it, i === 0)).join("") : `<p class="nr-empty">Brak raportów ${st.tp === "week" ? "tygodniowych. Pierwszy pojawi się po zakończeniu tygodnia (w piątek wieczorem)" : "miesięcznych. Pierwszy pojawi się po ostatniej sesji miesiąca"}.</p>`);
+            box.innerHTML = tpTabs() + (r.json.items.length ? r.json.items.map((it, i) => periodCard(it, i === 0)).join("") : `<p class="nr-empty">Brak raportów ${st.tp === "week" ? "tygodniowych" : "miesięcznych"}. Wgraj plik z sekcją „techniczna”.</p>`);
             return;
         }
         const r = await api("/api/newsroom/analysis?kind=technical");
         if (r.status === 503) { box.innerHTML = tpTabs() + SETUP + archiveHtml(); bindArchive(); return; }
         if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = tpTabs() + '<p class="nr-empty">Nie udało się wczytać analizy technicznej.</p>' + archiveHtml(); bindArchive(); return; }
         const items = r.json.items;
-        box.innerHTML = tpTabs() + (items.length ? items.map((it, i) => techCard(it, i === 0)).join("") : '<p class="nr-empty">Brak streszczeń. Pierwsze pojawi się po najbliższym zbieraniu (rano i wieczorem w dni robocze).</p>') + archiveHtml();
+        box.innerHTML = tpTabs() + (items.length ? items.map((it, i) => techCard(it, i === 0)).join("") : '<p class="nr-empty">Brak wpisów. Wgraj plik z sekcją „techniczna”.</p>') + archiveHtml();
         bindArchive();
     }
     function archiveHtml() { return '<details id="nr-archive" class="nr-card nr-imp-s"><summary>Archiwum starszych streszczeń (do 7.10.2026)</summary><div id="nr-archive-body" class="nr-why"></div></details>'; }
@@ -10008,52 +10013,30 @@ const Newsroom = (() => {
     }
 
     // ---------------- Analiza > Fundamentalna
-    // Źródło: /api/fundamental/* (backend fundamental.py). Raport liczy serwer z darmowych danych (Yahoo, AAII, FINRA, CFTC) wg jawnych reguł; tu tylko odczyt.
-    const FD_SIG = { byczy: ["BYCZY", "bull"], niedzwiedzi: ["NIEDŹWIEDZI", "bear"], neutralny: ["NEUTRALNY", "neu"], brak: ["BRAK DANYCH", "na"] };
-    const FD_MODE = { trend: "trend", kontrarianski: "strach / chciwość", info: "informacja" };
-    const FD_EV = { brak: "reguła autora, bez naszego testu", slaby: "słaby dowód (mała próba lub efekt z odbicia rynku)", test_nie: "nasz test nie wykazał przewagi nad bazą (głos tylko informacyjny)" };
-    const FD_EDGE = { byki: ["PO STRONIE BYKÓW", "bull"], niedzwiedzie: ["PO STRONIE NIEDŹWIEDZI", "bear"], wyrownana: ["WYRÓWNANA", "neu"] };
-    const FD_OPP = { silna: ["SILNA", "bull"], wstepna: ["WSTĘPNA", "gold"], brak: ["BRAK", "na"] };
-    const fdTag = i => i.fear >= 2 ? '<span class="fd-tag fear2">EKSTREMALNY STRACH</span>' : i.fear === 1 ? '<span class="fd-tag fear1">STRACH</span>' : i.fear <= -1 ? '<span class="fd-tag greed">CHCIWOŚĆ</span>' : "";
+    // Źródło: /api/fundamental/* (backend daily_manual.py). Wskaźniki, sentyment i komentarze pochodzą z pliku użytkownika; serwer nic nie liczy.
+    const FD_SIG = { byczy: ["BYCZY", "bull"], niedzwiedzi: ["NIEDŹWIEDZI", "bear"], neutralny: ["NEUTRALNY", "neu"], brak: ["BRAK", "na"] };
     const fdPct = v => v == null || isNaN(v) ? "–" : `<span class="${v >= 0 ? "fd-up" : "fd-down"}">${v >= 0 ? "+" : ""}${num(v, 1)}%</span>`;
+    const fdFrom = src => src === "reczny" ? "z Twojego pliku" : "ostatni stan automatyczny, zastąpi go Twój plik";
     function fdSummary(rep) {
-        const s = rep.summary, [el, ec] = FD_EDGE[s.edge] || ["", "neu"], [ol, oc] = FD_OPP[s.opportunity] || ["", "na"];
-        const tot = (s.bull + s.bear + s.neutral) || 1, se = s.sentiment || {};
-        const gauge = se.value == null ? '<div class="fd-big fd-gauge"><small>Indeks nastrojów (proxy)</small><span class="fd-cnt">za mało danych</span></div>' :
-            `<div class="fd-big fd-gauge"><small>Indeks nastrojów (proxy)</small><div class="fd-g-track"><span style="left:${Math.max(0, Math.min(100, se.value))}%"></span></div><div class="fd-g-lab"><span>strach</span><b>${num(se.value, 0)} / 100 · ${esc(se.label)}</b><span>chciwość</span></div></div>`;
-        const lines = (s.lines || []).map(l => `<li class="${(s.warnings || []).includes(l) ? "warn" : l.startsWith("Dowód") ? "ev" : ""}">${esc(l)}</li>`).join("");
-        const vd = s.verdicts || null;
-        const vtile = (key, title, hint) => {
-            const v = vd && vd[key]; if (!v) return "";
-            const [vl, vc] = FD_EDGE[v.verdict] || ["", "neu"];
-            return `<div class="fd-big" data-fd-verdict="${key}"><small>${title}</small><span class="fd-chip ${vc}">${vl}</span><span class="fd-cnt"><b class="bull">${v.bull} byczych</b> · <b class="bear">${v.bear} niedźwiedzich</b> (z ${v.n})</span><span class="fd-cnt">${hint}</span></div>`;
-        };
-        const two = vd ? vtile("trend", "Trend i struktura", "kierunek cen, szerokość, rotacja, kredyt") + vtile("fear_greed", "Strach i chciwość", "nastroje i pozycjonowanie (kontrariańsko)") : "";
-        return `<div class="fd-sum" id="fd-summary"><div class="fd-top">` + two +
-            `<div class="fd-big"><small>${vd ? "Razem" : "Przewaga"}</small><span class="fd-chip ${ec}">${el}</span><div class="fd-bar" title="byczych ${s.bull}, neutralnych ${s.neutral}, niedźwiedzich ${s.bear}"><i class="b" style="width:${100 * s.bull / tot}%"></i><i class="n" style="width:${100 * s.neutral / tot}%"></i><i class="r" style="width:${100 * s.bear / tot}%"></i></div>` +
-            `<span class="fd-cnt"><b class="bull">${s.bull} byczych</b> · ${s.neutral} neutralnych · <b class="bear">${s.bear} niedźwiedzich</b> (z ${s.counted} liczonych)</span></div>` +
-            `<div class="fd-big"><small>Okazja kupowania strachu</small><span class="fd-chip ${oc}">${ol}</span><span class="fd-cnt">${s.fear_n} z ${s.contra_n} grup mierników w strefie strachu${s.fear_extreme_n ? `, ekstremalny: ${s.fear_extreme_n}` : ""}</span>${(s.fear_names || []).length ? `<span class="fd-cnt">${esc(s.fear_names.slice(0, 4).join(", "))}</span>` : ""}</div>${gauge}</div>` +
-            `<ul class="fd-lines">${lines}</ul></div>`;
+        const v = FD_SIG[rep.sentiment], lines = (rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
+        if (!v && !lines) return "";
+        return `<div class="fd-sum" id="fd-summary">${v ? `<div class="fd-top"><div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div></div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
     function fdRow(i) {
-        const [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
-        const dim = i.signal !== "brak" && !i.counts;
-        const note = i.stale ? "dane nieświeże, miernik nie głosuje" : dim ? "pokazany jako informacja, nie liczy się do przewagi" : "";
-        const why = `<details><summary>dlaczego taki werdykt</summary><div class="fd-why">${i.rule ? `<div><b>Reguła:</b> ${esc(i.rule)}</div>` : ""}<div><b>Dowód:</b> ${esc(FD_EV[i.ev] || i.ev)}${i.evidence ? ` · ${esc(i.evidence)}` : ""}</div>` +
-            `<div><b>Źródło:</b> ${esc(i.source || "")}${i.asof ? ` · stan na ${esc(i.asof)}` : ""}${i.score != null ? ` · wynik do indeksu nastrojów: ${num(i.score, 0)}/100` : ""}</div></div></details>`;
-        return `<div class="fd-row ${i.counts ? sc : ""}${dim || i.stale ? " dim" : ""}" data-fd-id="${esc(i.id)}"><div class="fd-name">${esc(i.name)}<span class="fd-tag mode">${esc(FD_MODE[i.mode] || i.mode)}</span>${fdTag(i)}</div><span class="fd-sig ${sc}">${sl}</span>` +
-            `<div class="fd-val">${esc(i.display || "–")}</div>${i.context ? `<div class="fd-ctx">${esc(i.context)}</div>` : ""}${note ? `<div class="fd-ctx">${esc(note)}</div>` : ""}${i.signal !== "brak" ? why : ""}</div>`;
+        const has = i.signal && i.signal !== "brak", [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
+        const ctx = [i.comment, i.source].filter(Boolean).map(esc).join(" · ");
+        return `<div class="fd-row ${has ? sc : ""}"><div class="fd-name">${esc(i.name)}</div>${has ? `<span class="fd-sig ${sc}">${sl}</span>` : "<span></span>"}` +
+            `${i.value ? `<div class="fd-val">${esc(i.value)}</div>` : ""}${ctx ? `<div class="fd-ctx">${ctx}</div>` : ""}</div>`;
     }
     function fdSectors(rows) {
         if (!rows || !rows.length) return "";
-        const body = rows.map(r => `<tr><td>${esc(r.name)} <span style="color:var(--text-muted)">${esc(r.sym)}</span></td><td>${fdPct(r.r1)}</td><td>${fdPct(r.r5)}</td><td>${fdPct(r.r20)}</td><td>${fdPct(r.rel20)}</td><td>${r.above50 ? '<span class="fd-up">tak</span>' : '<span class="fd-down">nie</span>'}</td></tr>`).join("");
-        return `<div class="fd-gh">Sektory USA (SPDR): kierunek przepływu kapitału</div><div class="fd-box" style="margin-top:0"><div class="fd-scroll"><table class="fd-tbl" id="fd-sectors"><thead><tr><th>Sektor</th><th>1 dz.</th><th>5 sesji</th><th>20 sesji</th><th>vs S&amp;P 20</th><th>ponad 50 DMA</th></tr></thead><tbody>${body}</tbody></table></div>` +
-            '<div class="fd-hint">„vs S&amp;P 20” = nadwyżka stopy zwrotu nad S&amp;P 500 w 20 sesji (w pp). Posortowane od najsilniejszego względem rynku.</div></div>';
+        const body = rows.map(r => `<tr><td>${esc(r.name)} <span style="color:var(--text-muted)">${r.name === r.sym ? "" : esc(r.sym)}</span></td><td>${fdPct(r.r1)}</td><td>${fdPct(r.r5)}</td><td>${fdPct(r.r20)}</td><td>${fdPct(r.rel20)}</td><td>${r.above50 == null ? "–" : r.above50 ? '<span class="fd-up">tak</span>' : '<span class="fd-down">nie</span>'}</td></tr>`).join("");
+        return `<div class="fd-gh">Sektory</div><div class="fd-box" style="margin-top:0"><div class="fd-scroll"><table class="fd-tbl" id="fd-sectors"><thead><tr><th>Sektor</th><th>1 dz.</th><th>5 sesji</th><th>20 sesji</th><th>vs S&amp;P 20</th><th>ponad 50 DMA</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
     }
     function fdHistory(h) {
-        if (!h || h.length < 1) return "";
-        const body = h.map(x => { const [el, ec] = FD_EDGE[x.edge] || ["–", "na"], [ol] = FD_OPP[x.opportunity] || ["–"]; return `<tr><td>${esc(x.asof)}</td><td><span class="fd-sig ${ec}">${el}</span></td><td>${x.bull ?? "–"} : ${x.bear ?? "–"}</td><td>${ol}</td><td>${x.sentiment == null ? "–" : num(x.sentiment, 0)}</td><td>${num(x.spx_close, 0)}</td></tr>`; }).join("");
-        return `<details class="fd-box"><summary>Historia raportów (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Sesja</th><th>Przewaga</th><th>Byki : niedźw.</th><th>Okazja strachu</th><th>Nastroje</th><th>S&amp;P 500</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+        if (!h || h.length < 2) return "";
+        const body = h.map(x => { const v = FD_SIG[x.sentiment]; return `<tr><td>${esc(x.asof)}</td><td>${v ? `<span class="fd-sig ${v[1]}">${v[0]}</span>` : "–"}</td><td style="white-space:normal">${esc(x.line || "")}</td></tr>`; }).join("");
+        return `<details class="fd-box"><summary>Historia (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Dzień</th><th>Sentyment</th><th>Notatka</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
     }
     // Odczyty ręczne (dane płatne cytowane przez autora): użytkownik wpisuje datę, wartość, komentarz i swój sentyment. Nie wchodzą do raportu.
     let fdPresets = {}, fdSent = "";
@@ -10103,7 +10086,7 @@ const Newsroom = (() => {
             '<input id="fd-m-note" type="text" maxlength="200" autocomplete="off" placeholder="krótki komentarz (opcjonalnie)" aria-label="Komentarz"></div>' +
             '<div class="fd-sent" id="fd-m-sent"><button type="button" class="fd-sg bull" data-fd="sent" data-v="byczy">Byczy</button><button type="button" class="fd-sg bear" data-fd="sent" data-v="niedzwiedzi">Niedźwiedzi</button><button type="button" class="fd-sg neu" data-fd="sent" data-v="neutralny">Neutralny</button>' +
             '<button type="button" class="nr-pill" data-fd="add">Zapisz odczyt</button></div><div class="fd-hint" id="fd-m-hint"></div><div class="fd-msg" id="fd-m-msg"></div>' +
-            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">To Twoje notatki z sentymentem wybranym przez Ciebie. Nie wchodzą do przewagi, okazji strachu ani indeksu nastrojów.</div>';
+            '<div id="fd-m-list" style="margin-top:8px"></div><div class="fd-hint">To Twoje notatki. Można je też wgrać plikiem (sekcja „odczyty”).</div>';
         $("fd-m-date").value = new Date().toLocaleDateString("sv-SE");
         $("fd-m-metric").addEventListener("change", fdManHint);
         fdManHint();
@@ -10113,50 +10096,58 @@ const Newsroom = (() => {
         const r = await api("/api/fundamental/manual");
         if (r.ok && r.json && Array.isArray(r.json.items) && $("fd-m-list")) $("fd-m-list").innerHTML = fdManList(r.json.items);
     }
-    // Sygnały historyczne: dziennik wystąpień. „Powinno” = mediana i % na plusie z tabeli, „Jest” = faktyczny zwrot albo data, w której pole się wypełni.
+    // Sygnały historyczne: dziennik wystąpień z pliku. „Powinno” = mediana i % na plusie z historii, „Jest” = faktyczny zwrot albo data, w której pole się wypełni.
     const fsPct = v => v == null ? "–" : `${v > 0 ? "+" : ""}${num(v, 1)}%`;
-    const fsDate = (iso, year) => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: year || "numeric" }) : esc(iso); };
+    const fsDate = (iso, year) => { const d = iso ? new Date(iso + "T12:00:00") : null; return d && !isNaN(d) ? d.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: year || "numeric" }) : esc(iso || "–"); };
+    const fsTimes = n => `${n} ${n === 1 ? "raz" : "razy"}`;
+    const fsDot = t => /[.!?]$/.test(t) ? esc(t) : esc(t) + ".";
     function fsActual(e, m) {
         const v = e.ret[m], t = e.table[m];
         if (v == null) {
             // w nawiasie zmiana od dnia sygnału; kolor mówi tylko, czy kierunek zgadza się z historią
             const same = e.now && t && t.med ? (e.now > 0) === (t.med > 0) : null;
-            return `<td class="fs-wait">${fsDate(e.fill[m], "2-digit")}<small class="${same === null ? "" : same ? "up" : "down"}">(${fsPct(e.now)})</small></td>`;
+            return `<td class="fs-wait">${fsDate(e.fill[m], "2-digit")}${e.now == null ? "" : `<small class="${same === null ? "" : same ? "up" : "down"}">(${fsPct(e.now)})</small>`}</td>`;
         }
         return `<td class="${t ? (v >= t.med ? "up" : "down") : ""}">${fsPct(v)}</td>`;
     }
     const fsHead = hz => `<thead><tr><th></th>${hz.map(m => `<th>${m} mies.</th>`).join("")}</tr></thead>`;
     const fsCells = (table, hz) => hz.map(m => { const t = table[m]; return t ? `<td>${fsPct(t.med)}${t.own ? "*" : ""}<small>${t.pct}% na plus</small></td>` : "<td>–</td>"; }).join("");
     function fsEntry(e, hz) {
+        const sub = [`Sygnał <b>${fsDate(e.date)}</b>`, e.index ? esc(e.index) : "", e.prior == null ? "" : `wcześniej ${fsTimes(e.prior)}${e.since ? ` (od ${e.since} r.)` : ""}`].filter(Boolean).join(" · ");
         return `<div class="fs-card" data-fs="${esc(e.id)}" data-date="${esc(e.date)}"><div class="fs-head"><span class="fs-title">${esc(e.title)}</span>${e.remove_on ? `<span class="fs-chip">komplet, znika ${fsDate(e.remove_on).slice(0, 5)}</span>` : ""}</div>` +
-            `<div class="fs-sub">Sygnał <b>${fsDate(e.date)}</b> · ${esc(e.index)} · wcześniej ${e.prior} ${e.prior === 1 ? "raz" : "razy"}${e.since ? ` (od ${e.since} r.)` : ""}</div>` +
-            `<table class="fs-t">${fsHead(hz)}<tbody>` +
+            `<div class="fs-sub">${sub}</div><table class="fs-t">${fsHead(hz)}<tbody>` +
             `<tr class="fs-now"><td>Jest</td>${hz.map(m => fsActual(e, m)).join("")}</tr><tr class="fs-exp"><td>Powinno</td>${fsCells(e.table, hz)}</tr></tbody></table></div>`;
     }
     function fsTracked(list, hz) {
-        const rows = list.map(t => `<div class="fs-tr" data-fs="${esc(t.id)}"><b>${esc(t.title)}</b>` +
-            `<div class="fs-sub"><b>Kiedy:</b> ${esc(t.condition)}.<br><b>Teraz:</b> ${esc(t.state)}.</div>` +
-            `<table class="fs-t">${fsHead(hz)}<tbody><tr class="fs-hist"><td>Historia</td>${fsCells(t.table, hz)}</tr></tbody></table>` +
-            `<div class="fs-sub">${esc(t.index)}. Wystąpił ${t.count} ${t.count === 1 ? "raz" : "razy"}${t.since ? ` od ${t.since} r.` : ""}, ostatnio ${fsDate(t.last)}; ${esc(t.verdict.text)}.<br>Źródło: ${esc(t.source)}. ${esc(t.note)}</div></div>`).join("");
-        return `<details class="fd-box" id="fs-tracked"><summary>Opis śledzonych sygnałów (${list.length})</summary><div class="fs-sub">To nie są logi, tylko lista zjawisk, na które aplikacja czeka. Gdy któreś wystąpi, pojawi się wpis w dzienniku wyżej. „Historia” = typowy zwrot (mediana) po takim sygnale i jak często był na plusie.</div>${rows}</details>`;
+        if (!list.length) return "";
+        const rows = list.map(t => {
+            const when = [t.condition ? `<b>Kiedy:</b> ${fsDot(t.condition)}` : "", t.state ? `<b>Teraz:</b> ${fsDot(t.state)}` : ""].filter(Boolean).join("<br>");
+            const seen = [t.count == null ? "" : `Wystąpił ${fsTimes(t.count)}${t.since ? ` od ${t.since} r.` : ""}`, t.last ? `ostatnio ${fsDate(t.last)}` : ""].filter(Boolean).join(", ");
+            const foot = [[t.index ? esc(t.index) : "", seen].filter(Boolean).join(". "), [t.source ? `Źródło: ${fsDot(t.source)}` : "", t.note ? esc(t.note) : ""].filter(Boolean).join(" ")].filter(Boolean).join("<br>");
+            return `<div class="fs-tr" data-fs="${esc(t.id)}"><b>${esc(t.title)}</b>${when ? `<div class="fs-sub">${when}</div>` : ""}` +
+                `${Object.values(t.table || {}).some(Boolean) ? `<table class="fs-t">${fsHead(hz)}<tbody><tr class="fs-hist"><td>Historia</td>${fsCells(t.table, hz)}</tr></tbody></table>` : ""}` +
+                `${foot ? `<div class="fs-sub">${foot}</div>` : ""}</div>`;
+        }).join("");
+        return `<details class="fd-box" id="fs-tracked"><summary>Opis śledzonych sygnałów (${list.length})</summary><div class="fs-sub">To nie są logi, tylko lista zjawisk, które obserwujesz. „Historia” = typowy zwrot (mediana) po takim sygnale i jak często był na plusie.</div>${rows}</details>`;
     }
     async function loadSignals() {
         const box = $("fd-sig");
         const r = await api("/api/fundamental/signals");
         if (r.status === 503) { box.innerHTML = SETUP; return; }
-        if (!r.ok || !r.json || r.json.status !== "success" || !r.json.report) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać sygnałów historycznych.</p>'; return; }
-        const rep = r.json.report, hz = rep.horizons || [1, 2, 3, 6], open = !!($("fs-tracked") && $("fs-tracked").open);
-        box.innerHTML = `<div class="fd-head"><span class="fd-asof">Stan na sesję ${esc(day(rep.asof))}</span><button type="button" class="nr-pill" data-fd="sigrefresh">Przelicz teraz</button></div>` +
-            '<div class="fd-hint">Data = sesja, po której pole się wypełni. W nawiasie zmiana od dnia sygnału: zielona idzie w tę samą stronę co historia, czerwona w przeciwną. Wypełnione pole: zielone = lepiej niż „Powinno”, czerwone = gorzej. Miesiąc = 21 sesji. * = policzone z dat tabeli. Komplet znika po tygodniu.</div>' +
-            (rep.warnings || []).map(w => `<div class="nr-setup" style="margin-top:8px">${esc(w)}</div>`).join("") +
+        if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać sygnałów historycznych.</p>'; return; }
+        const rep = r.json.report, open = !!($("fs-tracked") && $("fs-tracked").open);
+        if (!rep) { box.innerHTML = '<p class="nr-empty">Brak dziennika. Wgraj plik z sekcją „sygnaly”.</p>'; return; }
+        const hz = rep.horizons || [1, 2, 3, 6];
+        box.innerHTML = `<div class="fd-head"><span class="fd-asof">Stan na ${esc(day(rep.asof))} · ${fdFrom(rep.source)}</span></div>` +
+            '<div class="fd-hint">Data = kiedy pole się wypełni. W nawiasie zmiana od dnia sygnału: zielona idzie w tę samą stronę co „Powinno”, czerwona w przeciwną. Wypełnione pole: zielone = lepiej niż „Powinno”, czerwone = gorzej. * = policzone z dat tabeli. Komplet znika po tygodniu.</div>' +
             (rep.log.length ? rep.log.map(e => fsEntry(e, hz)).join("") : '<p class="nr-empty">Brak otwartych sygnałów.</p>') + fsTracked(rep.tracked || [], hz);
-        if (open) $("fs-tracked").open = true;
+        if (open && $("fs-tracked")) $("fs-tracked").open = true;
     }
     function fsTab(v) {
         document.querySelectorAll('#fd-tabs [data-fd="tab"]').forEach(b => b.classList.toggle("active", b.dataset.v === v));
         $("fd-main").style.display = v === "main" ? "" : "none";
         $("fd-sig").style.display = v === "sig" ? "" : "none";
-        if (v === "sig") { if (!$("fd-sig").innerHTML) $("fd-sig").innerHTML = '<p class="nr-empty">Liczę…</p>'; loadSignals(); }
+        if (v === "sig") { if (!$("fd-sig").innerHTML) $("fd-sig").innerHTML = '<p class="nr-empty">Ładowanie…</p>'; loadSignals(); }
     }
     async function loadFund() {
         const box = $("fd-main");
@@ -10165,16 +10156,13 @@ const Newsroom = (() => {
         if (r.status === 503) { box.innerHTML = SETUP; return; }
         if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać raportu fundamentalnego.</p>'; return; }
         const j = r.json, rep = j.report;
-        const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na sesję ${esc(day(rep.asof))} · policzono ${esc(when(rep.generated_at))}` : "Brak raportu"}</span><button type="button" class="nr-pill" data-fd="refresh">Przelicz teraz</button></div>`;
+        const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na ${esc(day(rep.asof))} · ${fdFrom(rep.source)}` : "Brak danych"}</span></div>`;
         if (!rep) {
-            box.innerHTML = head + '<p class="nr-empty">Pierwszy raport powstanie o 22:55 w dni robocze albo po kliknięciu „Przelicz teraz”.</p>' + fdManualBox(manOpen);
+            box.innerHTML = head + '<p class="nr-empty">Wgraj plik z sekcją „fundamentalna” (przycisk „Wczytaj JSON” u góry).</p>' + fdManualBox(manOpen);
         } else {
-            const groups = (j.groups || []).map(([gid, gname]) => {
-                const rows = (rep.indicators || []).filter(i => i.group === gid);
-                return rows.length ? `<div class="fd-gh">${esc(gname)}</div>${rows.map(fdRow).join("")}` : "";
-            }).join("");
-            box.innerHTML = head + fdSummary(rep) + groups + fdSectors(rep.sectors) + fdHistory(j.history) + fdManualBox(manOpen) +
-                '<div class="fd-hint" style="margin-top:12px">Reguły werdyktów są jawne i pochodzą głównie z metody autora; większość nie ma jeszcze naszego testu na historii. Raport nie zmienia ocen ani budżetów i nie wysyła alertów.</div>';
+            const inds = rep.indicators || [];
+            const groups = [...new Set(inds.map(i => i.group))].map(g => `<div class="fd-gh">${esc(g)}</div>${inds.filter(i => i.group === g).map(fdRow).join("")}`).join("");
+            box.innerHTML = head + fdSummary(rep) + groups + fdSectors(rep.sectors) + fdHistory(j.history) + fdManualBox(manOpen);
         }
         fdLoadManual();
     }
@@ -10183,14 +10171,6 @@ const Newsroom = (() => {
         if (!t || !$("nr-fund") || !$("nr-fund").contains(t)) return;
         if (t.dataset.fd === "tab") {
             fsTab(t.dataset.v);
-        } else if (t.dataset.fd === "sigrefresh") {
-            t.disabled = true; t.textContent = "Liczę…";
-            await api("/api/cron/fundamental-signals");
-            loadSignals();
-        } else if (t.dataset.fd === "refresh") {
-            t.disabled = true; t.textContent = "Liczę…";
-            await api("/api/cron/fundamental-report");
-            loadFund();
         } else if (t.dataset.fd === "sent") {
             fdSent = t.dataset.v;
             t.parentNode.querySelectorAll(".fd-sg").forEach(b => b.classList.toggle("on", b === t));
@@ -10224,7 +10204,8 @@ const Newsroom = (() => {
         const rules = (it.rules || []).length ? `<div class="nr-rules">Reguły twarde obniżyły ocenę: ${it.rules.map(esc).join("; ")}</div>` : "";
         const conf = it.text_basis === "headline" ? `${CONF[it.confidence] || ""} (z nagłówków)` : (CONF[it.confidence] || "");
         const exp = man && it.expires_at ? new Date(it.expires_at).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" }) : "";
-        const meta = man ? `<span>${SRC.reczny}</span><span>${esc(it.trigger || "")}</span><span>znika ${esc(exp)}</span>`
+        const link = man && it.sources && it.sources[0] ? `<a href="${safeUrl(it.sources[0].url)}" target="_blank" rel="noopener">Źródło 🔗</a>` : "";
+        const meta = man ? `<span>${SRC.reczny}</span><span>znika ${esc(exp)}</span>${link}`
             : `<span>${esc(CAT[it.category] || it.category || "")}</span>${it.horizon && it.impact !== "szum" ? `<span>horyzont: ${esc(HOR[it.horizon] || it.horizon)}</span>` : ""}` +
               `<span>${SRC[it.source_class] || ""}${it.n_sources > 1 ? ` · ${it.n_sources} serwisy` : ""}</span><span>pewność: ${esc(conf)}</span><span>${esc(it.trigger || "")}</span>`;
         return `<div class="nr-card nr-imp-${ic}${man ? " nr-manual" : ""}" data-id="${it.id}"><div class="nr-head"><span class="nr-name">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${esc(tickers)}</span>` : ""}` +
@@ -10232,24 +10213,61 @@ const Newsroom = (() => {
             (it.tweet ? `<div class="nr-tweet">${esc(it.tweet)}</div>` : `<div class="nr-tweet" style="color:var(--text-muted)">${esc(it.why || "")}</div>`) +
             `<div class="nr-meta">${meta}</div>` +
             (man ? "" : `<details><summary>Dlaczego ta ocena i źródła</summary><div class="nr-why">${esc(it.why || "")}${it.evidence ? `<br>Dowód z tekstu: <q>${esc(it.evidence)}</q>` : ""}${rules}<ul>${srcs}</ul></div></details>`) +
-            (man ? '<div class="nr-vote"><button type="button" class="nr-del" data-nr-del title="Usuń ten wpis" aria-label="Usuń ten wpis">🗑 Usuń</button></div>'
-                 : `<div class="nr-vote"><button type="button" data-nr-vote="up" class="${it.feedback === "up" ? "on" : ""}" title="Ocena trafna">👍</button><button type="button" data-nr-vote="down" class="${it.feedback === "down" ? "on" : ""}" title="Ocena nietrafna">👎</button></div>`) + `</div>`;
-    }
-    function filteredCount(run) {
-        const f = run && run.stats && run.stats.filtered;
-        return f ? Object.values(f).reduce((a, b) => a + (+b || 0), 0) : null;
+            (man ? '<div class="nr-vote"><button type="button" class="nr-del" data-nr-del title="Usuń ten wpis" aria-label="Usuń ten wpis">🗑 Usuń</button></div>' : "") + `</div>`;
     }
     async function loadFeed() {
         const box = $("nr-feed"), stat = $("nr-status");
-        stat.textContent = "";
-        const r = await api(`/api/newsroom/feed?segment=${st.seg}&noise=${st.noise ? 1 : 0}`);
-        if (r.status === 503) { stat.innerHTML = ""; box.innerHTML = SETUP; return; }
+        stat.textContent = SEG[st.seg];
+        const r = await api(`/api/newsroom/feed?segment=${st.seg}`);
+        if (r.status === 503) { box.innerHTML = SETUP; return; }
         if (!r.ok || !r.json || !Array.isArray(r.json.items)) { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać Newsroomu.</p>'; return; }
-        const j = r.json, run = j.last_run, fc = filteredCount(run);
-        stat.innerHTML = `${esc(SEG[st.seg])}<br>` + (j.pending ? `⏳ <b>${j.pending}</b> czeka na ocenę agenta · ` : "") +
-            (run ? `ostatnie zbieranie: ${esc(when(run.run_at))}${fc != null ? `, odfiltrowano ${fc} pozycji przed oceną` : ""}` : "jeszcze nie zbierano") + (j.hidden_noise ? ` · ukryty szum: ${j.hidden_noise}` : "") + ` · rubryka ${esc(j.rubric || "")}`;
-        box.innerHTML = j.items.length ? j.items.map(feedCard).join("") : `<p class="nr-empty">Brak istotnych wiadomości w tym segmencie${fc != null && run ? ` (przy ostatnim zbieraniu odfiltrowano ${fc} pozycji)` : ""}.${j.hidden_noise ? "<br>Ukryty szum można pokazać przełącznikiem powyżej." : ""}</p>`;
+        box.innerHTML = r.json.items.length ? r.json.items.map(feedCard).join("") : '<p class="nr-empty">Brak wpisów w tym segmencie. Dodaj wpis powyżej albo wgraj plik z sekcją „newsroom”.</p>';
     }
+
+    // ---------------- Wczytywanie z pliku JSON
+    function ioMsg(cls, html) { const m = $("nr-io-msg"); m.className = "nr-io-msg " + cls; m.innerHTML = html; }
+    function ioSaved(k, v) {
+        if (k === "newsroom") return `Newsroom: dodane ${v.dodane}, zmienione ${v.zmienione}`;
+        if (k === "sygnaly") return `Sygnały: w dzienniku ${v.dziennik}, opisy ${v.opisy}`;
+        if (k === "fundamentalna") return `Fundamentalna ${esc(v.data)}: wskaźniki ${v.wskazniki}, sektory ${v.sektory}`;
+        return `${k === "techniczna" ? "Analiza techniczna" : "Odczyty ręczne"}: ${v}`;
+    }
+    const ioList = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    async function ioUpload(file) {
+        if (file.size > 1000000) return ioMsg("err", "Plik jest za duży (limit 1 MB).");
+        let body;
+        try { body = JSON.parse((await file.text()).replace(/^\uFEFF/, "")); }
+        catch (e) { return ioMsg("err", `To nie jest poprawny JSON: ${esc(e.message)}`); }
+        ioMsg("", "Wczytuję…");
+        const r = await api("/api/daily/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const j = r.json || {};
+        if (!r.ok || j.status !== "success") return ioMsg("err", esc(j.message || "Nie udało się wczytać pliku.") + ioList(j.errors));
+        ioMsg("ok", "Zapisano. " + Object.entries(j.saved || {}).map(([k, v]) => ioSaved(k, v)).join(" · ") + ioList(j.warnings));
+        $("fd-sig").innerHTML = "";
+        open();
+        if ($("fd-sig").style.display !== "none") loadSignals();
+    }
+    async function ioDownload(kind) {
+        const r = await api(`/api/daily/${kind}`);
+        if (!r.ok || !r.json) return ioMsg("err", esc((r.json && r.json.message) || "Nie udało się pobrać pliku."));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(r.json, null, 2)], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url; a.download = kind === "export" ? `przeglad-dane-${new Date().toLocaleDateString("sv-SE")}.json` : "przeglad-wzor.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        ioMsg("", "");
+    }
+    document.addEventListener("click", e => {
+        const t = e.target.closest ? e.target.closest("[data-io]") : null;
+        if (!t) return;
+        if (t.dataset.io === "pick") $("nr-io-file").click(); else ioDownload(t.dataset.io);
+    });
+    document.addEventListener("change", async e => {
+        if (!e.target || e.target.id !== "nr-io-file" || !e.target.files.length) return;
+        const file = e.target.files[0];
+        await ioUpload(file);
+        e.target.value = "";                        // ten sam plik po poprawce można wybrać drugi raz
+    });
 
     // ---------------- przełączanie
     function show() {
@@ -10266,7 +10284,7 @@ const Newsroom = (() => {
         if (st.main === "analysis") { loadTech(); loadFund(); } else loadFeed();
     }
     document.addEventListener("click", async e => {
-        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-vote],[data-nr-tp],[data-nr-mimp],[data-nr-msent],[data-nr-madd],[data-nr-del]") : null;
+        const t = e.target.closest ? e.target.closest("[data-nr-main],[data-nr-sub],[data-nr-seg],[data-nr-tp],[data-nr-mimp],[data-nr-msent],[data-nr-madd],[data-nr-del]") : null;
         if (!t || !$("dailybrief-module").contains(t)) return;
         if (t.dataset.nrMain) { st.main = t.dataset.nrMain; open(); }
         else if (t.dataset.nrSub) { st.sub = t.dataset.nrSub; show(); }
@@ -10294,15 +10312,7 @@ const Newsroom = (() => {
             const r = await api("/api/newsroom/manual/" + id, { method: "DELETE" });
             if (r.ok) loadFeed();
         }
-        else if (t.dataset.nrVote) {
-            const card = t.closest(".nr-card"), id = card && +card.dataset.id;
-            if (!id) return;
-            const cur = card.querySelector(`[data-nr-vote].on`), same = cur && cur.dataset.nrVote === t.dataset.nrVote, vote = same ? null : t.dataset.nrVote;
-            const r = await api("/api/newsroom/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, vote }) });
-            if (r.ok) card.querySelectorAll("[data-nr-vote]").forEach(b => b.classList.toggle("on", b.dataset.nrVote === vote));
-        }
     });
-    document.addEventListener("change", e => { if (e.target && e.target.id === "nr-noise") { st.noise = e.target.checked; loadFeed(); } });
     return { open: open };
 })();
 </script>
