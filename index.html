@@ -10017,10 +10017,19 @@ const Newsroom = (() => {
     const FD_SIG = { byczy: ["BYCZY", "bull"], niedzwiedzi: ["NIEDŹWIEDZI", "bear"], neutralny: ["NEUTRALNY", "neu"], brak: ["BRAK", "na"] };
     const fdPct = v => v == null || isNaN(v) ? "–" : `<span class="${v >= 0 ? "fd-up" : "fd-down"}">${v >= 0 ? "+" : ""}${num(v, 1)}%</span>`;
     const fdFrom = src => src === "reczny" ? "z Twojego pliku" : "ostatni stan automatyczny, zastąpi go Twój plik";
+    // Pole „Sentyment” = podsumowanie całej sekcji: Twój ogólny sentyment z pliku + policzone oceny wskaźników z listy (bez odczytów ręcznych).
+    function fdCounts(inds) {
+        const n = k => inds.filter(i => i.signal === k).length, bull = n("byczy"), bear = n("niedzwiedzi"), neu = n("neutralny"), tot = bull + bear + neu;
+        if (!tot) return "";
+        const w = x => `style="width:${100 * x / tot}%"`;
+        return `<div class="fd-big" id="fd-counts"><small>Wskaźniki z oceną: ${tot}${inds.length > tot ? ` z ${inds.length}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
+            `<span class="fd-cnt"><b class="bull">Bycze: ${bull}</b> · <b class="bear">Niedźwiedzie: ${bear}</b> · Neutralne: ${neu}</span></div>`;
+    }
     function fdSummary(rep) {
         const v = FD_SIG[rep.sentiment], lines = (rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
-        if (!v && !lines) return "";
-        return `<div class="fd-sum" id="fd-summary">${v ? `<div class="fd-top"><div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div></div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
+        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep.indicators || []);
+        if (!top && !lines) return "";
+        return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
     function fdRow(i) {
         const has = i.signal && i.signal !== "brak", [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
