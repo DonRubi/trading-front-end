@@ -780,6 +780,7 @@
         .fd-row details { grid-column: 1 / -1; } .fd-row summary { cursor: pointer; color: var(--text-muted); font-size: .74rem; } .fd-why { font-size: .76rem; color: var(--text-muted); line-height: 1.55; margin-top: 4px; }
         .fd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .fd-tbl { width: 100%; border-collapse: collapse; font-size: .8rem; } .fd-tbl th, .fd-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; } .fd-tbl th { color: var(--text-muted); font-weight: 600; } .fd-tbl th:first-child, .fd-tbl td:first-child { text-align: left; }
         .fd-up { color: var(--success); } .fd-down { color: var(--danger); }
+        @media (max-width: 480px) { #fd-history th, #fd-history td { padding-left: 4px; padding-right: 4px; font-size: .74rem; } #fd-history th:first-child, #fd-history td:first-child { padding-left: 0; } #fd-history .fd-sig { padding: 2px 6px; letter-spacing: 0; font-size: .62rem; } }
         .fd-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-top: 12px; } .fd-box > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .fd-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; line-height: 1.5; } 
         .fs-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin-top: 10px; max-width: 760px; }
@@ -10018,16 +10019,19 @@ const Newsroom = (() => {
     const fdPct = v => v == null || isNaN(v) ? "–" : `<span class="${v >= 0 ? "fd-up" : "fd-down"}">${v >= 0 ? "+" : ""}${num(v, 1)}%</span>`;
     const fdFrom = src => src === "reczny" ? "z Twojego pliku" : "ostatni stan automatyczny, zastąpi go Twój plik";
     // Pole „Sentyment” = podsumowanie całej sekcji: Twój ogólny sentyment z pliku + policzone oceny wskaźników z listy (bez odczytów ręcznych).
-    function fdCounts(inds) {
-        const n = k => inds.filter(i => i.signal === k).length, bull = n("byczy"), bear = n("niedzwiedzi"), neu = n("neutralny"), tot = bull + bear + neu;
+    function fdCounts(rep) {
+        // po 30 dniach lista wskaźników znika z bazy i zostają same liczby (rep.compact)
+        const inds = rep.indicators || [], n = k => inds.filter(i => i.signal === k).length;
+        const c = rep.compact ? rep.counts : { bull: n("byczy"), bear: n("niedzwiedzi"), neutral: n("neutralny") };
+        const bull = c.bull, bear = c.bear, neu = c.neutral, tot = bull + bear + neu;
         if (!tot) return "";
         const w = x => `style="width:${100 * x / tot}%"`;
         return `<div class="fd-big" id="fd-counts"><small>Wskaźniki z oceną: ${tot}${inds.length > tot ? ` z ${inds.length}` : ""}</small><div class="fd-bar"><i class="b" ${w(bull)}></i><i class="n" ${w(neu)}></i><i class="r" ${w(bear)}></i></div>` +
             `<span class="fd-cnt"><b class="bull">Bycze: ${bull}</b> · <b class="bear">Niedźwiedzie: ${bear}</b> · Neutralne: ${neu}</span></div>`;
     }
     function fdSummary(rep) {
-        const v = FD_SIG[rep.sentiment], lines = (rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
-        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep.indicators || []);
+        const v = FD_SIG[rep.sentiment], lines = (rep.compact ? ["Szczegóły starsze niż 30 dni są usunięte."] : rep.lines || []).map(l => `<li>${esc(l)}</li>`).join("");
+        const top = (v ? `<div class="fd-big"><small>Sentyment</small><span class="fd-chip ${v[1]}">${v[0]}</span></div>` : "") + fdCounts(rep);
         if (!top && !lines) return "";
         return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
@@ -10044,8 +10048,9 @@ const Newsroom = (() => {
     }
     function fdHistory(h) {
         if (!h || h.length < 2) return "";
-        const body = h.map(x => { const v = FD_SIG[x.sentiment]; return `<tr><td>${esc(x.asof)}</td><td>${v ? `<span class="fd-sig ${v[1]}">${v[0]}</span>` : "–"}</td><td style="white-space:normal">${esc(x.line || "")}</td></tr>`; }).join("");
-        return `<details class="fd-box"><summary>Historia (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Dzień</th><th>Sentyment</th><th>Notatka</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+        const notes = h.some(x => x.line);
+        const body = h.map(x => { const v = FD_SIG[x.sentiment]; return `<tr><td>${esc(x.asof)}</td><td>${v ? `<span class="fd-sig ${v[1]}">${v[0]}</span>` : "–"}</td><td class="fd-up">${x.bull}</td><td class="fd-down">${x.bear}</td><td>${x.neutral}</td>${notes ? `<td style="white-space:normal">${esc(x.line || "")}</td>` : ""}</tr>`; }).join("");
+        return `<details class="fd-box"><summary>Historia (${h.length})</summary><div class="fd-scroll"><table class="fd-tbl" id="fd-history"><thead><tr><th>Dzień</th><th>Sentyment</th><th title="Bycze">Bycze</th><th title="Niedźwiedzie">Niedźw.</th><th title="Neutralne">Neutr.</th>${notes ? "<th>Notatka</th>" : ""}</tr></thead><tbody>${body}</tbody></table></div></details>`;
     }
     // Odczyty ręczne (dane płatne cytowane przez autora): użytkownik wpisuje datę, wartość, komentarz i swój sentyment. Nie wchodzą do raportu.
     let fdPresets = {}, fdSent = "";
