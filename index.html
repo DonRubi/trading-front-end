@@ -2622,6 +2622,7 @@
                 reasons: formReasons
             }; 
             if (window.Measure) Object.assign(data, Measure.opdValue());        // ręcznie wskazany OPD (null = automatyczny)
+            if (window.Measure) Object.assign(data, Measure.zoneValue());       // daty świec strefy wskazanych na wykresie
             try {                                                                // geometria wpisu: SL / TP po złej stronie wejścia, wejście poza strefą (błąd sieci nie blokuje zapisu)
                 const cr = await fetch(`${API_BASE_URL}/api/form/check`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ direction: data.direction, start_zone: data.start_zone, end_zone: data.end_zone, entry_point: data.entry_point, stop_loss: data.stop_loss, take_profit: data.take_profit, entry_type: data.entry_type }) });
                 const cj = await cr.json().catch(() => ({}));
@@ -7470,6 +7471,16 @@ window.Wejscie = (function () {
     const AV_RANK = { available: 0, partial: 1, unavailable: 2 };
     const rowInZone = r => r.plays.some(p => p.in_zone);
     const BIND = { strefa: "strefa", plan: "plan", "spółka": "spółka", "wejścia": "limit wejść", lewar: "lewar", ryzyko: "limit ryzyka", "ryzyko portfela": "ryzyko portfela", "obsunięcie": "obsunięcie" };
+    // zużycie strefy: testy i świece od świec wyznaczających strefę (informacja, bez wpływu na ocenę)
+    function wearLine(w) {
+        if (!w) return "";
+        const d = x => x.slice(8, 10) + "." + x.slice(5, 7) + "." + x.slice(0, 4);
+        const tip = "Testy = osobne wizyty kursu w strefie od świecy z " + d(w.since) + " (po wyjściu ze strefy); świece = świece dzienne od tej daty, które były w strefie." +
+            (w.broken ? " Po wyjściu było zamknięcie za strefą " + d(w.broken) + "." : "") + " W całej historii od " + d(w.history_from) + ": " + w.total + " wizyt w tym przedziale cen. " +
+            (w.source === "ceny" ? "Datę świecy odtworzono z cen strefy." : "Datę świecy zapisano przy wskazaniu strefy na wykresie.") + " Informacja: nie wpływa na ocenę (w teście na historii efekt słaby).";
+        return '<div class="ev-muted ev-wear" title="' + esc(tip) + '">od ' + d(w.since).slice(0, 5) + ": testy <b>" + w.tests + "</b>" + (w.current ? " (trwa)" : "") + " · świece <b>" + w.candles + "</b>" +
+            (w.broken ? ' · <span style="color:var(--warning, #e0a800)">przebita ' + d(w.broken).slice(0, 5) + "</span>" : "") + "</div>";
+    }
     function availCell(r) {
         const a = r.availability; if (!a) return '<span class="ev-muted">–</span>';
         const nb = r.nearest.budget || {}, free = nb.available_pct, st = availState(r);
@@ -7620,6 +7631,7 @@ window.Wejscie = (function () {
             cell("Punkt wejścia", price(e) + (n.entry_is_zone_mid ? '<div class="ev-muted">środek strefy</div>' : "")) +
             cell("Odległość", '<b class="' + (n.in_zone ? "ev-pos" : "") + '">' + spct(n.distance_pct) + "</b>" + (n.in_zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip">w strefie: ' + esc(zp.entry_id) + "</span>" : "")) +
             cell("Score", '<b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b>") +
+            (n.wear ? cell("Zużycie strefy", wearLine(n.wear)) : "") +
             cell("R:R", '<b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b> " + qdPStarHtml(n.rr) + avgLine(r) + (n.sl || n.tp ? '<div class="ev-muted">SL ' + price(n.sl) + pp(n.sl) + " · TP " + price(n.tp) + pp(n.tp) + "</div>" : "")) +
             cell("Dostępność", availCell(r)) + "</div>" +
             '<div class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button></div></div>';
@@ -7659,7 +7671,7 @@ window.Wejscie = (function () {
                 "<td>" + kindBadge(r.kind, r.kind_label) + "</td><td>" + price(r.price) + "</td>" +
                 "<td>" + arrow(n.side) + " " + price(n.zone[0]) + "–" + price(n.zone[1]) + '<div class="ev-muted">wejście ' + price(n.entry) + (n.entry_is_zone_mid ? " (środek strefy)" : "") +
                 (r.plays.length > 1 ? " · +" + (r.plays.length - 1) + " zagr." : "") + "</div>" +
-                '<div title="Score zagrania z Form (0–5): ręczny albo rekomendacja z powodów. Kolor: od 3,5 zielony, od 2 żółty, powyżej 0 pomarańczowy, 0 szary">Score <b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b></div>" +
+                '<div title="Score zagrania z Form (0–5): ręczny albo rekomendacja z powodów. Kolor: od 3,5 zielony, od 2 żółty, powyżej 0 pomarańczowy, 0 szary">Score <b style="color:' + qdScoreColor(n.score) + '">' + (n.score == null ? "–" : num(n.score, 1) + "/5") + "</b></div>" + wearLine(n.wear) +
                 (r.plays.filter(p => p.breakout).map(p => '<span class="ev-chip" style="' + (p.breakout.broken ? "color:var(--success);border-color:var(--success)" : "") + '" title="Poziom wybicia z powodu „Konsolidacja” (' + esc(p.entry_id) + ')">' + (p.breakout.broken ? "⚡ kurs nad poziomem wybicia " : "konsolidacja – wybicie nad ") + price(p.breakout.level) + "</span>").join(" ")) +
                 (r.plays.some(p => p.entry_type === "wybicie") ? ' <span class="ev-chip">typ: wybicie</span>' : "") + "</td>" +
                 '<td class="' + dcls + '"><b>' + spct(d) + "</b>" + (zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip" title="Kurs jest w strefie innego zagrania tej spółki">w strefie: ' + esc(zp.entry_id) + "</span>" : "") + "</td>" +
@@ -8662,6 +8674,7 @@ window.Measure = (function () {
             } else {
                 const a = M.pickT[0], b = M.pickT[1], top = Math.max(a.p, b.p), bot = Math.min(a.p, b.p);
                 setVal("form-start", r4(long ? top : bot)); setVal("form-end", r4(long ? bot : top));
+                M.zonePick = { dates: [dayOf(a.t), dayOf(b.t)], start: r4(long ? top : bot), end: r4(long ? bot : top) };      // daty świec strefy - do liczenia testów i świec w strefie
                 if (pickLine) { try { candle.removePriceLine(pickLine); } catch (e) {} pickLine = null; }
                 setStatus("Strefa " + price(bot) + "–" + price(top) + ": początek " + price(long ? top : bot) + " (" + (long ? "wyższy" : "niższy") + " punkt), koniec " + price(long ? bot : top) +
                     " · punkty: " + price(a.p) + " (" + a.src + ", " + dateOf(a.t) + "), " + price(b.p) + " (" + b.src + ", " + dateOf(b.t) + ").");
@@ -9127,17 +9140,19 @@ window.Measure = (function () {
 
     function open(ticker) {
         const changed = ticker !== M.ticker; M.ticker = ticker;
-        if (changed) { M.added = []; M.anchors = []; M.result = null; M.type = null; M.editing = M.editApply = M.repick = null; M.opdManual = null; }
+        if (changed) { M.added = []; M.anchors = []; M.result = null; M.type = null; M.editing = M.editApply = M.repick = null; M.opdManual = null; M.zonePick = null; }
         $("#fz-measure").style.display = "block"; drawTypes(); drawEditor(); drawResultCard(); drawAdded(); $$tf();
         setTimeout(() => { if (changed || !M.bars.length) loadBars(); else { ensureChart(); drawBase(); } }, 30);
     }
-    function reset() { M.pick = null; M.opdManual = null; M.slUser = M.slAuto = false; M.opdShown = null; opdLine = slLine = pickLine = null; snapLine = null; M.ticker = ""; M.added = []; M.saved = []; M.reverifyNote = null; M.editing = M.editApply = M.repick = null; M.anchors = []; M.result = null; M.type = null; M.bars = []; if (chart) { chart.remove(); chart = candle = vol = prim = null; priceLines = []; extraSeries = []; } const m = $("#fz-measure"); if (m) m.style.display = "none"; drawScore(); }
+    function reset() { M.pick = null; M.opdManual = null; M.zonePick = null; M.slUser = M.slAuto = false; M.opdShown = null; opdLine = slLine = pickLine = null; snapLine = null; M.ticker = ""; M.added = []; M.saved = []; M.reverifyNote = null; M.editing = M.editApply = M.repick = null; M.anchors = []; M.result = null; M.type = null; M.bars = []; if (chart) { chart.remove(); chart = candle = vol = prim = null; priceLines = []; extraSeries = []; } const m = $("#fz-measure"); if (m) m.style.display = "none"; drawScore(); }
     function setAdded(details, savedNames) {                         // edycja wpisu: zapisane zmierzone powody wracają do listy (można je usuwać i dodawać nowe)
         M.added = (details || []).map(d => JSON.parse(JSON.stringify(d))); M.reverifyNote = null;
         M.saved = (savedNames || []).map(r => String(r).trim().toLowerCase());
         drawAdded();
     }
-    return { open: open, reset: reset, collect: collect, opdCheck: opdCheck, zoneBands: zoneBands, setAdded: setAdded, setOpd: setOpd, opdValue: opdValue, labels: () => ORDER.map(k => ({ type: k, label: TYPES[k].label })) };
+    // tylko gdy ceny w polach to nadal te ze wskazanych świec (ręczna zmiana = daty nieaktualne)
+    function zoneValue() { const z = M.zonePick; return z && parseFloat($("#form-start").value) === z.start && parseFloat($("#form-end").value) === z.end ? { zone_dates: z.dates } : {}; }
+    return { open: open, reset: reset, collect: collect, opdCheck: opdCheck, zoneBands: zoneBands, setAdded: setAdded, setOpd: setOpd, opdValue: opdValue, zoneValue: zoneValue, labels: () => ORDER.map(k => ({ type: k, label: TYPES[k].label })) };
 })();
 </script>
 <script>
