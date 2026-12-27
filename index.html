@@ -362,6 +362,10 @@
         .plx-slbox.armed { border-style: solid; border-color: #ff9800; }
         .plx-slbox.hit { border-color: #ef5350; background: rgba(239, 83, 80, .08); }
         .plx-sit-l { margin: 4px 0 8px 18px; padding: 0; font-size: 0.84em; line-height: 1.4; }
+        .plx-str { border: 1px solid var(--border-color); border-left-width: 4px; border-radius: 8px; padding: 6px 9px; margin-bottom: 8px; font-size: 0.86em; line-height: 1.45; }
+        .plx-str.down { border-left-color: #ef5350; } .plx-str.up { border-left-color: #66bb6a; }
+        .plx-str-d > summary { cursor: pointer; color: var(--text-muted); margin-top: 3px; } .plx-str-d ul { margin: 4px 0 4px 18px; padding: 0; }
+        .plx-str-s { font-size: 0.76em; margin-top: 2px; white-space: nowrap; } .plx-str-s.down { color: #ef5350; } .plx-str-s.up { color: #66bb6a; }
         .plx-rs-row { font-size: 0.84em; margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
         .plx-rs { border: 1px solid var(--border-color); border-radius: 8px; padding: 1px 7px; }
         .plx-rs.up { color: #66bb6a; border-color: #66bb6a; }
@@ -784,6 +788,9 @@
         @media (max-width: 480px) { #fd-history th, #fd-history td { padding-left: 4px; padding-right: 4px; font-size: .74rem; } #fd-history th:first-child, #fd-history td:first-child { padding-left: 0; } #fd-history .fd-sig { padding: 2px 6px; letter-spacing: 0; font-size: .62rem; } }
         .fd-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; margin-top: 12px; } .fd-box > summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
         .fd-hint { color: var(--text-muted); font-size: .76rem; margin-top: 6px; line-height: 1.5; } 
+        .fd-badge { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: var(--accent-hover); color: #111; font-size: .72rem; font-weight: 800; vertical-align: middle; }
+        .fd-log-l { list-style: none; margin: 8px 0 0; padding: 0; } .fd-log-l li { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; padding: 6px 0 6px 8px; border-top: 1px solid var(--border-color); border-left: 3px solid transparent; font-size: .82rem; }
+        .fd-log-l li.new { border-left-color: var(--accent-hover); } .fd-log-d { color: var(--text-muted); white-space: nowrap; } .fd-log-n { flex: 1 1 180px; } .fd-log-n small { color: var(--text-muted); } .fd-log-c { white-space: nowrap; }
         .fs-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; margin-top: 10px; max-width: 760px; }
         .fs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .fs-title { font-weight: 700; font-size: .9rem; }
         .fs-chip { font-size: .68rem; font-weight: 700; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 999px; padding: 2px 8px; }
@@ -6586,7 +6593,7 @@ window.Planer = (function () {
         const s = st.sit[p.id];
         if (!s) return '<span class="db-help">liczę…</span>';
         if (s.error || s.ok === false) return '<span class="db-help" title="' + esc(s.error || "") + '">brak danych</span>';
-        return sitBadge(s) + '<div class="plx-sit-h">' + esc(s.headline || "") + "</div>";
+        return sitBadge(s) + '<div class="plx-sit-h">' + esc(s.headline || "") + "</div>" + structShort(s.structure);
     }
     function fillSit() {
         document.querySelectorAll("#plx-tbody td[data-sit]").forEach(td => { const p = st.all.find(x => String(x.id) === td.dataset.sit); if (p) td.innerHTML = sitCell(p); });
@@ -6605,6 +6612,23 @@ window.Planer = (function () {
             : "<b>–</b> " + esc(a.note || "") + " · średnia " + price(a.avg) + (a.sl ? " · SL " + price(a.sl) : "") + (a.tp ? " · TP " + price(a.tp) : "");
         return '<div class="plx-rravg" title="R/R liczone od ŚREDNIEJ ceny pozycji, nie od wejścia pojedynczej strefy: (TP − średnia) / (średnia − SL). SL = SL najniższej zagranej strefy, TP = TP najwyższej zagranej strefy (z Form). p* to trafność potrzebna do zera (bez dryfu i kosztów).">R/R od średniej: ' + body + "</div>";
     }
+    // BOS / CHoCH na świecach dziennych (backend structure_breaks.py): informacja, bez wpływu na ocenę i alerty
+    const strDay = iso => String(iso || "").split("-").reverse().join(".");
+    const strSes = n => n + " " + (n === 1 ? "sesja" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "sesje" : "sesji");
+    function structShort(t) { return t ? '<div class="plx-str-s ' + (t.dir < 0 ? "down" : "up") + '">' + (t.dir < 0 ? "▼ struktura spadkowa" : "▲ struktura wzrostowa") + " od " + strDay(t.since.date).slice(0, 5) + "</div>" : ""; }
+    function structHtml(t) {
+        if (!t) return "";
+        const down = t.dir < 0;
+        const watch = t.watch ? (down ? "Odwrócenie potwierdzi zamknięcie <b>nad " : "Spadek zacznie zamknięcie <b>pod ") + price(t.watch.level) + "</b> (" + (down ? "szczyt" : "dołek") + " z " + strDay(t.watch.date) + ")."
+            : (down ? "Czekamy na nowy szczyt, którego przebicie potwierdzi odwrócenie." : "Czekamy na nowy dołek, którego przebicie zacznie spadek.");
+        const o = down ? t.odds : null;
+        const est = o ? "<div>Czas do odwrócenia (historycznie): w 10 sesji <b>" + o.in10 + "%</b>, w 20 sesji <b>" + o.in20 + "%</b>; typowo jeszcze <b>" + strSes(o.median) + "</b> (połowa przypadków " + o.q25 + "–" + o.q75 + ").</div>" +
+            '<div class="db-help">Stopa bazowa z 10 lat. Na losowych świecach wychodzi prawie to samo, więc to orientacja, nie prognoza.</div>' : "";
+        const rows = t.events.map(e => "<li>" + strDay(e.date) + " · <b>" + esc(e.type) + " " + (e.dir > 0 ? "▲" : "▼") + "</b> · zamknięcie " + (e.dir > 0 ? "nad " : "pod ") + price(e.level) + " (" + (e.dir > 0 ? "szczyt" : "dołek") + " z " + strDay(e.pivot_date) + ")</li>").join("");
+        return '<div class="plx-str ' + (down ? "down" : "up") + '"><div><b>Struktura dzienna: ' + (down ? "▼ spadkowa" : "▲ wzrostowa") + "</b> · " + esc(t.since.type) + " " + strDay(t.since.date) + " (" + strSes(t.age) + " temu)" +
+            (t.breaks > 1 ? " · złamań w tym kierunku: " + t.breaks : "") + "</div><div>" + watch + "</div>" + est +
+            '<details class="plx-str-d"><summary>Złamane struktury (' + t.events.length + ')</summary><ul>' + rows + '</ul><div class="db-help">CHoCH = pierwsze złamanie przeciw dotychczasowemu kierunkowi, BOS = kolejne w tym samym kierunku. Liczy się zamknięcie dnia, sam knot nie.</div></details></div>';
+    }
     function sitPanel(s) {
         if (!s) return '<div class="db-help">Liczę sytuację planu…</div>';
         if (s.error || s.ok === false) return '<div class="plx-warn">Nie udało się ocenić sytuacji: ' + esc(s.error || s.headline || "") + "</div>";
@@ -6619,7 +6643,7 @@ window.Planer = (function () {
         const sl = h ? '<div class="plx-slbox ' + (h.armed ? "armed" : "") + (h.breached_now ? " hit" : "") + '"><b>SL ' + (h.armed ? "ostateczny (uzbrojony)" : "(jeszcze nie ostateczny)") + ": " + price(h.price) + "</b> · " + (h.dist_pct >= 0 ? "do SL " + num(h.dist_pct, 1) + "%" : "kurs " + num(-h.dist_pct, 1) + "% pod SL") +
             (h.vs_avg_pct != null ? " · " + num(h.vs_avg_pct, 1) + "% od średniej" : "") + (h.risk_capital_pct ? " · ≈ " + num(h.risk_capital_pct, 2) + "% kapitału" : "") + '<div class="db-help">' + esc(h.why || "") + (h.zone ? " · kotwica: strefa " + h.zone.ordinal + " (" + num(h.zone.lo, 2) + "–" + num(h.zone.hi, 2) + "), SL z: " + esc(h.source) : "") + "</div></div>" : "";
         return '<div class="plx-sitp t-' + esc(s.tone) + '"><div class="plx-sit-top">' + sitBadge(s) + ' <span class="plx-sit-h2">' + esc(s.headline) + "</span></div>" +
-            '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl + rrAvgHtml(s.rr_avg) +
+            '<div class="plx-qs">' + q("Kurs w strefie?", where) + q("Jak reaguje", react) + q("Strefa niżej", below) + q("Budżet", bud) + "</div>" + sl + rrAvgHtml(s.rr_avg) + structHtml(s.structure) +
             (sitLines(s).length ? "<ul class=\"plx-sit-l\">" + sitLines(s).map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>" : "") +
             '<div class="plx-rs-row"><span class="db-help">Siła względna vs ' + esc(s.index_name || "indeks") + ":</span> " + rsChip("sesja", rs.session_pp) + rsChip("tydzień", rs.week_pp) + rsChip("miesiąc", rs.month_pp) +
             (rs.index_vs_sma50_pct != null ? ' <span class="db-help">indeks ' + (rs.index_vs_sma50_pct >= 0 ? "nad" : "pod") + " średnią 50 sesji (" + (rs.index_vs_sma50_pct > 0 ? "+" : "") + num(rs.index_vs_sma50_pct, 1) + "%)</span>" : "") + "</div>" +
@@ -10041,6 +10065,24 @@ const Newsroom = (() => {
         if (!top && !lines) return "";
         return `<div class="fd-sum" id="fd-summary">${top ? `<div class="fd-top">${top}</div>` : ""}${lines ? `<ul class="fd-lines">${lines}</ul>` : ""}</div>`;
     }
+    // Logi: które wskaźniki zmieniły sentyment (30 dni). Nieprzeczytane = licznik na zwiniętym pasku; otwarcie oznacza je jako przeczytane na serwerze.
+    function fdLog(log) {
+        if (!log) return "";
+        const unread = log.filter(x => x.unread).length;
+        const chip = s => { const [l, c] = FD_SIG[s] || FD_SIG.brak; return `<span class="fd-sig ${c}">${l}</span>`; };
+        const word = unread === 1 ? "nowy" : unread % 10 >= 2 && unread % 10 <= 4 && (unread % 100 < 12 || unread % 100 > 14) ? "nowe" : "nowych";
+        const rows = log.map(x => `<li class="${x.unread ? "new" : ""}" data-log="${esc(x.id)}"><span class="fd-log-d">${esc(fdDay(x.date))}</span><span class="fd-log-n">${esc(x.name)}` +
+            `${x.info ? " <small>(informacyjny)</small>" : ""}${x.expired ? " <small>(odczyt przeterminowany)</small>" : ""}</span><span class="fd-log-c">${chip(x.from)} → ${chip(x.to)}</span></li>`).join("");
+        return `<details class="fd-box" id="fd-log"><summary>Logi (${log.length})${unread ? `<span class="fd-badge" id="fd-log-new">🔔 ${unread} ${word}</span>` : ""}</summary>` +
+            (rows ? `<ul class="fd-log-l">${rows}</ul>` : '<div class="fd-hint">Brak zmian sentymentu w ostatnich 30 dniach.</div>') +
+            '<div class="fd-hint">Zmiana wobec poprzedniego pomiaru tego wskaźnika. Wpisy znikają po 30 dniach.</div></details>';
+    }
+    document.addEventListener("toggle", async e => {
+        if (!e.target || e.target.id !== "fd-log" || !e.target.open || !$("fd-log-new")) return;
+        const ids = [...e.target.querySelectorAll("li.new")].map(li => li.dataset.log);
+        const r = await api("/api/fundamental/log/seen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
+        if (r.ok && $("fd-log-new")) $("fd-log-new").remove();
+    }, true);
     function fdRow(i) {
         const has = i.signal && i.signal !== "brak", [sl, sc] = FD_SIG[i.signal] || FD_SIG.brak;
         const ctx = [i.info ? "informacja, nie liczy się do sentymentu" : "", i.comment, i.source].filter(Boolean).map(esc).join(" · ");
@@ -10136,8 +10178,8 @@ const Newsroom = (() => {
         const rep = j.report, readings = j.readings || [], inds = (rep && rep.indicators) || [];
         const head = `<div class="fd-head"><span class="fd-asof">${rep ? `Stan na ${esc(day(rep.asof))} · ${fdFrom(rep.source)}` : "Brak danych z pliku"}</span></div>`;
         if (!rep) return head + '<p class="nr-empty">Wgraj plik z sekcją „fundamentalna” (przycisk „Wczytaj JSON” u góry).</p>' +
-            (readings.length ? fdSummary({ counts: j.reading_counts }, readings.length) + fdGroups([], readings) : "");
-        return head + fdSummary(rep, inds.length + readings.length) + fdGroups(inds, readings) + fdSectors(rep.sectors) + fdHistory(j.history);
+            (readings.length ? fdSummary({ counts: j.reading_counts }, readings.length) + fdLog(j.log) + fdGroups([], readings) : "");
+        return head + fdSummary(rep, inds.length + readings.length) + fdLog(j.log) + fdGroups(inds, readings) + fdSectors(rep.sectors) + fdHistory(j.history);
     }
     async function loadFund(keepForm) {
         const box = $("fd-main");
@@ -10145,9 +10187,10 @@ const Newsroom = (() => {
         if (r.status === 503) { box.innerHTML = SETUP; return; }
         if (!r.ok || !r.json || r.json.status !== "success") { box.innerHTML = '<p class="nr-empty">Nie udało się wczytać raportu fundamentalnego.</p>'; return; }
         if (keepForm && $("fd-report")) {                   // po usunięciu odczytu: nowe liczby i wiersze, historia zostaje rozwinięta
-            const hist = !!($("fd-history") && $("fd-history").closest("details").open);
+            const hist = !!($("fd-history") && $("fd-history").closest("details").open), logs = !!($("fd-log") && $("fd-log").open);
             $("fd-report").innerHTML = fdReport(r.json);
             if (hist && $("fd-history")) $("fd-history").closest("details").open = true;
+            if (logs && $("fd-log")) $("fd-log").open = true;
             return;
         }
         box.innerHTML = `<div id="fd-report">${fdReport(r.json)}</div>`;
