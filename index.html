@@ -692,7 +692,7 @@
         .sd-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: .9rem; text-align: center; padding: 20px; pointer-events: none; }
         .sd-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--text-muted); font-size: 0.78rem; }
         .sd-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-        .sd-zones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .sd-zones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .sd-zones .sd-score-key { flex-basis: 100%; margin-top: 0; }
         .sd-chip { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); border-radius: 14px; padding: 3px 10px; font-size: 0.76rem; cursor: pointer; }
         .sd-chip.sd-on.sd-long { border-color: var(--success); color: var(--success); background: rgba(14,203,129,.10); }
         .sd-chip.sd-on.sd-short { border-color: var(--danger); color: var(--danger); background: rgba(246,70,93,.10); }
@@ -6062,12 +6062,13 @@ window.StockDetail = (function () {
                             const y1 = prim.series.priceToCoordinate(z.hi), y2 = prim.series.priceToCoordinate(z.lo);
                             if (y1 == null || y2 == null) return;
                             const top = Math.min(y1, y2) * vr, h = Math.max(Math.abs(y2 - y1) * vr, 1);
-                            const rgb = z.side === "LONG" ? "14,203,129" : "246,70,93";
+                            const rgb = qdScoreRgb(z.score, z.side);      // kolor = Score z Form, jak w Planerze (bez Score: kolor kierunku)
                             const g = ctx.createLinearGradient(0, top, 0, top + h);
                             g.addColorStop(0, "rgba(" + rgb + ",0.20)"); g.addColorStop(0.5, "rgba(" + rgb + ",0.10)"); g.addColorStop(1, "rgba(" + rgb + ",0.20)");
                             ctx.fillStyle = g; ctx.fillRect(0, top, bitmapSize.width, h);
-                            ctx.fillStyle = "rgba(" + rgb + ",0.35)";
+                            ctx.fillStyle = "rgba(" + rgb + ",0.6)";
                             ctx.fillRect(0, top, bitmapSize.width, Math.max(vr, 1)); ctx.fillRect(0, top + h - Math.max(vr, 1), bitmapSize.width, Math.max(vr, 1));
+                            if (z.label) { ctx.font = "700 " + (11 * vr) + "px sans-serif"; ctx.fillStyle = "rgb(" + rgb + ")"; ctx.fillText(z.label, 8 * vr, top + Math.min(13 * vr, Math.max(h - 2 * vr, 10 * vr))); }
                         });
                     });
                 }
@@ -6273,14 +6274,18 @@ window.StockDetail = (function () {
         }
         $("#sd-info").textContent = note.join(" ");
     }
+    const zoneStar = z => z.score == null ? "" : "★ " + z.score.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + (z.side === "SHORT" ? " SHORT" : "");
     function renderZoneChips() {
         const box = $("#sd-zones"), zs = st.data.zones || [];
         if (!zs.length) { box.innerHTML = ""; return; }
         box.innerHTML = '<span class="sd-ctl-l">Strefy z Form</span>' + zs.map(z => {
             const on = st.zonesOn.has(z.entry_id), lo = Math.min(z.start, z.end), hi = Math.max(z.start, z.end);
-            return '<button type="button" class="sd-chip ' + (on ? "sd-on " : "") + (z.side === "LONG" ? "sd-long" : "sd-short") + (z.active ? "" : " sd-muted") + '" data-z="' + esc(z.entry_id) + '" title="' + (z.active ? "Aktywna" : "Wyciszona") + '">' +
-                esc(z.entry_id) + " · " + fmtPrice(lo) + "–" + fmtPrice(hi) + (z.active ? "" : " (wyciszona)") + "</button>";
-        }).join("") + '<button type="button" class="sd-chip" data-z="*all">wszystkie</button><button type="button" class="sd-chip" data-z="*none">żadne</button>';
+            const rgb = z.score == null ? "" : qdScoreRgb(z.score, z.side);
+            const style = on && rgb ? ' style="border-color:rgb(' + rgb + ");color:rgb(" + rgb + ");background:rgba(" + rgb + ',.10)"' : "";
+            return '<button type="button" class="sd-chip ' + (on ? "sd-on " : "") + (z.side === "LONG" ? "sd-long" : "sd-short") + (z.active ? "" : " sd-muted") + '"' + style + ' data-z="' + esc(z.entry_id) + '" title="' + (z.active ? "Aktywna" : "Wyciszona") + '">' +
+                esc(z.entry_id) + " · " + fmtPrice(lo) + "–" + fmtPrice(hi) + (zoneStar(z) ? " · " + zoneStar(z) : "") + (z.active ? "" : " (wyciszona)") + "</button>";
+        }).join("") + '<button type="button" class="sd-chip" data-z="*all">wszystkie</button><button type="button" class="sd-chip" data-z="*none">żadne</button>' +
+            (zs.some(z => z.score != null) ? '<div class="plx-map-key sd-score-key"><b>Kolor = Score z Form (przy kilku zagraniach najwyższy):</b><span><i style="background:var(--success)"></i>od 3,5</span><span><i style="background:var(--accent-hover)"></i>2 – 3,5</span><span><i style="background:#f0883e"></i>powyżej 0 – 2</span><span><i style="background:var(--text-muted)"></i>0</span></div>' : "");
         box.onclick = e => {
             const b = e.target.closest("button[data-z]"); if (!b) return;
             const z = b.dataset.z;
@@ -6464,7 +6469,7 @@ window.StockDetail = (function () {
         entriesPrim.setItems(mode === "none" ? [] : items, Math.max.apply(null, [1].concat((d.entries || []).map(e => e.weight || 0))));
         const exs = mode === "both" || mode === "closed" ? (d.exits || []) : [];                  // zamknięcia (kwadraty) razem z wejściami zamkniętych i otwartych
         exitsPrim.setItems(exs, Math.max.apply(null, [1].concat((d.exits || []).map(e => e.weight || 0))));
-        zonesPrim.setZones((d.zones || []).filter(z => st.zonesOn.has(z.entry_id)).map(z => ({ lo: Math.min(z.start, z.end), hi: Math.max(z.start, z.end), side: z.side })));
+        zonesPrim.setZones((d.zones || []).filter(z => st.zonesOn.has(z.entry_id)).map(z => ({ lo: Math.min(z.start, z.end), hi: Math.max(z.start, z.end), side: z.side, score: z.score, label: zoneStar(z) })));
     }
 
     // ---------- CVD: panel pod wykresem ceny (świece / linia / histogram) albo nakładka na wykresie; tryb "Ukryj" ----------
