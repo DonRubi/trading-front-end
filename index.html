@@ -190,7 +190,9 @@
         .hp-chk:active { transform: scale(.9); }
         .hp-chk:checked { background: var(--accent); border-color: var(--accent); }
         .hp-chk:checked::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #0b0e11; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-        .hp-note-tools { display: flex; justify-content: flex-end; margin: -4px 0 8px; } .hp-edit { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; } .hp-edit:hover { color: var(--accent-hover); background: rgba(201,148,0,.12); }
+        .hp-note-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 0 8px; }
+        .hp-note-filter { flex: 1 1 200px; max-width: 320px; min-width: 0; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; color: var(--text-main); font: inherit; }
+        .hp-note-filter:focus { outline: 0; border-color: var(--accent); } .hp-edit { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; } .hp-edit:hover { color: var(--accent-hover); background: rgba(201,148,0,.12); }
         .hp-note-row.hp-editing td { background: rgba(201,148,0,.06); } .hp-note-row.hp-editing select, .hp-note-row.hp-editing input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 8px; color: var(--text-main); }
         .hp-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 2px 6px; border-radius: 6px; }
         .hp-x:hover { color: var(--danger); background: rgba(246,70,93,.1); }
@@ -622,7 +624,7 @@
         .ev-chip.ev-av-yes { color: var(--success); background: rgba(14,203,129,.15); } .ev-chip.ev-av-part { color: var(--accent-hover); background: rgba(252,213,53,.15); } .ev-chip.ev-av-no { color: var(--danger); background: rgba(246,70,93,.15); } .ev-table tr.ev-unavail > td:not(.ev-act) { opacity: .62; }
         .ev-count { color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 8px; } .ev-empty { padding: 24px; text-align: center; color: var(--text-muted); } .ev-bad { color: var(--danger); }
         .ev-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; } .ev-table th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; white-space: nowrap; }
-        .ev-table td { padding: 10px; border-bottom: 1px solid var(--border-color); vertical-align: top; } .ev-table tbody tr:hover { background: rgba(201,148,0,.06); } .ev-act { white-space: nowrap; text-align: right; } .ev-tv { text-decoration: none; display: inline-block; }
+        .ev-table td { padding: 10px; border-bottom: 1px solid var(--border-color); vertical-align: top; } .ev-table tbody tr:hover { background: rgba(201,148,0,.06); } .ev-act { text-align: right; } .ev-act .hp-btn { white-space: nowrap; margin: 2px 0 2px 2px; } .ev-table td.ev-act .hp-btn { padding: 6px 9px; font-size: .84rem; } .ev-table .ev-kind { white-space: normal; } .ev-tv { text-decoration: none; display: inline-block; }
         @media (min-width: 2000px) { .ev-table { font-size: 1.05rem; } }
         .ev-muted { color: var(--text-muted); font-size: 0.82em; } .ev-pos { color: var(--success); } .ev-warn { color: var(--accent-hover); }
         .ev-kind { border: 1px solid; border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; white-space: nowrap; } .ev-chip { background: rgba(14,203,129,.15); color: var(--success); border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; }
@@ -656,7 +658,7 @@
         /* ===== Okno szczegółów spółki (StockDetail) ===== */
         .sd-link { cursor: pointer; }
         .sd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-        #sd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 1100; display: none; overflow-y: auto; padding: 16px; }
+        #sd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 1150; display: none; overflow-y: auto; padding: 16px; }
         #sd-overlay.sd-open { display: block; }
         .sd-panel { max-width: 1100px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
         .sd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -920,7 +922,7 @@
                             <span id="hp-n-alert-fields" hidden><input type="date" id="hp-n-adate" aria-label="Dzień alertu"> <input type="time" id="hp-n-atime" aria-label="Godzina alertu (czas w Polsce)"> <span class="hp-note">czas w Polsce</span></span>
                         </div>
                     </form>
-                    <div class="hp-note-tools"><button type="button" class="hp-btn" id="hp-n-clear" hidden>🧹 Wyczyść odznaczone</button></div>
+                    <div class="hp-note-tools"><input type="search" id="hp-n-filter" class="hp-note-filter" placeholder="🔎 Symbol lub nazwa spółki" aria-label="Filtruj notatki po symbolu lub nazwie spółki" autocomplete="off"><button type="button" class="hp-btn" id="hp-n-clear" hidden>🧹 Wyczyść odznaczone</button></div>
                     <div class="hp-table-wrap"><table class="hp-table">
                         <thead><tr><th>Ticker</th><th>Akcja</th><th class="hp-col-date">Data</th><th>Opis</th><th class="hp-r">Check</th><th></th></tr></thead>
                         <tbody id="hp-notes"></tbody>
@@ -1779,6 +1781,17 @@
     
 <script>
         // Adres backendu. Do testów można go nadpisać parametrem ?api=... (localhost, *.onrender.com i serwer IONOS).
+        // Wolumen na wykresach: świeca w 2 najwyższych percentylach tej spółki (liczone z ostatnich 250 świec do tej włącznie,
+        // czyli z 250 - wśród 5 największych) jest limonkowa (w górę) albo fioletowa (w dół)
+        function volHot(bars) {
+            return bars.map((b, i) => {
+                if (!(b.v > 0)) return false;
+                let n = 0, atLeast = 0;
+                for (let j = Math.max(0, i - 249); j <= i; j++) { const v = bars[j].v; if (v > 0) { n++; if (v >= b.v) atLeast++; } }
+                return n >= 50 && atLeast <= Math.ceil(n * 0.02);      // remisy (same równe wolumeny) nie świecą
+            });
+        }
+        function volColor(b, hot, alpha) { const up = b.c >= b.o; return hot ? (up ? "#a3e635" : "#a855f7") : (up ? "rgba(14,203,129," : "rgba(246,70,93,") + alpha + ")"; }
         const API_BASE_URL = (() => {
             const DEFAULT = 'https://quant.31-70-115-174.sslip.io';      // serwer IONOS (Render wstrzymany - zostaje dostępny przez ?api= na wypadek wycofania)
             try {
@@ -4053,7 +4066,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
                             `<div class="ev-muted">najgorsza ${f(c.worst_pct, 1, '%')} · stopów ${c.stopped}${c.stopped ? ' (' + c.stopped_tickers + ' sp.)' : ''} · TP ${c.tp_hits}</div></td>`;
                     }).join('') + '</tr>').join('') + '</tbody></table></div>';
                 h += '<div id="sim-detail" style="margin-top:14px"></div>';
-                if (d.skipped.length) h += `<div class="ev-note" style="margin-top:10px"><b>Pominięto ${d.skipped.length} transakcji:</b><br>` + d.skipped.slice(0, 15).map(x => `${x.ticker} #${x.id}: ${x.reason}`).join('<br>') + '</div>';
+                if (d.skipped.length) h += `<div class="ev-note" style="margin-top:10px"><b>Pominięto ${d.skipped.length} transakcji:</b><br>` + d.skipped.slice(0, 15).map(x => `<span class="sd-link" data-tk="${x.ticker}">${x.ticker}</span> #${x.id}: ${x.reason}`).join('<br>') + '</div>';
                 h += '<div class="ev-muted" style="margin-top:12px">' + d.caveats.join(' ') + '</div>';
                 box.innerHTML = h;
             } catch (e) { box.innerHTML = '<div class="ev-empty ev-bad">Nie udało się wykonać symulacji: ' + (e.message || e) + '</div>'; }
@@ -4072,7 +4085,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 const c = simState.grid[stop][tp], sl = simState.stops.find(s => s.key === stop).label, tl = simState.tps.find(t => t.key === tp).label;
                 box.innerHTML = `<div class="plx-h">${sl} + ${tl}</div><div class="ev-muted" style="margin-bottom:8px">Wynik ważony ${sg(c.w_avg_pct, 1, '%')} (Δ ${sg(c.delta_pp, 1, ' pp')}): reguła <b style="color:var(--success)">uratowała ${sg(c.saved_pp, 2, ' pp')}</b> (tam, gdzie wyszła lepiej niż faktycznie) i <b style="color:var(--danger)">odcięła/pogorszyła ${sg(c.cut_pp, 2, ' pp')}</b> (tam, gdzie gorzej). Najgorsze 10% transakcji: ${f(c.p10_pct, 1, '%')}. Uruchomień: ${d.triggered}${d.triggered > d.trades.length ? ' (pokazano ' + d.trades.length + ' najbardziej niekorzystnych)' : ''}.</div>` +
                     '<div class="table-responsive"><table class="hp-table" style="width:100%"><thead><tr><th>Zakup</th><th>Spółka</th><th>Reguła</th><th>Dzień wyjścia</th><th>Wg reguły</th><th>Faktycznie</th><th>Różnica</th></tr></thead><tbody>' +
-                    (d.trades.length ? d.trades.map(x => `<tr><td>${x.buy_date}</td><td><b>${x.ticker}</b>${x.status === 'OPEN' ? ' <span class="ev-muted">otwarta</span>' : ''}</td><td>${x.reason}</td><td>${x.date}</td><td style="color:${col(x.sim_pct)}">${f(x.sim_pct, 1, '%')}</td><td style="color:${col(x.actual_pct)}">${f(x.actual_pct, 1, '%')}</td><td style="color:${col(x.diff_pp)};font-weight:700">${sg(x.diff_pp, 1, ' pp')}</td></tr>`).join('') : '<tr><td colspan="7" class="ev-muted">Reguła nigdy się nie uruchomiła.</td></tr>') + '</tbody></table></div>';
+                    (d.trades.length ? d.trades.map(x => `<tr><td>${x.buy_date}</td><td><b class="sd-link" data-tk="${x.ticker}">${x.ticker}</b>${x.status === 'OPEN' ? ' <span class="ev-muted">otwarta</span>' : ''}</td><td>${x.reason}</td><td>${x.date}</td><td style="color:${col(x.sim_pct)}">${f(x.sim_pct, 1, '%')}</td><td style="color:${col(x.actual_pct)}">${f(x.actual_pct, 1, '%')}</td><td style="color:${col(x.diff_pp)};font-weight:700">${sg(x.diff_pp, 1, ' pp')}</td></tr>`).join('') : '<tr><td colspan="7" class="ev-muted">Reguła nigdy się nie uruchomiła.</td></tr>') + '</tbody></table></div>';
             } catch (err) { box.innerHTML = '<div class="ev-empty ev-bad">Nie udało się wczytać: ' + (err.message || err) + '</div>'; }
         });
 
@@ -4108,14 +4121,14 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 h += '<div class="plx-h" style="margin-top:16px">Kategorie</div>' + tbl(['Kategoria', 'Transakcji', 'Spółek', 'Udział w kapitale', 'Śr. faktycznie', 'Śr. wg zasad', 'Wpływ'],
                     s.categories.map(c => `<tr><td>${c.label}</td><td>${c.n}</td><td>${c.tickers}</td><td>${f(c.weight_share_pct, 1, '%')}</td><td style="color:${col(c.avg_actual_pct)}">${f(c.avg_actual_pct, 1, '%')}</td><td style="color:${col(c.avg_rule_pct)}">${f(c.avg_rule_pct, 1, '%')}</td><td style="color:${col(c.impact_pp)}">${c.impact_pp ? sg(c.impact_pp, 2, ' pp') : '–'}</td></tr>`));
                 h += '<div class="plx-h" style="margin-top:16px">Wg spółki <span class="ev-muted">(15 największych pozycji)</span></div>' + tbl(['Spółka', 'Zamknięte', 'Otwarte', 'Wynik (ważony)', 'Najgłębszy spadek', 'SL wybity (transakcji)'],
-                    s.by_ticker.slice(0, 15).map(t => `<tr><td><b>${t.ticker}</b></td><td>${t.closed}</td><td>${t.open}</td><td style="color:${col(t.w_actual_pct)}">${sg(t.w_actual_pct, 1, '%')}</td><td style="color:var(--danger)">${f(t.worst_mae_pct, 1, '%')}</td><td>${t.sl_hit}</td></tr>`));
+                    s.by_ticker.slice(0, 15).map(t => `<tr><td><b class="sd-link" data-tk="${t.ticker}">${t.ticker}</b></td><td>${t.closed}</td><td>${t.open}</td><td style="color:${col(t.w_actual_pct)}">${sg(t.w_actual_pct, 1, '%')}</td><td style="color:var(--danger)">${f(t.worst_mae_pct, 1, '%')}</td><td>${t.sl_hit}</td></tr>`));
                 h += '<div class="plx-h" style="margin-top:16px">Transakcje</div>' + tbl(['Zakup', 'Spółka', 'Cena', 'SL', 'TP', 'Wyjście / teraz', 'Faktycznie', 'Wg zasad', 'Maks. spadek', 'Maks. zysk', 'Dni', 'Po wyjściu (' + H + ' dni)', 'Werdykt'],
-                    d.trades.map(r => `<tr><td>${r.buy_date}</td><td><b>${r.ticker}</b> <span class="ev-muted">${r.direction === 'SHORT' ? '▼' : '▲'}${r.status === 'OPEN' ? ' otwarta' : ''}</span></td><td>${px(r.buy)}</td><td>${px(r.sl)}</td><td>${px(r.tp)}</td><td>${r.status === 'CLOSED' ? px(r.sell) : '<span class="ev-muted">w grze</span>'}</td>` +
+                    d.trades.map(r => `<tr><td>${r.buy_date}</td><td><b class="sd-link" data-tk="${r.ticker}">${r.ticker}</b> <span class="ev-muted">${r.direction === 'SHORT' ? '▼' : '▲'}${r.status === 'OPEN' ? ' otwarta' : ''}</span></td><td>${px(r.buy)}</td><td>${px(r.sl)}</td><td>${px(r.tp)}</td><td>${r.status === 'CLOSED' ? px(r.sell) : '<span class="ev-muted">w grze</span>'}</td>` +
                         `<td style="color:${col(r.actual_pct)};font-weight:700">${f(r.actual_pct, 1, '%')}</td><td style="color:${col(r.rule_pct)}">${f(r.rule_pct, 1, '%')}${r.first_event && r.rule_pct !== r.actual_pct ? ' <span class="ev-muted">(' + r.first_event + ' ' + (r.first_event === 'SL' ? r.sl_date : r.tp_date) + ')</span>' : ''}</td>` +
                         `<td style="color:var(--danger)">${f(r.mae_pct, 1, '%')}</td><td style="color:var(--success)">${f(r.mfe_pct, 1, '%')}</td><td>${r.days_held}</td>` +
                         `<td>${r.post_event ? r.post_event.kind + ' po ' + r.post_event.days + ' dn (' + sg(r.post_event.pct_vs_exit, 1, '%') + ')' : (r.after_exit_pct == null ? '–' : '<span class="ev-muted">brak; dziś ' + sg(r.after_exit_pct, 1, '%') + '</span>')}</td>` +
                         `<td>${r.verdict}${(r.notes || []).length ? ' <span class="ev-muted">· ' + r.notes.join('; ') + '</span>' : ''}</td></tr>`));
-                if (d.skipped.length) h += `<div class="ev-note" style="margin-top:10px"><b>Pominięto ${d.skipped.length} transakcji:</b><br>` + d.skipped.slice(0, 20).map(x => `${x.ticker} #${x.id}: ${x.reason}`).join('<br>') + '</div>';
+                if (d.skipped.length) h += `<div class="ev-note" style="margin-top:10px"><b>Pominięto ${d.skipped.length} transakcji:</b><br>` + d.skipped.slice(0, 20).map(x => `<span class="sd-link" data-tk="${x.ticker}">${x.ticker}</span> #${x.id}: ${x.reason}`).join('<br>') + '</div>';
                 if (Object.keys(d.failed_tickers || {}).length) h += `<div class="ev-note" style="margin-top:10px">Nie udało się pobrać świec dla: ${Object.keys(d.failed_tickers).join(', ')}.</div>`;
                 h += '<div class="ev-muted" style="margin-top:12px">' + d.caveats.join(' ') + '</div>';
                 box.innerHTML = h;
@@ -4988,7 +5001,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
                 const r = await fetch(`${API_BASE_URL}/api/service/rebuild-roi-history?${q}`); const d = await r.json();
                 if (!r.ok || d.status !== 'success') throw new Error(d.message || ('HTTP ' + r.status));
                 if (!d.days.length) { out.innerHTML = 'Brak zapisanych dni w tym zakresie (dzisiejszy dzień liczy się na żywo).'; return; }
-                const fx = (d.fx_repaired || []).map(x => `${x.ticker} (${x.field}: ${x.old ?? 'brak'} → ${Number(x.new).toFixed(4)})`).join(', ');
+                const fx = (d.fx_repaired || []).map(x => `<span class="sd-link" data-tk="${x.ticker}">${x.ticker}</span> (${x.field}: ${x.old ?? 'brak'} → ${Number(x.new).toFixed(4)})`).join(', ');
                 out.innerHTML = '<b>Podgląd – ROI portfela zapisane → przeliczone</b><br>' + d.days.map(x => `${x.date}: ${pct(x.old_roi_pct)} → <b>${pct(x.new_roi_pct)}</b> (${x.diff_pp >= 0 ? '+' : ''}${Number(x.diff_pp).toFixed(2).replace('.', ',')} p.p.)` + (x.missing_prices.length ? ' · brak cen: ' + x.missing_prices.join(', ') : '')).join('<br>') +
                     (fx ? '<br>Kursy zakupu uzupełnione: ' + fx : '');
                 if (!confirm('Zapisać przeliczone wartości dla ' + d.days.length + ' dni? (podgląd jest w panelu Serwis)')) return;
@@ -5198,7 +5211,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
             const response = await fetch(`${API_BASE_URL}/api/utils/ticker-data?ticker=${encodeURIComponent(ticker)}`);
             const data = await response.json();
             if (data.status === "error") show('Błąd: ' + dbxEsc(data.message), true);
-            else show(`<b>${dbxEsc(data.ticker)}</b> — cena: <b>${dbxEsc(data.current)} ${dbxEsc(data.currency)}</b><br>Maks. dnia: ${dbxEsc(data.day_high)} · Min. dnia: ${dbxEsc(data.day_low)}`);
+            else show(`<b class="sd-link" data-tk="${dbxEsc(data.ticker)}">${dbxEsc(data.ticker)}</b> — cena: <b>${dbxEsc(data.current)} ${dbxEsc(data.currency)}</b><br>Maks. dnia: ${dbxEsc(data.day_high)} · Min. dnia: ${dbxEsc(data.day_low)}`);
         } catch (e) {
             console.error("Błąd połączenia:", e);
             show('Błąd połączenia z serwerem.', true);
@@ -5839,9 +5852,18 @@ window.HomePage = (function () {
             '<td class="hp-r"><input type="checkbox" class="hp-chk" aria-label="Wykreśl notatkę" ' + (n.done ? "checked" : "") + "></td>" +
             '<td class="hp-r" style="white-space:nowrap">' + (n.done ? "" : '<button class="hp-edit" type="button" aria-label="Edytuj notatkę" title="Edytuj wpis">✎</button>') + '<button class="hp-x" type="button" aria-label="Usuń notatkę">×</button></td></tr>';
     }
+    // filtr notatnika: sam symbol (bez giełdy, np. GPW: czy XETR:) albo nazwa spółki z Bazy; wielkość liter i polskie znaki bez znaczenia
+    const tickerNames = {};
+    const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
+    const noExchange = s => String(s || "").split(":").pop();
+    function noteMatches(n, q) {
+        if (!q || String(editingNote) === String(n.id)) return true;
+        return fold(noExchange(n.ticker)).includes(q) || fold(tickerNames[n.ticker]).includes(q);
+    }
     function renderNotes() {
-        const sorted = [...notes].sort((a, b) => (a.done - b.done) || (new Date(b.created_at) - new Date(a.created_at)));
-        $("#hp-notes").innerHTML = sorted.length ? sorted.map(noteRow).join("") : '<tr><td colspan="6" class="hp-empty">Brak notatek - dodaj pierwszą powyżej</td></tr>';
+        const typed = $("#hp-n-filter").value.trim(), q = fold(noExchange(typed));
+        const sorted = notes.filter(n => noteMatches(n, q)).sort((a, b) => (a.done - b.done) || (new Date(b.created_at) - new Date(a.created_at)));
+        $("#hp-notes").innerHTML = sorted.length ? sorted.map(noteRow).join("") : '<tr><td colspan="6" class="hp-empty">' + (q && notes.length ? "Brak notatek pasujących do „" + esc(typed) + "”" : "Brak notatek - dodaj pierwszą powyżej") + "</td></tr>";
         const open = notes.filter(n => !n.done).length, done = notes.length - open;
         $("#hp-peek-notes").textContent = open ? open + " aktywnych" : "";
         const clr = $("#hp-n-clear"); if (clr) { clr.hidden = !done; clr.textContent = "🧹 Wyczyść odznaczone (" + done + ")"; }
@@ -5856,6 +5878,8 @@ window.HomePage = (function () {
             sel.innerHTML = '<option value="" disabled' + (keep ? "" : " selected") + ">" + (list.length ? "Wybierz ticker…" : "Brak tickerów w Database") + "</option>" +
                 list.map(x => '<option value="' + esc(x.ticker) + '">' + esc(x.ticker) + (x.stock_name ? " — " + esc(x.stock_name) : "") + "</option>").join("");
             if (keep) sel.value = keep;
+            list.forEach(x => { tickerNames[x.ticker] = x.stock_name || ""; });
+            if ($("#hp-n-filter").value) renderNotes();
         } catch (e) { /* lista zostaje taka jak była; notatki działają dalej */ }
     }
     async function loadNotes() {
@@ -5911,7 +5935,7 @@ window.HomePage = (function () {
                 const body = { ticker: $("#hp-n-ticker").value, action: $("#hp-n-action").value, description: $("#hp-n-desc").value };
                 if ($("#hp-n-alert").checked) { body.alert_date = $("#hp-n-adate").value; body.alert_time = $("#hp-n-atime").value; }
                 const r = await post("/api/notes/add", body);
-                notes.unshift(r.note); renderNotes(); showErr("notes", null);
+                notes.unshift(r.note); $("#hp-n-filter").value = ""; renderNotes(); showErr("notes", null);   // nowy wpis ma być widoczny
                 $("#hp-n-ticker").value = ""; $("#hp-n-desc").value = ""; $("#hp-n-alert").checked = false; $("#hp-n-alert-fields").hidden = true; $("#hp-n-ticker").focus();
             } catch (e) { showErr("notes", e); }
         });
@@ -5939,6 +5963,7 @@ window.HomePage = (function () {
                 }
             } catch (e) { showErr("notes", e); renderNotes(); }
         });
+        $("#hp-n-filter").addEventListener("input", renderNotes);
         $("#hp-n-clear").addEventListener("click", async () => {
             const done = notes.filter(n => n.done).length; if (!done || !confirm("Usunąć wszystkie odznaczone (wykreślone) wpisy: " + done + "?")) return;
             try { await post("/api/notes/clear-done", {}); notes = notes.filter(n => !n.done); editingNote = null; renderNotes(); showErr("notes", null); } catch (e) { showErr("notes", e); }
@@ -6086,7 +6111,13 @@ window.StockDetail = (function () {
         $("#sd-noteform").addEventListener("submit", saveNote);
         $("#sd-notes").addEventListener("click", delNote);
         $("#sd-trades").addEventListener("click", tradesClick);
-        document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) close(); });
+        // okno spółki leży nad innymi: Esc zamyka tylko je (formularz albo szczegóły pod spodem zostają), strzałki też nie idą „pod spód”
+        document.addEventListener("keydown", e => {
+            if (!isOpen() || !["Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+            if (e.key !== "Escape" && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "")) return;
+            if (e.isTrusted) e.stopImmediatePropagation();       // sztuczny Esc (zmiana modułu z paska) ma zamknąć wszystko
+            if (e.key === "Escape") close();
+        }, true);
         seg("#sd-ranges", RANGES, () => st.range, setRange);
         seg("#sd-intervals", INTERVALS, () => st.interval, setInterval_);
         seg("#sd-markers", MARKERS, () => st.markers, setMarkers);
@@ -6125,7 +6156,7 @@ window.StockDetail = (function () {
     }
     function close() {
         const o = $("#sd-overlay"); if (!o) return;
-        o.classList.remove("sd-open"); document.body.style.overflow = "";
+        o.classList.remove("sd-open"); document.body.style.overflow = document.querySelector(".plx-overlay.open") ? "hidden" : "";
         st.seq++;
         if (st.ctlDetail) st.ctlDetail.abort(); if (st.ctlCvd) st.ctlCvd.abort();
         if (ro) { ro.disconnect(); ro = null; }
@@ -6380,7 +6411,7 @@ window.StockDetail = (function () {
         const bars = d.bars || [];
         candles.setData(bars.map(b => ({ time: b.time, open: b.o, high: b.h, low: b.l, close: b.c })));
         const hasVol = bars.some(b => b.v > 0);
-        volume.setData(hasVol ? bars.map(b => ({ time: b.time, value: b.v, color: b.c >= b.o ? "rgba(14,203,129,0.40)" : "rgba(246,70,93,0.40)" })) : []);
+        volume.setData(hasVol ? bars.map(b => ({ time: b.time, value: b.v, color: volColor(b, b.hot, 0.40) })) : []);
         applyOverlays();
         chart.timeScale().fitContent();
         drawOhlc("#sd-ohlc", bars.length ? { t: bars[bars.length - 1].time, o: bars[bars.length - 1].o, h: bars[bars.length - 1].h, l: bars[bars.length - 1].l, c: bars[bars.length - 1].c, v: bars[bars.length - 1].v } : null, intraday);
@@ -6583,7 +6614,7 @@ window.Planer = (function () {
         const c = p.company, max = c.max_pct, m = p.money;
         if (max == null) return '<div class="plx-bud">' + pctA(c.used_pct, m) + ' <small>bez limitu</small></div>';
         const used = Math.min(100, Math.max(0, (c.used_pct || 0) / max * 100)), res = Math.min(100 - used, Math.max(0, (p.reserved_pct || 0) / max * 100));
-        const peers = c.issuer_peers && c.issuer_peers.length ? '<div class="db-help" title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet">łącznie z ' + c.issuer_peers.map(x => esc(x.ticker) + " " + pct(x.used_pct, 1)).join(", ") + "</div>" : "";
+        const peers = c.issuer_peers && c.issuer_peers.length ? '<div class="db-help" title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet">łącznie z ' + c.issuer_peers.map(x => '<span class="sd-link" data-tk="' + esc(x.ticker) + '">' + esc(x.ticker) + "</span> " + pct(x.used_pct, 1)).join(", ") + "</div>" : "";
         return '<div class="plx-bud">' + peers + pctA(c.used_pct, m) + ' <small>z ' + pct(max) + (amt(max, m) ? " (" + amt(max, m) + ")" : "") + '</small><div class="plx-track"><div class="plx-fill ' + ((c.used_pct || 0) > max ? "over" : "") + '" style="width:' + used + '%"></div><div class="plx-fill res" style="left:' + used + '%;width:' + res + '%"></div></div></div>';
     }
     // ---------- Sytuacja planu (GET /api/planner/situation): czy kurs jest w strefie, jak reaguje, czy niżej jest strefa i czy zostaje budżet ----------
@@ -6727,7 +6758,7 @@ window.Planer = (function () {
     function dsItems(list, more, empty) {
         if (!list.length) return '<div class="db-help">' + empty + "</div>";
         return list.map(i => '<div class="plx-ds-it" data-ds-tab="' + esc(i.tab) + '"' + (i.plan_id != null ? ' data-ds-plan="' + i.plan_id + '"' : "") + (i.ticker ? ' data-ds-tk="' + esc(i.ticker) + '"' : "") + ' title="Kliknij, aby otworzyć">' +
-            '<span class="plx-ds-dot p' + i.prio + '"></span><div><div class="plx-ds-tt">' + (i.ticker ? "<b>" + esc(i.ticker) + "</b> · " : "") + esc(i.title) + '</div><div class="plx-ds-dt">' + esc(i.detail) + '</div></div><span class="plx-ds-go">' + (DS_GO[i.tab] || "") + "</span></div>").join("") +
+            '<span class="plx-ds-dot p' + i.prio + '"></span><div><div class="plx-ds-tt">' + (i.ticker ? '<b class="sd-link" data-tk="' + esc(i.ticker) + '">' + esc(i.ticker) + "</b> · " : "") + esc(i.title) + '</div><div class="plx-ds-dt">' + esc(i.detail) + '</div></div><span class="plx-ds-go">' + (DS_GO[i.tab] || "") + "</span></div>").join("") +
             (more > list.length ? '<div class="db-help">… i ' + (more - list.length) + " więcej</div>" : "");
     }
     function daySumRender() {
@@ -6750,7 +6781,7 @@ window.Planer = (function () {
     });
     function basketsHtml() {
         return (st.baskets || []).filter(b => b.level).map(b => '<div class="plx-warnb ' + b.level + '"><b>⚠ Koszyk ' + esc(b.name) + ": " + pct(b.used_pct, 1) + " kapitału</b> " +
-            '<span class="db-help">(' + b.tickers.slice(0, 6).map(t => esc(t.ticker) + " " + pct(t.used_pct, 1)).join(", ") + ") – spadek całego koszyka uderzy we wszystkie te pozycje naraz. Ostrzeżenie, bez blokady.</span></div>").join("");
+            '<span class="db-help">(' + b.tickers.slice(0, 6).map(t => '<span class="sd-link" data-tk="' + esc(t.ticker) + '">' + esc(t.ticker) + "</span> " + pct(t.used_pct, 1)).join(", ") + ") – spadek całego koszyka uderzy we wszystkie te pozycje naraz. Ostrzeżenie, bez blokady.</span></div>").join("");
     }
     function render() {
         const tb = $("#plx-tbody"), q = st.q, ph = FILTER_PHASE[st.filter];
@@ -6902,7 +6933,7 @@ window.Planer = (function () {
                 "<br>wolnych wejść: " + (s.trades_left == null ? "bez limitu" : s.trades_left + (c.max_trades != null ? " z " + c.max_trades : ""))) +
             kpi("Budżet spółki", bl == null ? "bez limitu" : bl >= 0 ? pctA(bl, p.money) : '<span class="plx-neg">przekroczony o ' + pct(-bl) + "</span>",
                 (s.budget_used_pct != null ? "wykorzystano " + pct(s.budget_used_pct) + (s.budget_max_pct != null ? " z " + pct(s.budget_max_pct) : "") : "") +
-                (c.issuer_peers && c.issuer_peers.length ? '<br><span title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet i jeden limit wejść">łącznie z ' + c.issuer_peers.map(x => esc(x.ticker) + " " + pct(x.used_pct, 1)).join(", ") + "</span>" : "") + (p.remaining_after_pct != null ? "<br>po zainwestowaniu planu: " + pct(p.remaining_after_pct) : "")) +
+                (c.issuer_peers && c.issuer_peers.length ? '<br><span title="Ta sama spółka notowana na innej giełdzie dzieli jeden budżet i jeden limit wejść">łącznie z ' + c.issuer_peers.map(x => '<span class="sd-link" data-tk="' + esc(x.ticker) + '">' + esc(x.ticker) + "</span> " + pct(x.used_pct, 1)).join(", ") + "</span>" : "") + (p.remaining_after_pct != null ? "<br>po zainwestowaniu planu: " + pct(p.remaining_after_pct) : "")) +
             "</div>";
     }
     // ---------- oś cen planu: strefy (zostało / % od kursu), kurs, średnia, zakupy, SL i TP ostatniej inwestycji, ostatnia zamknięta świeca ----------
@@ -7634,7 +7665,7 @@ window.Wejscie = (function () {
             (n.wear ? cell("Zużycie strefy", wearLine(n.wear)) : "") +
             cell("R:R", '<b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b> " + qdPStarHtml(n.rr) + avgLine(r) + (n.sl || n.tp ? '<div class="ev-muted">SL ' + price(n.sl) + pp(n.sl) + " · TP " + price(n.tp) + pp(n.tp) + "</div>" : "")) +
             cell("Dostępność", availCell(r)) + "</div>" +
-            '<div class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button></div></div>';
+            '<div class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button> <button type="button" class="hp-btn" data-ev-form="' + esc(n.entry_id) + '" title="Szczegóły wpisu ' + esc(n.entry_id) + ' w Form">🔍 Form</button></div></div>';
     }
     function syncCtl() {
         document.querySelectorAll("#ev-view-seg button").forEach(b => b.classList.toggle("on", b.dataset.evView === rd.view));
@@ -7676,7 +7707,7 @@ window.Wejscie = (function () {
                 (r.plays.some(p => p.entry_type === "wybicie") ? ' <span class="ev-chip">typ: wybicie</span>' : "") + "</td>" +
                 '<td class="' + dcls + '"><b>' + spct(d) + "</b>" + (zone ? ' <span class="ev-chip">w strefie</span>' : zp ? ' <span class="ev-chip" title="Kurs jest w strefie innego zagrania tej spółki">w strefie: ' + esc(zp.entry_id) + "</span>" : "") + "</td>" +
                 '<td title="R:R najbliższego zagrania liczone od jego punktu wejścia. Kolor: od 4,5 zielony, od 2,5 żółty, od 1,5 pomarańczowy, poniżej 1,5 czerwony. Pod spodem p* (próg opłacalności) i, dla spółek z pozycją, R/R od ceny średniej."><b style="color:' + qdRrColor(n.rr) + '">' + (n.rr != null ? num(n.rr, 1) : "–") + "</b> " + qdPStarHtml(n.rr) + avgLine(r) + "</td><td>" + availCell(r) + "</td>" +
-                '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener" title="Otwórz w TradingView">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button>' +
+                '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(r.ticker)) + '" target="_blank" rel="noopener" title="Otwórz w TradingView">📈 TV</a> <button class="hp-btn" data-ev-eval="' + esc(r.ticker) + '" data-entry="' + esc(n.entry_id) + '">Oceń wejście</button> <button type="button" class="hp-btn" data-ev-form="' + esc(n.entry_id) + '" title="Szczegóły wpisu ' + esc(n.entry_id) + ' w Form">🔍 Form</button>' +
                 "</td></tr>";
         });
         box.innerHTML = h + "</tbody></table></div>";
@@ -7770,14 +7801,14 @@ window.Wejscie = (function () {
         const qs = (o.entry_manual !== undefined && o.entry_manual !== "" ? "&entry_manual=" + encodeURIComponent(o.entry_manual) + "&entry_note=" + encodeURIComponent(o.entry_note || "") : "") + (calOf(o) !== "" ? "&calendar=" + encodeURIComponent(calOf(o)) : "") +
             (o.cond_manual && Object.keys(o.cond_manual).length ? "&cond_manual=" + encodeURIComponent(Object.keys(o.cond_manual).map(k => k + ":" + o.cond_manual[k]).join(",")) : "") +
             (o.as_of ? "&as_of=" + encodeURIComponent(o.as_of) : "");
-        show('<div class="ev-empty">Ocena wejścia ' + esc(ticker) + (o.as_of ? " z chwili " + esc(o.as_of.replace("T", " ")) : "") + ' – pobieram świece, CVD i budżet…</div>');
+        show('<div class="ev-empty">Ocena wejścia <span class="sd-link" data-tk="' + esc(ticker) + '">' + esc(ticker) + "</span>" + (o.as_of ? " z chwili " + esc(o.as_of.replace("T", " ")) : "") + ' – pobieram świece, CVD i budżet…</div>');
         try {
             const [d, plays] = await Promise.all([api("/api/entry/evaluate?ticker=" + encodeURIComponent(ticker) + "&entry_id=" + encodeURIComponent(entryId) + qs), playsOf(ticker)]);
             if (my !== ov.req) return;
             ov.data = d; ov.plays = plays; render();
         } catch (e) {
             if (my !== ov.req) return;
-            show('<div class="plx-head"><div class="plx-title">Ocena wejścia · ' + esc(ticker) + '</div><button class="hp-btn" data-ev-close>✕</button></div><div class="ev-empty ev-bad">' + esc(e.message) + "</div>");
+            show('<div class="plx-head"><div class="plx-title">Ocena wejścia · <span class="sd-link" data-tk="' + esc(ticker) + '">' + esc(ticker) + '</span></div><button class="hp-btn" data-ev-close>✕</button></div><div class="ev-empty ev-bad">' + esc(e.message) + "</div>");
         }
     }
     function optionsHtml(d) {
@@ -7864,7 +7895,7 @@ window.Wejscie = (function () {
         const companyLine = '<div class="ev-muted" style="margin:6px 0">Maks. budżet spółki: <input id="ev-maxb" type="number" step="0.1" min="0.1" max="100" value="' + (co.max_pct != null ? co.max_pct : "") + '" style="width:80px"> % <button class="hp-btn" style="padding:2px 8px" data-ev-maxb>Zapisz</button>' +
             ' · zaangażowano ' + pct(co.used_pct) + (co.max_pct != null ? " z " + pct(co.max_pct) : "") + (co.max_trades != null ? " · wolnych wejść " + co.trades_left + " z " + co.max_trades : "") + "</div>";
         show(
-            '<div class="plx-head"><div><div class="plx-title">Ocena wejścia · ' + esc(d.ticker) + ' <a class="sd-link" data-tk="' + esc(d.ticker) + '" style="font-size:.6em">wykres</a> <a class="sd-link" href="' + esc(getTradingViewLink(d.ticker)) + '" target="_blank" rel="noopener" style="font-size:.6em">TradingView</a></div>' +
+            '<div class="plx-head"><div><div class="plx-title">Ocena wejścia · <span class="sd-link" data-tk="' + esc(d.ticker) + '">' + esc(d.ticker) + '</span> <a class="sd-link" data-tk="' + esc(d.ticker) + '" style="font-size:.6em">wykres</a> <a class="sd-link" href="' + esc(getTradingViewLink(d.ticker)) + '" target="_blank" rel="noopener" style="font-size:.6em">TradingView</a></div>' +
             '<div class="plx-sub">' + esc(d.name) + " · " + kindBadge(d.kind, d.kind_label) + " · kurs " + price(d.price) + " (" + (d.price_source === "5m" ? "ostatnia świeca 5m" : "ostatnia świeca 1H") + (d.as_of ? " przed " + esc(d.as_of.replace("T", " ")) : "") + ")</div></div>" +
             '<div class="plx-actions">' + (ov.plays.length > 1 ? '<select id="ev-play-sel">' + opts + "</select>" : "") + '<button class="hp-btn" data-ev-refresh>↻ Odśwież</button><button class="hp-btn" data-ev-close>✕</button></div></div>' +
             '<div class="ev-verdict" style="border-color:' + vc + '"><div><div class="ev-vtext" style="color:' + vc + '">' + esc(d.verdict) + '</div><div class="ev-muted">' +
@@ -7881,7 +7912,7 @@ window.Wejscie = (function () {
             '<div id="ev-zq"></div>' +
             '<div class="plx-h">Warunki w chwili wejścia <span class="ev-muted">(ⓘ – co oznacza dany warunek)</span></div><div class="ev-conds">' + d.conditions.map((c, i) => /^nie dotyczy/.test(c.detail || "") ? "" : condRow(c, i)).join("") + "</div>" +
             '<div class="plx-h">Budżet na to wejście</div>' + budget + companyLine + summaryHtml(d, p, b, rr, vc) +
-            (d.warnings && d.warnings.length ? '<div class="plx-warn">' + d.warnings.map(esc).join("<br>") + "</div>" : "") +
+            (d.warnings && d.warnings.length ? '<div class="plx-warn">' + d.warnings.map(w => esc(w).replace(/(\(|, )([A-Z0-9][A-Z0-9._-]*(?::[A-Z0-9._-]+)?)(?= \d+(?:\.\d+)?%)/g, '$1<span class="sd-link" data-tk="$2">$2</span>')).join("<br>") + "</div>" : "") +
             '<div class="plx-actions"><button class="hp-btn" data-ev-focus>💾 Zapisz w Focus</button><button class="hp-btn ev-go" data-ev-trade>Zapisz w Focus i dodaj transakcję →</button><span id="ev-focus-msg" class="ev-muted"></span>' +
             (b.plan_id ? '<a href="#" class="plx-tag" data-plan="' + b.plan_id + '">otwórz plan</a>' : '<button class="hp-btn" data-ev-plan="' + esc(d.ticker) + '">Przygotuj plan</button>') + "</div>");
         if (window.FormZones) FormZones.zoneQualityBlock(d.ticker, p.entry_id).then(html => { const el = $("#ev-zq"); if (el && ov.data === d) el.innerHTML = html; });
@@ -7928,14 +7959,17 @@ window.Wejscie = (function () {
     document.addEventListener("click", e => { const x = e.target.closest && e.target.closest("#ev-overlay [data-tk]"); if (x) close(); });
     async function openFormDetail(btn) {      // to samo okno co 🔍 w Form, otwarte nad oceną wejścia
         const id = btn.dataset.evForm, has = () => (formEntries || []).some(x => x.entry_id === id);
-        if (!has()) { btn.textContent = "Wczytuję wpis…"; await fetchFormEntries(true); btn.textContent = "🔍 szczegóły wpisu"; }
+        if (!has()) { const label = btn.textContent; btn.textContent = "Wczytuję wpis…"; await fetchFormEntries(true); btn.textContent = label; }
         if (has()) FormZones.openDetail(id); else btn.textContent = "Nie znalazłem tego wpisu w Form";
     }
     // edycja, kopia i wykres z okna szczegółów otwierają się „pod spodem” - najpierw zamykamy ocenę (faza przechwytywania)
     document.addEventListener("click", e => {
         const x = e.target.closest && e.target.closest("#fz-detail [data-tk], #fz-detail [onclick*=openEdit], #fz-detail [onclick*=copyFormEntry]");
-        if (!x || !document.querySelector("#ev-overlay.open")) return;
-        close(); document.getElementById("fz-detail").style.zIndex = "";
+        const overEval = !!document.querySelector("#ev-overlay.open");
+        const outsideForm = !!x && !x.hasAttribute("data-tk") && document.getElementById("form-module").style.display !== "block";   // np. otwarte z Radaru
+        if (!x || (!overEval && !outsideForm)) return;
+        if (overEval) close();
+        document.getElementById("fz-detail").style.zIndex = "";
         if (!x.hasAttribute("data-tk")) openModule("form-module", "Form");      // okno edycji należy do zakładki Form
     }, true);
 
@@ -8228,7 +8262,7 @@ window.FormZones = (function () {
         const zones = zonesOf((formEntries || []).filter(e => e.ticker === ticker)).filter(z => !z.all.every(p => p.muted));   // strefy z samymi wyciszonymi zagraniami nie są pokazywane
         zones.sort((a, b) => a.lo - b.lo);
         const ch = $("#fz-chosen"); ch.style.display = "block";
-        ch.innerHTML = '<div class="plx-h">' + esc(ticker) + " " + (t.stock_name ? "· " + esc(t.stock_name) : "") + ' <a class="sd-link" href="' + esc(getTradingViewLink(ticker)) + '" target="_blank" rel="noopener" style="font-size:.8em">📈 TV</a></div>' +
+        ch.innerHTML = '<div class="plx-h"><span class="sd-link" data-tk="' + esc(ticker) + '">' + esc(ticker) + "</span> " + (t.stock_name ? "· " + esc(t.stock_name) : "") + ' <a class="sd-link" href="' + esc(getTradingViewLink(ticker)) + '" target="_blank" rel="noopener" style="font-size:.8em">📈 TV</a></div>' +
             '<div class="ev-muted" style="margin-bottom:6px">Obecne strefy tej spółki (kliknij, aby rozwinąć):</div>' +
             (zones.length ? zones.map(z => {
                 const muted = z.all.filter(p => p.muted).length;
@@ -8340,7 +8374,7 @@ window.FormZones = (function () {
         const tm = tickerRow(e.ticker), cp = tm && tm.price, p = cur.p;
         const dist = cp && cur.price ? (cp / cur.price - 1) * 100 : null;
         const act = (Array.isArray(e.reasons_detail) ? e.reasons_detail : []);
-        let h = '<div class="plx-head"><div><div class="plx-title">' + esc(e.ticker) + ' <a class="sd-link" data-tk="' + esc(e.ticker) + '" style="font-size:.6em">wykres</a> <a class="sd-link" href="' + esc(getTradingViewLink(e.ticker)) + '" target="_blank" rel="noopener" style="font-size:.6em">TradingView</a></div>' +
+        let h = '<div class="plx-head"><div><div class="plx-title"><span class="sd-link" data-tk="' + esc(e.ticker) + '">' + esc(e.ticker) + '</span> <a class="sd-link" data-tk="' + esc(e.ticker) + '" style="font-size:.6em">wykres</a> <a class="sd-link" href="' + esc(getTradingViewLink(e.ticker)) + '" target="_blank" rel="noopener" style="font-size:.6em">TradingView</a></div>' +
             '<div class="plx-sub">' + esc((tm && tm.stock_name) || "") + " · zagranie " + esc(e.entry_id) + " · " + arrow(p.long) + " strefa " + price(cur.z.lo) + "–" + price(cur.z.hi) + (p.muted ? " · 🔕 wyciszone" : "") + "</div></div>" +
             '<div class="fz-nav"><button class="hp-btn" data-fz-nav="prev"' + (prev ? "" : " disabled") + ' title="Niżej (←)">◀ Niżej</button><span class="ev-muted">' + (i + 1) + " z " + items.length + '</span><button class="hp-btn" data-fz-nav="next"' + (next ? "" : " disabled") + ' title="Wyżej (→)">Wyżej ▶</button><button class="hp-btn" data-fz-dclose>✕</button></div></div>';
         h += '<div class="plx-kpis"><div class="plx-kpi"><div class="l">Wejście</div><div class="v">' + price(p.entry) + '</div><div class="s">kurs ' + price(cp) + (dist != null ? " (" + (dist > 0 ? "+" : "") + num(dist, 1) + "% od wejścia)" : "") + "</div></div>" +
@@ -8395,7 +8429,7 @@ window.FormZones = (function () {
         }
         const ev = d.events || [];
         h += '<div class="plx-h">Ostatnie zdarzenia (' + ev.length + " z " + d.total + ')</div><div class="table-responsive"><table class="ev-table fz-reg-t"><thead><tr><th>Data</th><th>Spółka</th><th>Strefa</th><th>Score</th><th>Wejście</th><th>SL / TP</th><th>R po 20</th><th>Wynik</th><th>H3</th><th>Źródło</th></tr></thead><tbody>' +
-            (ev.slice(0, 60).map(r => "<tr><td>" + esc(String(r.event_date).slice(0, 10)) + "</td><td><b>" + esc(r.ticker) + "</b></td><td>" + arrow(r.side === "LONG") + " " + price(r.zone_lo) + "–" + price(r.zone_hi) + '</td><td style="color:' + scoreCol(r.score_form) + ';font-weight:700">' + fmtScore(r.score_form) + ' <span class="ev-muted">' + esc(r.score_class) + "</span></td><td>" + price(r.entry_px) + "</td><td>" + price(r.sl) + " / " + price(r.tp) + "</td><td>" + (r.r20 == null ? "–" : (r.r20 > 0 ? "+" : "") + num(r.r20, 2)) + "</td><td>" + esc(r.outcome || "") + "</td><td>" + (r.h3_met == null ? "–" : r.h3_met + "/4") + '</td><td class="ev-muted">' + (r.source === "live" ? "na żywo" : "odtworzone") + "</td></tr>").join("") || '<tr><td colspan="10" class="ev-muted">Brak zdarzeń.</td></tr>') + "</tbody></table></div>";
+            (ev.slice(0, 60).map(r => "<tr><td>" + esc(String(r.event_date).slice(0, 10)) + '</td><td><b class="sd-link" data-tk="' + esc(r.ticker) + '">' + esc(r.ticker) + "</b></td><td>" + arrow(r.side === "LONG") + " " + price(r.zone_lo) + "–" + price(r.zone_hi) + '</td><td style="color:' + scoreCol(r.score_form) + ';font-weight:700">' + fmtScore(r.score_form) + ' <span class="ev-muted">' + esc(r.score_class) + "</span></td><td>" + price(r.entry_px) + "</td><td>" + price(r.sl) + " / " + price(r.tp) + "</td><td>" + (r.r20 == null ? "–" : (r.r20 > 0 ? "+" : "") + num(r.r20, 2)) + "</td><td>" + esc(r.outcome || "") + "</td><td>" + (r.h3_met == null ? "–" : r.h3_met + "/4") + '</td><td class="ev-muted">' + (r.source === "live" ? "na żywo" : "odtworzone") + "</td></tr>").join("") || '<tr><td colspan="10" class="ev-muted">Brak zdarzeń.</td></tr>') + "</tbody></table></div>";
         return h;
     }
     async function openRegister() {
@@ -8571,7 +8605,7 @@ window.Measure = (function () {
             } else { M.dbars = M.bars; M.dbarsFor = M.ticker; }
             chart.applyOptions({ timeScale: { timeVisible: intraday(), secondsVisible: false, tickMarkFormatter: intraday() ? (t => { const x = dateOf(t); return x.slice(8, 10) + "." + x.slice(5, 7) + " " + x.slice(11); }) : undefined }, localization: { timeFormatter: intraday() ? (t => dateOf(t)) : undefined } });
             candle.setData(M.bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
-            vol.setData(M.bars.map(b => ({ time: b.t, value: b.v, color: b.c >= b.o ? "rgba(14,203,129,0.25)" : "rgba(246,70,93,0.25)" })));
+            const hot = volHot(M.bars); vol.setData(M.bars.map((b, i) => ({ time: b.t, value: b.v, color: volColor(b, hot[i], 0.25) })));
             const n = M.bars.length; chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (M.tf === "1d" ? 160 : M.tf === "4h" ? 240 : 100)), to: n + 6 });
             setStatus(M.bars.length ? "" : "Brak świec dla tego tickera.");
             drawBase(); drawOhlc(M.bars[M.bars.length - 1]); opdLine = slLine = null; opdCheck();
@@ -9542,7 +9576,7 @@ window.ReasonChart = (function () {
         try {
             const bs = await bars(e.ticker, S.tf); if (seq !== S.seq || !candle) return;
             candle.setData(bs.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
-            vol.setData(bs.map(b => ({ time: b.t, value: b.v, color: b.c >= b.o ? "rgba(14,203,129,0.25)" : "rgba(246,70,93,0.25)" })));
+            const hot = volHot(bs); vol.setData(bs.map((b, i) => ({ time: b.t, value: b.v, color: volColor(b, hot[i], 0.25) })));
             const id = S.tf === "4h", fmtT = t => { try { return new Date(t * 1000).toLocaleString("sv-SE", { timeZone: S.tz || "UTC", hour12: false }).slice(0, 16); } catch (x) { return new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "); } };
             chart.applyOptions({ timeScale: { timeVisible: id, secondsVisible: false, tickMarkFormatter: id ? (t => { const x = fmtT(t); return x.slice(8, 10) + "." + x.slice(5, 7) + " " + x.slice(11); }) : undefined }, localization: { timeFormatter: id ? fmtT : undefined } });
             const n = bs.length; chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (S.tf === "1d" ? 180 : id ? 260 : 110)), to: n + 8 });
@@ -9594,7 +9628,7 @@ window.Invest = (function () {
             "Sprawdź ocenę wejścia (możesz poprawić warunki ✎) i kliknij „Zapisz w Focus i dodaj transakcję →”.",
             "Uzupełnij datę, cenę zakupu i kwotę, potem kliknij „Zarejestruj transakcję”.", "Gotowe – plan spółki uzupełnił się automatycznie."][S.step];
         b.innerHTML = '<div class="inv-steps">' + STEPS.map((t, i) => '<span class="inv-step' + (i === S.step ? " cur" : i < S.step ? " done" : "") + '">' + (i < S.step ? "✓ " : "") + esc(t) + "</span>" + (i < STEPS.length - 1 ? '<span class="inv-sep">›</span>' : "")).join("") + "</div>" +
-            '<div class="inv-hint">' + esc(hint) + (S.ticker ? ' <b>' + esc(S.ticker) + (S.entryId ? " · " + esc(S.entryId) : "") + "</b>" : "") + "</div>" +
+            '<div class="inv-hint">' + esc(hint) + (S.ticker ? ' <b class="sd-link" data-tk="' + esc(S.ticker) + '">' + esc(S.ticker) + "</b><b>" + (S.entryId ? " · " + esc(S.entryId) : "") + "</b>" : "") + "</div>" +
             '<div class="inv-btns">' + (S.step > 0 && S.step < 3 ? '<button class="hp-btn" data-inv-back>◀ Wstecz</button>' : "") + '<button class="hp-btn" data-inv-stop>✕ ' + (S.step === 3 ? "Zamknij" : "Przerwij") + "</button></div>";
     }
     function overlay(html) {
@@ -9759,7 +9793,7 @@ window.HomeTodo = (function () {
             if (!rows.length) return "";
             n += rows.length; if (gr.states[0] === "SL_OSTATECZNY") red = true;
             return '<div class="td-group" data-td-group="' + gr.states[0] + '"><h4>' + gr.title + " (" + rows.length + ")</h4>" + rows.map(x => wrap(item('data-td-plan="' + x.plan_id + '"', gr.color, gr.icon,
-                "<b>" + esc(x.ticker) + "</b>" + esc(x.state_label) + badges(mc(x)), esc(x.headline || ""), "Otwórz plan →"), skey(x), x.ticker + " — " + gr.title)).join("") + "</div>";
+                '<b class="sd-link" data-tk="' + esc(x.ticker) + '">' + esc(x.ticker) + "</b>" + esc(x.state_label) + badges(mc(x)), esc(x.headline || ""), "Otwórz plan →"), skey(x), x.ticker + " — " + gr.title)).join("") + "</div>";
         }).filter(Boolean);
         const sk = Object.keys(meta.snoozed).filter(k => k.indexOf("sit:") === 0).sort((a, b) => String(meta.snoozed[a].until).localeCompare(String(meta.snoozed[b].until)));
         const note = '<div class="ev-muted td-sortnote">' + (meta.ok ? "Posortowane wg Score z Form (od najwyższego); ★ = priorytet. Wpis znika, gdy stan planu się zmieni. „🔕 Wycisz” chowa go na " + SNZ_DAYS + " dni." : "Score z Form i wyciszanie są chwilowo niedostępne – lista bez sortowania.") + "</div>";
@@ -9826,7 +9860,7 @@ window.Analogs = (function () {
             const b = d.builder || {}, age = d.age_hours;
             let t = d.tickers ? `Archiwum: ${d.tickers} tickerów` + (age != null ? `, odświeżone ${age < 1 ? "przed chwilą" : f1(age, 0) + " godz. temu"}` : "") + "." : "Archiwum jest puste.";
             if (b.running) t = `Buduję archiwum świec: ${b.done}/${b.total}${b.current ? " (" + esc(b.current) + ")" : ""}…`;
-            else if (b.errors && b.errors.length) t += ` Nie pobrano ${b.errors.length} tickerów (np. ${esc(b.errors.slice(0, 3).map(e => e.ticker).join(", "))}).`;
+            else if (b.errors && b.errors.length) t += ` Nie pobrano ${b.errors.length} tickerów (np. ${b.errors.slice(0, 3).map(e => `<span class="sd-link" data-tk="${esc(e.ticker)}">${esc(e.ticker)}</span>`).join(", ")}).`;
             box.innerHTML = t + (b.running ? "" : ' <a href="#" data-an-rebuild style="color:var(--accent-hover)">Przebuduj archiwum</a>');
             return d;
         } catch (e) { box.textContent = ""; return null; }
@@ -9915,7 +9949,7 @@ window.Analogs = (function () {
             h += '<div class="plx-h" style="margin-top:14px">Typowa droga: okno i to, co było po nim</div><div class="an-chart-box"><canvas id="an-chart"></canvas></div>';
             h += '<div class="ev-muted">Złota linia – wskazane okno (zmiana % względem jego końca). Niebieska przerywana – typowy kształt okien analogii przed „końcem okna”, niebieska ciągła – mediana ich dalszej drogi; niebieskie pasmo – środkowe 50% analogii (punkty z mniej niż 5 analogii pomijam).</div>';
             h += '<div class="plx-h" style="margin-top:14px">Najbardziej podobne okna</div><div class="table-responsive"><table class="hp-table an-tbl"><thead><tr><th>Spółka</th><th>Okres</th><th>Podobieństwo</th><th>Ruch w oknie</th>' + HZ.map(x => `<th>Po ${x[1]}</th>`).join("") + "</tr></thead><tbody>";
-            h += d.analogs.map(a => `<tr><td><b>${esc(a.symbol)}</b>${a.name ? '<span class="an-name">' + esc(a.name) + "</span>" : ""}</td><td>${esc(a.from)} → ${esc(a.to)}<div class="ev-muted">${a.bars} sesji</div></td><td><b>${f1(a.similarity, 0)}%</b></td><td style="color:${col(a.ret_pct)}">${sg(a.ret_pct, 1)}</td>` +
+            h += d.analogs.map(a => `<tr><td><b class="sd-link" data-tk="${esc(a.symbol)}">${esc(a.symbol)}</b>${a.name ? '<span class="an-name">' + esc(a.name) + "</span>" : ""}</td><td>${esc(a.from)} → ${esc(a.to)}<div class="ev-muted">${a.bars} sesji</div></td><td><b>${f1(a.similarity, 0)}%</b></td><td style="color:${col(a.ret_pct)}">${sg(a.ret_pct, 1)}</td>` +
                 HZ.map(x => `<td style="color:${col(a.fwd[x[0]])}">${sg(a.fwd[x[0]], 1)}</td>`).join("") + "</tr>").join("");
             h += "</tbody></table></div>";
         }
@@ -10228,7 +10262,8 @@ const Newsroom = (() => {
         const [imp, ic] = IMP[it.impact] || ["", "n"];
         const [dir, dc] = DIR[it.direction] || ["", "na"];
         const man = it.source_class === "reczny";
-        const tickers = (it.tickers || []).map(t => t.replace(/^[A-Z]+:/, "")).join(", ");
+        const tickers = (it.tickers || []).map(t => `<span class="sd-link" data-tk="${esc(t)}">${esc(t.replace(/^[A-Z]+:/, ""))}</span>`).join(", ");
+        const one = (it.tickers || []).length === 1 ? ` sd-link" data-tk="${esc(it.tickers[0])}` : "";
         const srcs = (it.sources || []).map(s => `<li><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span>(${esc(s.publisher || "")}${s.published ? ", " + when(s.published) : ""})</span></li>`).join("");
         const rules = (it.rules || []).length ? `<div class="nr-rules">Reguły twarde obniżyły ocenę: ${it.rules.map(esc).join("; ")}</div>` : "";
         const conf = it.text_basis === "headline" ? `${CONF[it.confidence] || ""} (z nagłówków)` : (CONF[it.confidence] || "");
@@ -10237,7 +10272,7 @@ const Newsroom = (() => {
         const meta = man ? `<span>${SRC.reczny}</span><span>znika ${esc(exp)}</span>${link}`
             : `<span>${esc(CAT[it.category] || it.category || "")}</span>${it.horizon && it.impact !== "szum" ? `<span>horyzont: ${esc(HOR[it.horizon] || it.horizon)}</span>` : ""}` +
               `<span>${SRC[it.source_class] || ""}${it.n_sources > 1 ? ` · ${it.n_sources} serwisy` : ""}</span><span>pewność: ${esc(conf)}</span><span>${esc(it.trigger || "")}</span>`;
-        return `<div class="nr-card nr-imp-${ic}${man ? " nr-manual" : ""}" data-id="${it.id}"><div class="nr-head"><span class="nr-name">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${esc(tickers)}</span>` : ""}` +
+        return `<div class="nr-card nr-imp-${ic}${man ? " nr-manual" : ""}" data-id="${it.id}"><div class="nr-head"><span class="nr-name${one}">${esc(it.name || "")}</span>${tickers ? `<span class="nr-tk">${tickers}</span>` : ""}` +
             `<span class="nr-chip ${ic}">${imp}</span>${it.impact !== "szum" || man ? `<span class="nr-dir ${dc}">${dir}</span>` : ""}<span class="nr-time">${when(it.published || it.collected_at)}</span></div>` +
             (it.tweet ? `<div class="nr-tweet">${esc(it.tweet)}</div>` : `<div class="nr-tweet" style="color:var(--text-muted)">${esc(it.why || "")}</div>`) +
             `<div class="nr-meta">${meta}</div>` +
