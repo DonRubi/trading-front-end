@@ -179,6 +179,11 @@
         .hp-empty { color: var(--text-muted); text-align: center; padding: 22px 0; }
         .hp-note-form { display: grid; grid-template-columns: minmax(150px, 230px) 120px 1fr auto; gap: 8px; margin-bottom: 12px; }
         .hp-note-form select { text-overflow: ellipsis; }
+        .hp-combo { position: relative; min-width: 0; } .hp-note-form .hp-combo input { width: 100%; box-sizing: border-box; }
+        .hp-combo-list { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: max(100%, 320px); max-width: calc(100vw - 56px); max-height: 260px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-card); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+        .hp-combo-item { display: flex; gap: 8px; align-items: baseline; padding: 9px 12px; cursor: pointer; white-space: nowrap; } .hp-combo-item span { color: var(--text-muted); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; }
+        .hp-combo-item.on, .hp-combo-item:hover { background: rgba(201,148,0,.18); } .hp-combo-none { padding: 10px 12px; color: var(--text-muted); font-size: .85rem; } .hp-combo-list.none { pointer-events: none; }
+        .hp-panel.hp-picking { position: relative; z-index: 20; } .hp-panel.hp-picking .hp-inner { overflow: visible; min-width: 0; }
         .hp-ext { font-size: 0.74rem; font-weight: 500; opacity: 0.9; white-space: nowrap; cursor: help; }
         .hp-note-form input, .hp-note-form select { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 9px 12px; min-width: 0; color: var(--text-main); font-size: 0.9rem; }
         .hp-note-form input:focus, .hp-note-form select:focus { outline: 0; border-color: var(--accent); }
@@ -190,9 +195,7 @@
         .hp-chk:active { transform: scale(.9); }
         .hp-chk:checked { background: var(--accent); border-color: var(--accent); }
         .hp-chk:checked::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #0b0e11; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-        .hp-note-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 0 8px; }
-        .hp-note-filter { flex: 1 1 200px; max-width: 320px; min-width: 0; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; color: var(--text-main); font: inherit; }
-        .hp-note-filter:focus { outline: 0; border-color: var(--accent); } .hp-edit { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; } .hp-edit:hover { color: var(--accent-hover); background: rgba(201,148,0,.12); }
+        .hp-note-tools { display: flex; justify-content: flex-end; margin: -4px 0 8px; } .hp-edit { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; } .hp-edit:hover { color: var(--accent-hover); background: rgba(201,148,0,.12); }
         .hp-note-row.hp-editing td { background: rgba(201,148,0,.06); } .hp-note-row.hp-editing select, .hp-note-row.hp-editing input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 8px; color: var(--text-main); }
         .hp-x { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 2px 6px; border-radius: 6px; }
         .hp-x:hover { color: var(--danger); background: rgba(246,70,93,.1); }
@@ -913,7 +916,7 @@
                 <button class="hp-head" type="button" aria-expanded="true"><h2><span class="hp-dot"></span>Notatnik</h2><span class="hp-peek" id="hp-peek-notes"></span><svg class="hp-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
                 <div class="hp-body"><div class="hp-inner"><div class="hp-content">
                     <form class="hp-note-form" id="hp-note-form" autocomplete="off">
-                        <select id="hp-n-ticker" required aria-label="Ticker (z Bazy danych)"><option value="" selected disabled>Wybierz ticker…</option></select>
+                        <div class="hp-combo"><input type="text" id="hp-n-ticker" required placeholder="Symbol lub nazwa spółki…" aria-label="Spółka z Bazy danych: wpisz symbol albo nazwę" role="combobox" aria-expanded="false" aria-controls="hp-n-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="hp-combo-list" id="hp-n-list" role="listbox" hidden></div></div>
                         <select id="hp-n-action" aria-label="Akcja"><option value="check">Sprawdź</option><option value="buy">Kup</option><option value="sell">Sprzedaj</option></select>
                         <input id="hp-n-desc" placeholder="Krótki opis (opcjonalnie)" maxlength="500" aria-label="Opis">
                         <button class="hp-btn hp-primary" type="submit">Dodaj</button>
@@ -922,7 +925,7 @@
                             <span id="hp-n-alert-fields" hidden><input type="date" id="hp-n-adate" aria-label="Dzień alertu"> <input type="time" id="hp-n-atime" aria-label="Godzina alertu (czas w Polsce)"> <span class="hp-note">czas w Polsce</span></span>
                         </div>
                     </form>
-                    <div class="hp-note-tools"><input type="search" id="hp-n-filter" class="hp-note-filter" placeholder="🔎 Symbol lub nazwa spółki" aria-label="Filtruj notatki po symbolu lub nazwie spółki" autocomplete="off"><button type="button" class="hp-btn" id="hp-n-clear" hidden>🧹 Wyczyść odznaczone</button></div>
+                    <div class="hp-note-tools"><button type="button" class="hp-btn" id="hp-n-clear" hidden>🧹 Wyczyść odznaczone</button></div>
                     <div class="hp-table-wrap"><table class="hp-table">
                         <thead><tr><th>Ticker</th><th>Akcja</th><th class="hp-col-date">Data</th><th>Opis</th><th class="hp-r">Check</th><th></th></tr></thead>
                         <tbody id="hp-notes"></tbody>
@@ -5835,7 +5838,7 @@ window.HomePage = (function () {
     }
     let editingNote = null;
     function noteEditRow(n) {
-        const tickers = [...document.querySelectorAll("#hp-n-ticker option")].map(o => o.value).filter(Boolean);
+        const tickers = tickerList.map(x => x.ticker);
         if (tickers.indexOf(n.ticker) < 0) tickers.unshift(n.ticker);
         const date = n.created_at ? new Date(n.created_at).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
         return '<tr class="hp-note-row hp-editing" data-id="' + esc(n.id) + '"><td><select class="hp-ed-tk" aria-label="Ticker">' + tickers.map(t => '<option value="' + esc(t) + '"' + (t === n.ticker ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select></td>" +
@@ -5852,34 +5855,67 @@ window.HomePage = (function () {
             '<td class="hp-r"><input type="checkbox" class="hp-chk" aria-label="Wykreśl notatkę" ' + (n.done ? "checked" : "") + "></td>" +
             '<td class="hp-r" style="white-space:nowrap">' + (n.done ? "" : '<button class="hp-edit" type="button" aria-label="Edytuj notatkę" title="Edytuj wpis">✎</button>') + '<button class="hp-x" type="button" aria-label="Usuń notatkę">×</button></td></tr>';
     }
-    // filtr notatnika: sam symbol (bez giełdy, np. GPW: czy XETR:) albo nazwa spółki z Bazy; wielkość liter i polskie znaki bez znaczenia
-    const tickerNames = {};
-    const fold = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
-    const noExchange = s => String(s || "").split(":").pop();
-    function noteMatches(n, q) {
-        if (!q || String(editingNote) === String(n.id)) return true;
-        return fold(noExchange(n.ticker)).includes(q) || fold(tickerNames[n.ticker]).includes(q);
-    }
     function renderNotes() {
-        const typed = $("#hp-n-filter").value.trim(), q = fold(noExchange(typed));
-        const sorted = notes.filter(n => noteMatches(n, q)).sort((a, b) => (a.done - b.done) || (new Date(b.created_at) - new Date(a.created_at)));
-        $("#hp-notes").innerHTML = sorted.length ? sorted.map(noteRow).join("") : '<tr><td colspan="6" class="hp-empty">' + (q && notes.length ? "Brak notatek pasujących do „" + esc(typed) + "”" : "Brak notatek - dodaj pierwszą powyżej") + "</td></tr>";
+        const sorted = [...notes].sort((a, b) => (a.done - b.done) || (new Date(b.created_at) - new Date(a.created_at)));
+        $("#hp-notes").innerHTML = sorted.length ? sorted.map(noteRow).join("") : '<tr><td colspan="6" class="hp-empty">Brak notatek - dodaj pierwszą powyżej</td></tr>';
         const open = notes.filter(n => !n.done).length, done = notes.length - open;
         $("#hp-peek-notes").textContent = open ? open + " aktywnych" : "";
         const clr = $("#hp-n-clear"); if (clr) { clr.hidden = !done; clr.textContent = "🧹 Wyczyść odznaczone (" + done + ")"; }
     }
-    // lista tickerów dostępnych w Database (zakładka Baza) do wyboru w notatniku
+    // spółka w nowym wpisie: wpisywanie zawęża listę z Database (zakładka Baza) - po symbolu bez giełdy (GPW:, XETR:) albo po nazwie
+    let tickerList = [], comboAt = 0;
+    const fold = v => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
+    const noExchange = v => String(v || "").split(":").pop();
+    function matchTickers(text) {
+        const q = fold(noExchange(text));
+        if (!q) return tickerList;
+        const rank = x => { const t = fold(noExchange(x.ticker)), n = fold(x.name); return t.startsWith(q) ? 0 : n.startsWith(q) ? 1 : t.includes(q) ? 2 : n.includes(q) ? 3 : 9; };
+        return tickerList.map(x => [rank(x), x]).filter(p => p[0] < 9).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    }
+    // wpisany tekst -> ticker z Bazy: pełny symbol, sam symbol bez giełdy albo jedyna pasująca spółka
+    function resolveTicker(text) {
+        const q = fold(text);
+        if (!q) return "";
+        const full = tickerList.find(x => fold(x.ticker) === q);
+        if (full) return full.ticker;
+        const same = tickerList.filter(x => fold(noExchange(x.ticker)) === q), hits = same.length ? same : matchTickers(text);
+        return hits.length === 1 ? hits[0].ticker : "";
+    }
+    const comboHits = () => { const v = $("#hp-n-ticker").value; return tickerList.some(x => x.ticker === v) ? tickerList : matchTickers(v); };   // po wyborze znów cała lista
+    function drawCombo() {
+        const inp = $("#hp-n-ticker"), box = $("#hp-n-list"), hits = comboHits();
+        comboAt = Math.max(0, Math.min(comboAt, hits.length - 1));
+        box.innerHTML = hits.length ? hits.map((x, i) => '<div role="option" class="hp-combo-item' + (i === comboAt ? " on" : "") + '" aria-selected="' + (i === comboAt) + '" data-val="' + esc(x.ticker) + '"><b>' + esc(x.ticker) + "</b>" + (x.name ? "<span>" + esc(x.name) + "</span>" : "") + "</div>").join("")
+            : '<div class="hp-combo-none">' + (tickerList.length ? "Nie ma takiej spółki w Bazie danych" : "Brak tickerów w Bazie danych") + "</div>";
+        box.hidden = false; box.classList.toggle("none", !hits.length); inp.setAttribute("aria-expanded", "true");
+        inp.closest(".hp-panel").classList.add("hp-picking");          // panel przycina zawartość - na czas wyboru lista może wystawać
+        const on = box.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
+    }
+    function closeCombo() {
+        const inp = $("#hp-n-ticker");
+        $("#hp-n-list").hidden = true; inp.setAttribute("aria-expanded", "false"); inp.closest(".hp-panel").classList.remove("hp-picking");
+    }
+    function pickTicker(t) { $("#hp-n-ticker").value = t; closeCombo(); showErr("notes", null); }
+    function wireCombo() {
+        const inp = $("#hp-n-ticker"), box = $("#hp-n-list");
+        inp.addEventListener("input", () => { comboAt = 0; drawCombo(); });
+        inp.addEventListener("click", () => { const i = tickerList.findIndex(x => x.ticker === inp.value); if (i >= 0) { comboAt = i; inp.select(); } drawCombo(); });
+        inp.addEventListener("blur", () => { closeCombo(); const t = resolveTicker(inp.value); if (t) inp.value = t; });
+        inp.addEventListener("keydown", e => {
+            const open = !box.hidden;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (open) comboAt += e.key === "ArrowDown" ? 1 : -1; drawCombo(); }
+            else if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); closeCombo(); }
+            else if (e.key === "Enter" && open) { e.preventDefault(); const x = comboHits()[comboAt]; if (x) { pickTicker(x.ticker); $("#hp-n-desc").focus(); } }
+        });
+        box.addEventListener("mousedown", e => e.preventDefault());    // pole nie traci fokusu przed kliknięciem w pozycję
+        box.addEventListener("click", e => { const it = e.target.closest("[data-val]"); if (it) pickTicker(it.dataset.val); });
+    }
     async function loadTickerOptions() {
-        const sel = $("#hp-n-ticker"), keep = sel.value;
         try {
             const rows = await api("/api/database");
-            const base = x => (x.ticker.includes(":") ? x.ticker.split(":")[1] : x.ticker);
-            const list = (Array.isArray(rows) ? rows : []).filter(x => x && x.ticker).sort((a, b) => base(a).localeCompare(base(b), "pl"));
-            sel.innerHTML = '<option value="" disabled' + (keep ? "" : " selected") + ">" + (list.length ? "Wybierz ticker…" : "Brak tickerów w Database") + "</option>" +
-                list.map(x => '<option value="' + esc(x.ticker) + '">' + esc(x.ticker) + (x.stock_name ? " — " + esc(x.stock_name) : "") + "</option>").join("");
-            if (keep) sel.value = keep;
-            list.forEach(x => { tickerNames[x.ticker] = x.stock_name || ""; });
-            if ($("#hp-n-filter").value) renderNotes();
+            const base = x => noExchange(x.ticker);
+            tickerList = (Array.isArray(rows) ? rows : []).filter(x => x && x.ticker).sort((a, b) => base(a).localeCompare(base(b), "pl")).map(x => ({ ticker: x.ticker, name: x.stock_name || "" }));
+            if (!$("#hp-n-list").hidden) drawCombo();
         } catch (e) { /* lista zostaje taka jak była; notatki działają dalej */ }
     }
     async function loadNotes() {
@@ -5932,11 +5968,14 @@ window.HomePage = (function () {
         $("#hp-note-form").addEventListener("submit", async ev => {
             ev.preventDefault();
             try {
-                const body = { ticker: $("#hp-n-ticker").value, action: $("#hp-n-action").value, description: $("#hp-n-desc").value };
+                const ticker = resolveTicker($("#hp-n-ticker").value);
+                if (!ticker) { showErr("notes", new Error("Wybierz spółkę z listy (wpisz symbol albo nazwę).")); $("#hp-n-ticker").focus(); drawCombo(); return; }
+                closeCombo();
+                const body = { ticker: ticker, action: $("#hp-n-action").value, description: $("#hp-n-desc").value };
                 if ($("#hp-n-alert").checked) { body.alert_date = $("#hp-n-adate").value; body.alert_time = $("#hp-n-atime").value; }
                 const r = await post("/api/notes/add", body);
-                notes.unshift(r.note); $("#hp-n-filter").value = ""; renderNotes(); showErr("notes", null);   // nowy wpis ma być widoczny
-                $("#hp-n-ticker").value = ""; $("#hp-n-desc").value = ""; $("#hp-n-alert").checked = false; $("#hp-n-alert-fields").hidden = true; $("#hp-n-ticker").focus();
+                notes.unshift(r.note); renderNotes(); showErr("notes", null);
+                $("#hp-n-ticker").value = ""; $("#hp-n-desc").value = ""; $("#hp-n-alert").checked = false; $("#hp-n-alert-fields").hidden = true; if (matchMedia("(pointer: fine)").matches) $("#hp-n-ticker").focus();   // na telefonie bez wyskakującej klawiatury
             } catch (e) { showErr("notes", e); }
         });
         $("#hp-notes").addEventListener("click", async ev => {
@@ -5963,7 +6002,7 @@ window.HomePage = (function () {
                 }
             } catch (e) { showErr("notes", e); renderNotes(); }
         });
-        $("#hp-n-filter").addEventListener("input", renderNotes);
+        wireCombo();
         $("#hp-n-clear").addEventListener("click", async () => {
             const done = notes.filter(n => n.done).length; if (!done || !confirm("Usunąć wszystkie odznaczone (wykreślone) wpisy: " + done + "?")) return;
             try { await post("/api/notes/clear-done", {}); notes = notes.filter(n => !n.done); editingNote = null; renderNotes(); showErr("notes", null); } catch (e) { showErr("notes", e); }
