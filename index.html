@@ -648,6 +648,13 @@
         .fz-reg-t th, .fz-reg-t td { padding: 5px 8px; white-space: nowrap; }
         @media (max-width: 760px) { .ev-table.fz-reg-t { display: table; width: max-content; min-width: 100%; } .ev-table.fz-reg-t thead { display: table-header-group; } .ev-table.fz-reg-t tbody { display: table-row-group; width: auto; } .ev-table.fz-reg-t tr { display: table-row; border: 0; margin: 0; padding: 0; width: auto; } .ev-table.fz-reg-t td, .ev-table.fz-reg-t th { display: table-cell; width: auto; padding: 5px 8px; } } .fz-reg-note { color: var(--text-muted); font-size: .85em; margin: 6px 0; }
         .ev-vol { margin-top: 10px; font-size: .88em; color: var(--text-muted); } .ev-vol b { font-variant-numeric: tabular-nums; }
+        .qd-q { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: none; padding: 0; margin-left: 6px; vertical-align: middle; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font: 700 .72rem sans-serif; cursor: help; }
+        .qd-q:hover { color: var(--accent-hover); border-color: var(--accent-hover); }
+        .qd-tip { position: fixed; z-index: 4000; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent-hover); background: var(--bg-card); color: var(--text-main); font-size: .82rem; line-height: 1.45; white-space: pre-line; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+        .ev-now { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border-color); font-size: .82rem; } .ev-now div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; } .ev-now span, .ev-now small { color: var(--text-muted); font-weight: 400; }
+        .ev-rk { margin-top: 8px; font-size: .85em; color: var(--text-muted); }
+        .fz-m { display: none; }
+        @media (max-width: 760px) { .fz-m { display: inline; } #fz-body td[data-l]::before { content: attr(data-l) ": "; color: var(--text-muted); font-weight: 400; } .qd-q { width: 24px; height: 24px; } }
         .ev-lev { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(246,70,93,.14); border: 1px solid var(--danger); color: var(--danger); font-weight: 700; font-size: .92em; } .ev-man { margin-top: 8px; font-size: .85em; } .ev-man summary, .ev-rkd summary { cursor: pointer; color: var(--text-muted); } .ev-man > div { margin-top: 6px; } .ev-rkd { margin: 6px 0; } .ev-rkd summary { font-size: .88em; } .ev-rkd .ev-note { margin-top: 6px; }
         .ev-formlink { display: block; background: none; border: 0; padding: 6px 0 2px; color: var(--accent-hover); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; }
         @media (max-width: 640px) { .ev-sum-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .ev-st .v { font-size: 1.45em; } }
@@ -1865,6 +1872,61 @@
             const t = (p < 10 ? p.toFixed(1) : String(Math.round(p))).replace(".", ",") + "%";
             return '<span class="ev-muted qd-pstar" style="white-space:nowrap;font-weight:400;' + (st || "") + '" title="p* = próg opłacalności: przy tym R/R trzeba trafiać częściej niż ' + t + ' zagrań, żeby wynik był dodatni (1/(1+R/R); bez dryfu, kosztów, spreadów i luk). Wysokie R/R oznacza tylko niski próg, nie wyższą szansę trafienia.">p* ' + t + "</span>";
         }
+        // ---------- formacje na wykresie: łamana przez zaznaczone świece + szacowany ciąg dalszy (linia przerywana) ----------
+        const QD_FORM_COL = { fibo: "#fab387", one2one: "#f38ba8", xabcd: "#cba6f7", rgr: "#f9e2af", elliott: "#f2cdcd", correction: "#fab387" };
+        function qdFutureTimes(bars, tf, k) {                       // czasy za ostatnią świecą (na dziennym bez weekendów) - tylko do narysowania szacunku
+            const out = [], step = tf === "1w" ? 7 * 86400 : tf === "4h" ? 4 * 3600 : 86400; let t = bars[bars.length - 1].t;
+            while (out.length < k) { t += step; if (tf === "1d") { const w = new Date(t * 1000).getUTCDay(); if (w === 0 || w === 6) continue; } out.push(t); }
+            return out;
+        }
+        function qdDrawFormation(chart, bars, tf, type, anchors, ov, color) {
+            const out = { series: [], ahead: 0 }, pr = ov && ov.proj;
+            const uniq = a => a.slice().sort((x, y) => x.time - y.time).filter((p, i, l) => !i || p.time > l[i - 1].time);
+            const line = (data, o) => { const s = chart.addLineSeries(Object.assign({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, o || {})); s.setData(data); out.series.push(s); return s; };
+            let pts = [];
+            if (["fibo", "one2one", "xabcd", "rgr", "elliott"].indexOf(type) >= 0) {
+                pts = uniq(ov && ov.shape ? ov.shape.map(p => ({ time: p.t, value: +p.v }))
+                    : (anchors || []).filter(a => a && a.p != null).slice(0, type === "rgr" ? 3 : 99).map(a => ({ time: a.t, value: +a.p })));
+                if (pts.length >= 2) line(pts);
+                if (type === "xabcd" && pts.length >= 3) line([pts[0], pts[2]].concat(pts.length >= 5 ? [pts[4]] : []), { lineWidth: 1, lineStyle: 1 });
+            }
+            const i0 = pr && pr.points && pr.points.length ? bars.findIndex(b => b.t === pr.t) : -1;
+            if (i0 < 0) return out;
+            const n = bars.length, k = Math.min(300, Math.max(0, Math.max.apply(null, pr.points.map(p => i0 + p.ahead - (n - 1))))), fut = qdFutureTimes(bars, tf, k);
+            const at = i => i < n ? bars[i].t : fut[Math.min(i - n, k - 1)];
+            const path = uniq([{ time: pr.t, value: +pr.v }].concat(pr.points.map(p => ({ time: at(i0 + p.ahead), value: +p.v }))));
+            const s = line(path, { lineStyle: 2 });
+            s.setMarkers(uniq(pr.points.map(p => ({ time: at(i0 + p.ahead), position: "inBar", shape: "circle", color: color, text: p.text }))));
+            if (type === "xabcd" && pts.length === 4) line(uniq([pts[2], path[path.length - 1]]), { lineWidth: 1, lineStyle: 1 });
+            out.ahead = k;
+            return out;
+        }
+        function qdShowAhead(chart, n, ahead) {                      // poszerz widok, żeby szacowane punkty za ostatnią świecą były widoczne
+            if (!ahead) return; const r = chart.timeScale().getVisibleLogicalRange();
+            if (r && r.to < n + ahead + 2) chart.timeScale().setVisibleLogicalRange({ from: r.from, to: n + ahead + 2 });
+        }
+        // ---------- „?” z objaśnieniem: po najechaniu, a na telefonie po dotknięciu ----------
+        const qdQ = text => '<button type="button" class="qd-q" aria-label="Objaśnienie" data-q="' + String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '">?</button>';
+        (function () {
+            let tip = null, pinned = null;
+            const hide = () => { if (tip) tip.remove(); tip = pinned = null; };
+            const show = b => {
+                hide(); tip = document.createElement("div"); tip.className = "qd-tip"; tip.textContent = b.dataset.q; document.body.appendChild(tip);
+                const r = b.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 16); tip.style.width = w + "px";
+                tip.style.left = Math.max(8, Math.min(r.left - 40, window.innerWidth - w - 8)) + "px";
+                const h = tip.offsetHeight; tip.style.top = Math.max(8, r.bottom + 6 + h > window.innerHeight ? r.top - h - 6 : r.bottom + 6) + "px";
+            };
+            const q = e => e.target && e.target.closest ? e.target.closest(".qd-q") : null;
+            document.addEventListener("mouseover", e => { const b = q(e); if (b && !pinned) show(b); });
+            document.addEventListener("mouseout", e => { if (q(e) && !pinned) hide(); });
+            document.addEventListener("click", e => {
+                const b = q(e);
+                if (b) { e.preventDefault(); e.stopPropagation(); if (pinned === b) hide(); else { show(b); pinned = b; } }
+                else if (tip && !(e.target.closest && e.target.closest(".qd-tip"))) hide();
+            }, true);
+            document.addEventListener("scroll", hide, true);
+            document.addEventListener("keydown", e => { if (e.key === "Escape" && tip) { hide(); e.stopImmediatePropagation(); } }, true);
+        })();
         // Kontekst spadku (hipoteza H3): VIX, wiadomość/brak, płynność. INFORMACJA - waga 0, nie wpływa na Score, budżet ani alerty; dane z /api/entry/evaluate (pole h3) i /api/context/h3.
         const QD_H3_SHORT = { drop: "spadek ≥ 10%", no_news: "bez wiadomości", liquid: "płynna", vix: "VIX ≥ 20" };
         function qdH3Html(h) {
@@ -1881,7 +1943,8 @@
             const liqTxt = l ? 'płynność <b title="' + e(ltip) + '">' + e(l.class || "–") + "</b>" + (l.turnover_pln != null ? " · " + f(l.turnover_pln / 1e6, l.turnover_pln >= 1e7 ? 0 : 1) + " mln PLN/dzień" : "") : "płynność –";
             const g = h.h3 || { items: [] };
             const chips = (g.items || []).map(i => '<span class="ev-h3-c ' + (i.ok === true ? "y" : i.ok === false ? "n" : "u") + '" title="' + e(i.label + (i.detail ? ": " + i.detail : "")) + '">' + (i.ok === true ? "✓" : i.ok === false ? "✗" : "?") + " " + (QD_H3_SHORT[i.id] || e(i.label)) + "</span>").join("");
-            return '<div class="ev-h3" title="Hipoteza H3 (literatura): odwrócenie po skrajnym spadku jest najsilniejsze, gdy spadek jest bez wiadomości, spółka płynna, a VIX podwyższony. Nie potwierdzona jeszcze na tych danych; informacja bez wpływu na ocenę, budżet i alerty."><div class="ev-h3-h">Kontekst spadku <small>informacja · waga 0</small></div>' +
+            const why = "H3 – hipoteza z literatury o tym, kiedy po mocnym spadku najłatwiej o odbicie.\n\nCztery warunki: spadek o co najmniej 10% od szczytu z 20 sesji, brak widocznej wiadomości (szacunek z luki, wolumenu i indeksu – aplikacja nie czyta wiadomości), płynna spółka, VIX co najmniej 20. Dla SHORT „spadek” to ruch w górę.\n\n„H3 2/4” = spełnione 2 z 4; znak „?” przy warunku = brak danych.\n\nWpływ: żaden. Waga 0 – nie zmienia oceny, budżetu ani alertów, bo hipoteza nie jest potwierdzona na Twoich danych.";
+            return '<div class="ev-h3"><div class="ev-h3-h">Kontekst spadku (H3) <small>informacja · waga 0</small>' + qdQ(why) + "</div>" +
                 '<div class="ev-h3-r"><span>' + vixTxt + '</span><span>wiadomość: <b style="color:' + ncol + '" title="' + e(ntip) + '">' + e(n.label || "–") + "</b></span><span>" + liqTxt + "</span></div>" +
                 (chips ? '<div class="ev-h3-k"><b>H3 ' + g.met + "/" + g.of + "</b> " + chips + "</div>" : "") + "</div>";
         }
@@ -7891,7 +7954,11 @@ window.Wejscie = (function () {
         const gain = p.entry && p.take_profit ? Math.abs(p.take_profit - p.entry) / p.entry * 100 : null;
         const lev = loss != null && loss > LEV_WARN_PCT;
         const vl = d.vol, VOL_COL = { "gaśnie": "var(--success)", "stabilna": "var(--text-main)", "rośnie": "#f0883e" };
-        const volLine = vl ? '<div class="ev-vol" title="' + esc("σ5/σ20 dziennych zwrotów z zamkniętych sesji. Badanie na 171 spółkach USA (10 lat, po korekcie ≥10%): gasnąca zmienność poprzedza płytszy spadek, rosnąca – głębszy; kierunku ani zwrotu nie zapowiada. Informacja o ryzyku (SL, dźwignia) – bez wpływu na ocenę.") + '">Zmienność własna 5d/20d <b style="color:' + (VOL_COL[vl.state] || "var(--text-main)") + '">' + num(vl.ratio, 2) + "× " + esc(vl.state) + "</b> · dzienna " + num(vl.sig20, 1) + "%" + (loss != null && vl.sig20 ? " · SL = " + num(loss / vl.sig20, 1) + "× dzienna" : "") + "</div>" : "";
+        const slx = vl && loss != null && vl.sig20 ? loss / vl.sig20 : null;
+        const volWhy = !vl ? "" : "Czy spółka waha się ostatnio mocniej niż zwykle.\n\n" + num(vl.ratio, 2) + "× – dzienne wahania z ostatnich 5 sesji w porównaniu z 20 sesjami. Do 0,75 „gaśnie”, od 1,25 „rośnie”, pomiędzy „stabilna”.\n\nDzienna " + num(vl.sig20, 1) + "% – typowy dzienny ruch kursu z 20 sesji." +
+            (slx != null ? "\n\nSL = " + num(slx, 1) + "× dzienna – stop leży o tyle typowych dziennych ruchów od wejścia. Im mniej, tym łatwiej trafi go zwykłe wahanie." : "") +
+            "\n\nWpływ: żaden na ocenę, budżet i alerty (waga 0). To wskazówka przy SL i dźwigni: w badaniu na 171 spółkach USA po gasnącej zmienności dalszy spadek był płytszy, po rosnącej głębszy. Kierunku nie zapowiada.";
+        const volLine = vl ? '<div class="ev-vol">Zmienność własna 5d/20d <b style="color:' + (VOL_COL[vl.state] || "var(--text-main)") + '">' + num(vl.ratio, 2) + "× " + esc(vl.state) + "</b> · dzienna " + num(vl.sig20, 1) + "%" + (slx != null ? " · SL = " + num(slx, 1) + "× dzienna" : "") + qdQ(volWhy) + "</div>" : "";
         const tile = (l, v, sub, col, title) => '<div class="ev-st"' + (title ? ' title="' + esc(title) + '"' : "") + '><div class="l">' + l + '</div><div class="v" style="color:' + col + '">' + v + "</div>" + (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>";
         const man = sc.entry_manual != null;
         return '<div class="plx-h">Podsumowanie</div><div class="ev-sum" style="border-left-color:' + (b.recommended_pct > 0 ? pctColor(sc.pct) : "var(--danger)") + '"><div class="ev-sum-grid">' +
@@ -7902,6 +7969,32 @@ window.Wejscie = (function () {
             volLine + qdH3Html(d.h3) +
             (lev ? '<div class="ev-lev">⚠ Dźwignia odradzana: strata do SL −' + num(loss, 1) + "% (powyżej " + LEV_WARN_PCT + "%)</div>" : "") +
             '<details class="ev-man"' + (man ? " open" : "") + '><summary>✎ Popraw wynik z Radaru ręcznie</summary><div><input id="ev-man" type="number" step="0.1" min="0" max="' + sc.entry_max + '" value="' + (man ? sc.entry_manual : "") + '" placeholder="' + num(sc.entry_points_auto, 1) + '" style="width:70px"> <input id="ev-man-note" type="text" placeholder="dlaczego zmieniasz" value="' + esc(sc.entry_note || "") + '" style="width:150px"> <button class="hp-btn" style="padding:2px 8px" data-ev-man>Popraw</button></div></details></div>';
+    }
+    // R/R, zysk i strata od BIEŻĄCEGO kursu dla rekomendowanego budżetu (PLN)
+    function nowHtml(d, p, b) {
+        if (!(d.price > 0 && p.take_profit && p.stop_loss)) return "";
+        const dir = p.side === "SHORT" ? -1 : 1, up = dir * (p.take_profit - d.price) / d.price, dn = dir * (d.price - p.stop_loss) / d.price;
+        if (dn <= 0) return '<div class="ev-now" style="color:var(--danger)">Kurs ' + price(d.price) + " jest za stop lossem.</div>";
+        if (up <= 0) return '<div class="ev-now">Kurs ' + price(d.price) + " osiągnął już TP.</div>";
+        const expo = b.recommended_pln != null ? b.recommended_pln : (b.currency === "PLN" ? b.recommended_ccy : null);
+        const row = (l, v, col) => "<div><span>" + l + '</span><b style="color:' + col + '">' + v + "</b></div>";
+        return '<div class="ev-now" title="Od bieżącego kursu do TP i SL z Form, dla rekomendowanego budżetu; bez zmian kursu waluty i kosztów.">' +
+            row("R/R przy kursie " + price(d.price), num(up / dn, 1), qdRrColor(up / dn)) +
+            (expo > 0 ? row("Potencjalny zysk", "+" + ccy(expo * up, "PLN") + " <small>+" + num(up * 100, 1) + "%</small>", "var(--success)") +
+                        row("Potencjalna strata", "−" + ccy(expo * dn, "PLN") + " <small>−" + num(dn * 100, 1) + "%</small>", "var(--danger)") : "") + "</div>";
+    }
+    function riskLine(rk) {                                  // limit ryzyka jednym zdaniem
+        if (!rk.steps || !rk.steps.length) return "";
+        const line = (t, col) => '<div class="ev-rk"' + (col ? ' style="color:' + col + '"' : "") + ">" + t + "</div>";
+        if (rk.blocked) return line("Limit ryzyka: nowe wejścia wstrzymane (obsunięcie portfela).", "var(--danger)");
+        if (rk.stop_pct == null) return line("Limit ryzyka: niepoliczony – brak poprawnego SL.", "var(--accent-hover)");
+        const same = v => v != null && Math.abs(v - rk.final_pct) < 0.006;
+        if (rk.budget_pct != null && rk.final_pct != null && rk.final_pct < rk.budget_pct - 0.005) {
+            const why = same(rk.heat_cap_pct) ? "łączne ryzyko portfela" : same(rk.exposure_cap_pct) ? "łączna ekspozycja portfela" : "strata przy SL " + num(rk.stop_pct, 1) + "% ma nie przekroczyć " + String(rk.risk_pct).replace(".", ",") + "% kapitału";
+            return line("Limit ryzyka obniża budżet: " + pct(rk.budget_pct) + " → <b>" + pct(rk.final_pct) + "</b> (" + why + ").", "var(--accent-hover)");
+        }
+        const caps = [rk.risk_cap_pct, rk.heat_cap_pct, rk.exposure_cap_pct].filter(v => v != null);
+        return caps.length ? line("Limit ryzyka nie obniża budżetu (dopuszcza do " + pct(Math.min.apply(null, caps)) + " kapitału).") : "";
     }
     function render() {
         const d = ov.data, p = d.play, b = d.budget, vc = VERDICT_COLOR[d.verdict] || "var(--text-main)";
@@ -7918,16 +8011,9 @@ window.Wejscie = (function () {
                 tile("Dostępny budżet", pct(b.base_pct) + (b.base_ccy != null ? ' <small class="ev-muted">≈ ' + ccy(b.base_ccy, b.currency) + "</small>" : ""), "", b.source === "plan" ? "Z planu: zostało do dołożenia w strefie" : "Z limitów rodzaju spółki: strefa minus już użyte") +
                 tile("Część budżetu wg punktów", Math.round(b.factor * 100) + "%", "", d.scoring ? d.scoring.tier : "") +
                 tile("Rekomendowany budżet", '<span style="color:' + (b.recommended_pct > 0 ? "var(--success)" : "var(--danger)") + '">' + pct(b.recommended_pct) + "</span>",
-                    b.recommended_ccy != null ? '<div class="s"><b style="color:var(--text-main)">≈ ' + ccy(b.recommended_ccy, b.currency) + "</b>" + (b.units ? " · " + b.units + " szt. po " + price(d.price) : "") + (b.currency !== "PLN" && b.recommended_pln != null ? " · " + ccy(b.recommended_pln, "PLN") : "") + "</div>" : "",
+                    (b.recommended_ccy != null ? '<div class="s"><b style="color:var(--text-main)">≈ ' + ccy(b.recommended_ccy, b.currency) + "</b>" + (b.units ? " · " + b.units + " szt. po " + price(d.price) : "") + (b.currency !== "PLN" && b.recommended_pln != null ? " · " + ccy(b.recommended_pln, "PLN") : "") + "</div>" : "") + nowHtml(d, p, b),
                     "Kapitał na to wejście (ekspozycja z dźwignią)") + "</div>";
-            const rk = d.risk || {}, pf = rk.portfolio || {};
-            if (rk.steps && rk.steps.length) {                // limit ryzyka zwinięty; w nagłówku widać tylko to, że obniżył budżet
-                const capped = rk.budget_pct != null && rk.final_pct != null && rk.final_pct < rk.budget_pct - 0.005;
-                budget += '<details class="ev-rkd"><summary' + (capped ? ' style="color:var(--accent-hover)"' : "") + ">Limit ryzyka" + (capped ? ": budżet z punktów " + pct(rk.budget_pct) + " → " + pct(rk.final_pct) : "") + '</summary><div class="ev-note">' +
-                    (rk.stop_pct != null ? "SL " + num(rk.stop_pct, 1) + "% od wejścia" : "") + (rk.loss_at_sl_pln != null ? " · strata przy SL ≈ " + ccy(rk.loss_at_sl_pln, "PLN") : "") + "<br>" + rk.steps.map(esc).join("<br>") +
-                    '<br><span class="ev-muted">Portfel: kapitał ' + (pf.equity != null ? ccy(pf.equity, "PLN") : "–") + " · ekspozycja " + (pf.exposure_pct != null ? num(pf.exposure_pct, 0) + "%" : "–") + " · ryzyko do SL " + (pf.heat_pct != null ? num(pf.heat_pct, 1) + "%" : "–") +
-                    " · obsunięcie " + (pf.drawdown_pct != null ? num(pf.drawdown_pct, 1) + "%" : "–") + ((pf.no_sl || []).length ? " · bez SL: " + esc(pf.no_sl.join(", ")) : "") + "</span></div></details>";
-            }
+            budget += riskLine(d.risk || {});
         }
         const lq = d.last_quarter;
         const lastQ = lq ? '<div class="ev-lastq' + (lq.applied ? " on" : "") + '" id="ev-lastq">⏱ Ostatni kwadrans sesji (' + lq.minutes_left + " min do zamknięcia): " +
@@ -7943,7 +8029,7 @@ window.Wejscie = (function () {
             '<div class="plx-sub">' + esc(d.name) + " · " + kindBadge(d.kind, d.kind_label) + " · kurs " + price(d.price) + " (" + (d.price_source === "5m" ? "ostatnia świeca 5m" : "ostatnia świeca 1H") + (d.as_of ? " przed " + esc(d.as_of.replace("T", " ")) : "") + ")</div></div>" +
             '<div class="plx-actions">' + (ov.plays.length > 1 ? '<select id="ev-play-sel">' + opts + "</select>" : "") + '<button class="hp-btn" data-ev-refresh>↻ Odśwież</button><button class="hp-btn" data-ev-close>✕</button></div></div>' +
             '<div class="ev-verdict" style="border-color:' + vc + '"><div><div class="ev-vtext" style="color:' + vc + '">' + esc(d.verdict) + '</div><div class="ev-muted">' +
-            (d.blocked ? "Kurs przebił stop loss – zagranie unieważnione." : "Średnia ważona " + d.conditions.filter(c => c.score != null).length + " z " + d.conditions.length + " warunków (brak danych nie zawyża wyniku).") +
+            (d.blocked ? "Kurs przebił stop loss – zagranie unieważnione." : "") +
             (d.score_auto != null ? '<div class="ev-muted">✎ ' + d.conditions.filter(c => c.manual).length + ' warunk. poprawione ręcznie · automat: <b>' + Math.round(d.score_auto) + '/100</b> <a href="#" data-ev-call style="color:var(--accent-hover)">przywróć automat</a></div>' : "") +
             '</div></div><div class="ev-big">' + (d.score == null ? "–" : Math.round(d.score)) + '<small>/100</small></div></div>' +
             lastQ + vixB + (d.as_of ? '<div class="ev-asof-banner">⏱ Ocena historyczna z chwili <b>' + esc(d.as_of.replace("T", " ")) + '</b> (czas polski) – świece po tej chwili są odcięte, a budżet liczony bez transakcji z tego dnia i późniejszych.</div>' : "") +
@@ -8102,7 +8188,7 @@ window.FormZones = (function () {
             else { obs = real >= -10 && real <= 5; foc = real >= -10 && real <= 3 && e.priority === 1; }
             status = foc ? "Skupienie" : obs ? "Obserwacja" : (Math.abs(raw) > 15 ? "Ignorowanie" : "Czekanie");
         }
-        return { e: e, long: long, entry: entry, sl: sl, tp: tp, rr: rr, raw: isFinite(raw) ? raw : null, status: status,
+        return { e: e, long: long, entry: entry, sl: sl, tp: tp, rr: rr, cur: tm && tm.price ? tm.price : null, raw: isFinite(raw) ? raw : null, status: status,
                  score: scoreOf(e), muted: isMuted(e) };
     }
     function zonesOf(entries) {
@@ -8223,18 +8309,30 @@ window.FormZones = (function () {
         tickers.forEach(t => {
             const openT = S.openT.has(t.ticker), n = t.near, nz = t.nearZone;
             h += '<tr class="fz-tk' + (openT ? " open" : "") + '" data-fz-ttoggle="' + esc(t.ticker) + '"><td><span class="fz-chev">▸</span><a class="sd-link" data-tk="' + esc(t.ticker) + '"><b>' + esc(t.ticker) + '</b></a>' + (t.zones.some(z => z.vis.some(p => geoOf(p.e).length)) ? ' <span class="fz-geo" title="Są tu zagrania z niespójną geometrią (SL / TP po złej stronie wejścia albo wejście poza strefą) - rozwiń spółkę">⚠</span>' : "") + '<div class="ev-muted" style="margin-left:1.2em">' + esc(t.name) + "</div></td>" +
-                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td>" + scoreCell(t.score, "Najwyższy Score zagrań spółki (po filtrach)") + "<td title=\"Zagranie " + esc(n.e.entry_id) + "\"><b>" + price(n.entry) + "</b></td>" + distCell(n.raw) + (openT ? statCell(t.status) + prioCell(t.prio) : '<td class="fz-cx"></td><td class="fz-cx"></td>') +
+                '<td title="Liczba stref spółki (po filtrach) i, w nawiasie, strefa najbliższa kursowi"><b>' + t.zones.length + "</b> " + plural(t.zones.length, "strefa", "strefy", "stref") + ' <span class="ev-muted" style="white-space:nowrap">(<span class="fz-m">najbliższa </span>' + zoneTxt(nz) + ")</span></td><td>" + t.plays + (t.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + t.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + t.reasons + "</td>" + scoreCell(t.score, "Najwyższy Score zagrań spółki (po filtrach)") + "<td title=\"Zagranie " + esc(n.e.entry_id) + "\"><b>" + price(n.entry) + "</b>" + curTxt(n) + "</td>" + distCell(n.raw) + (openT ? statCell(t.status) + prioCell(t.prio) : '<td class="fz-cx"></td><td class="fz-cx"></td>') +
                 '<td class="ev-act"><a class="hp-btn ev-tv" href="' + esc(getTradingViewLink(t.ticker)) + '" target="_blank" rel="noopener">📈 TV</a> <button class="hp-btn" data-fz-addt="' + esc(t.ticker) + '">＋ zagranie</button></td></tr>';
             if (!openT) return;
             t.zones.forEach(z => {
                 const open = S.open.has(z.key), zn = z.near;
                 h += '<tr class="fz-zone fz-z2' + (open ? " open" : "") + '" data-fz-toggle="' + esc(z.key) + '"><td><span class="fz-chev">▸</span><span class="ev-muted">strefa</span></td>' +
-                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td>" + scoreCell(z.score, "Najwyższy Score zagrań strefy (po filtrach)") + "<td title=\"Zagranie " + esc(zn.e.entry_id) + "\"><b>" + price(zn.entry) + "</b></td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
+                    "<td>" + zoneTxt(z) + "</td><td>" + z.vis.length + (z.hiddenMuted > 0 ? ' <span class="ev-muted">(+' + z.hiddenMuted + " wyciszone)</span>" : "") + "</td><td>" + z.reasons + "</td>" + scoreCell(z.score, "Najwyższy Score zagrań strefy (po filtrach)") + "<td title=\"Zagranie " + esc(zn.e.entry_id) + "\"><b>" + price(zn.entry) + "</b>" + curTxt(zn) + "</td>" + distCell(zn.raw) + statCell(z.status) + prioCell(z.prio) +
                     '<td class="ev-act"><button class="hp-btn" data-fz-add="' + esc(z.key) + '">＋ zagranie</button></td></tr>';
                 if (open) h += '<tr class="fz-plays"><td colspan="10">' + playRows(z) + "</td></tr>";
             });
         });
         box.innerHTML = h + "</tbody></table></div>";
+        labelCells(box);
+    }
+    const curTxt = p => p.cur == null ? "" : '<span class="fz-m ev-muted"> · kurs ' + price(p.cur) + "</span>";
+    // na telefonie nagłówki tabeli są ukryte - każda komórka dostaje swój opis
+    const CELL_LABEL = { "Zagrania": "Zagrania", "Powody": "Powody", "Score": "Score", "Najbliższe wejście": "Punkt wejścia", "Odległość": "Kurs od wejścia", "Status": "Status", "Prio": "Priorytet",
+        "Data": "Dodane", "Wejście": "Punkt wejścia", "TP": "TP", "SL": "SL", "R:R": "R:R", "Priorytet": "Priorytet", "Wyciszenie": "Stan" };
+    function labelCells(box) {
+        box.querySelectorAll("table").forEach(t => {
+            if (!t.tHead || !t.tBodies[0]) return;
+            const heads = [...t.tHead.rows[0].cells].map(th => CELL_LABEL[th.textContent.replace(/[▲▼]/g, "").trim()]);
+            [...t.tBodies[0].rows].forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((td, i) => { if (heads[i] && td.textContent.trim()) td.dataset.l = heads[i]; }); });
+        });
     }
     function set(k, v) { S[k] = v; render(); }
     function sort(k) { S.dir = S.key === k ? -S.dir : (k === "score" || k === "zones" ? -1 : 1); S.key = k; render(); }
@@ -8690,15 +8788,21 @@ window.Measure = (function () {
         return M.anchors.map((a, i) => ({ time: a.t, position: a.kind === "L" ? "belowBar" : "aboveBar", color: "#fcd535", shape: a.kind === "L" ? "arrowUp" : "arrowDown", text: sl[i] ? (sl[i].length <= 2 ? sl[i] : String(i + 1)) : "" }));
     }
     function drawResult(r) {
-        clearOverlay(); if (!r) { candle && candle.setMarkers(pickMarkers().sort((a, b) => a.time - b.time)); return; }
+        clearOverlay(); if (!r) { candle && candle.setMarkers(pickMarkers().sort((a, b) => a.time - b.time)); drawShape(null); return; }
         const ov = r.overlay || {}, ST = { dashed: 2, dotted: 1, solid: 0 };
-        (ov.lines || []).forEach(l => priceLines.push(candle.createPriceLine({ price: l.price, color: l.color || "#f9e2af", lineWidth: 1, lineStyle: ST[l.style] != null ? ST[l.style] : 2, axisLabelVisible: true, title: l.label || "" })));
+        (ov.lines || []).forEach(l => priceLines.push(candle.createPriceLine({ price: l.price, color: l.color || "#f9e2af", lineWidth: l.width || 1, lineStyle: ST[l.style] != null ? ST[l.style] : 2, axisLabelVisible: true, title: l.label || "" })));
         (ov.series || []).forEach(s => { const ls = chart.addLineSeries({ color: s.color, lineWidth: s.width || 2, lineStyle: ST[s.style] != null ? ST[s.style] : 0, priceLineVisible: false, lastValueVisible: true, title: s.name }); ls.setData(s.points.map(p => ({ time: p.t, value: p.v }))); extraSeries.push(ls); });
         (ov.segments || []).forEach(sg => { const ls = chart.addLineSeries({ color: sg.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false }); ls.setData([{ time: sg.p1.t, value: sg.p1.v }, { time: sg.p2.t, value: sg.p2.v }]); extraSeries.push(ls); });
         let mk = (ov.markers || []).map(m => ({ time: m.t, position: m.pos === "inBar" ? "aboveBar" : m.pos, color: m.color || "#fcd535", shape: m.pos === "inBar" ? "circle" : (m.pos === "aboveBar" ? "arrowDown" : "arrowUp"), text: m.text || "" }));
         if (!mk.length) mk = pickMarkers();                                   // wynik bez znaczników (np. niepotwierdzony) – zostają wskazane punkty
         candle.setMarkers(mk.sort((a, b) => a.time - b.time));
+        drawShape(ov);
         drawBase();
+    }
+    function drawShape(ov) {                       // linie łączące zaznaczone świece i przerywany ciąg dalszy formacji
+        if (!chart || !M.bars.length || !QD_FORM_COL[M.type]) return;
+        const d = qdDrawFormation(chart, M.bars, M.tf, M.type, M.anchors, ov, QD_FORM_COL[M.type]);
+        extraSeries.push(...d.series); qdShowAhead(chart, M.bars.length, d.ahead);
     }
 
     // ---------- wybór kotwic ----------
@@ -9435,7 +9539,6 @@ window.ReasonChart = (function () {
     const num = (v, d) => (v == null || isNaN(v)) ? "–" : Number(v).toLocaleString("pl-PL", { minimumFractionDigits: d, maximumFractionDigits: d });
     const price = v => v == null ? "–" : num(v, Math.abs(v) < 10 ? 4 : 2);
     const COL = { range: "#f9e2af", path: "#fcd535", fvg: "#89b4fa", gap: "#74c7ec", swing: "#f9e2af", trend: "#94e2d5", correction: "#b4befe", fibo: "#fab387", one2one: "#f38ba8", xabcd: "#cba6f7", rgr: "#f9e2af", elliott: "#f2cdcd", vwap: "#74c7ec", vp: "#fcd535", external: "#a6e3a1", trendline: "#eba0ac", megaphone: "#f5c2e7" };
-    const FORMATION = { fibo: 1, one2one: 1, xabcd: 1, rgr: 1, elliott: 1 };
     const S = { id: null, entry: null, tf: "1d", bars: {}, res: {}, hidden: new Set(), seq: 0 };
     let chart = null, candle = null, vol = null, prim = null, lines = [], series = [];
 
@@ -9547,7 +9650,8 @@ window.ReasonChart = (function () {
         series.forEach(s => { try { chart.removeSeries(s); } catch (x) {} }); series = [];
         const z = zoneOf(e), long = z.side === "LONG", bands = [], marks = [];
         bands.push({ lo: z.lo, hi: z.hi, fill: long ? "rgba(14,203,129,0.16)" : "rgba(246,70,93,0.16)", stroke: long ? "#0ecb81" : "#f6465d", bold: true, label: "STREFA " + price(z.lo) + "–" + price(z.hi) });
-        const PL = (p, c, t, st) => { if (p != null && !isNaN(p)) lines.push(candle.createPriceLine({ price: +p, color: c, lineWidth: 1, lineStyle: st, axisLabelVisible: true, title: t })); };
+        const PL = (p, c, t, st, w) => { if (p != null && !isNaN(p)) lines.push(candle.createPriceLine({ price: +p, color: c, lineWidth: w || 1, lineStyle: st, axisLabelVisible: true, title: t })); };
+        let ahead = 0;
         PL(parseFloat(e.entry_point), "#fcd535", "wejście", 0); PL(parseFloat(e.take_profit), "#0ecb81", "TP", 2); PL(parseFloat(e.stop_loss), "#f6465d", "SL", 2);
         let profile = null;
         const ST = { dashed: 2, dotted: 1, solid: 0 };
@@ -9561,7 +9665,7 @@ window.ReasonChart = (function () {
             if (tfOf(d) !== S.tf) return;
             const r = S.res[key(e, d, S.tf)]; if (!r) return;
             const ov = r.overlay || {};
-            (ov.lines || []).forEach(l => PL(l.price, l.color || col, l.label || "", ST[l.style] != null ? ST[l.style] : 2));
+            (ov.lines || []).forEach(l => PL(l.price, l.color || col, l.label || "", ST[l.style] != null ? ST[l.style] : 2, l.width));
             (ov.bands || []).forEach(b => {
                 const t0 = b.t0 || ((d.type === "fvg" || d.type === "gap") && (d.anchors || [])[0] ? d.anchors[0].t : null);
                 const gold = b.color === "#fcd535";
@@ -9570,22 +9674,15 @@ window.ReasonChart = (function () {
                 if ((d.type === "fvg" || d.type === "gap") && hi > lo) bands.push({ lo: lo, hi: hi, t0: t0, fill: "rgba(252,213,53,0.30)", stroke: "#fcd535", dash: true, label: (d.type === "gap" ? "Luka" : "FVG") + " ∩ strefa" });
             });
             (ov.series || []).forEach(s => { const ls = chart.addLineSeries({ color: s.color || col, lineWidth: s.width || 2, lineStyle: s.style === "dashed" ? 2 : s.style === "dotted" ? 1 : 0, priceLineVisible: false, lastValueVisible: true, title: s.name }); ls.setData(s.points.map(p => ({ time: p.t, value: p.v }))); series.push(ls); });
-            (ov.segments || []).forEach(sg => { const ls = chart.addLineSeries({ color: sg.color || col, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }); ls.setData([{ time: sg.p1.t, value: sg.p1.v }, { time: sg.p2.t, value: sg.p2.v }]); series.push(ls); });
-            if (FORMATION[d.type]) {     // formacja narysowana jak w TradingView: łamana przez wskazane punkty
-                let pts = (d.anchors || []).filter(a => a.p != null).map(a => ({ time: a.t, value: +a.p }));
-                if (d.type === "rgr") pts = pts.slice(0, 3);
-                pts = pts.filter((p, i, arr) => !i || p.time > arr[i - 1].time);
-                if (pts.length >= 2) { const ls = chart.addLineSeries({ color: col, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); ls.setData(pts); series.push(ls); }
-                if (d.type === "xabcd" && pts.length >= 3) {
-                    const ls = chart.addLineSeries({ color: col, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-                    ls.setData([pts[0], pts[2]].concat(pts.length >= 5 ? [pts[4]] : [])); series.push(ls);
-                }
-            }
+            (ov.segments || []).forEach(sg => { const ls = chart.addLineSeries({ color: sg.color || col, lineWidth: 2, lineStyle: sg.style === "solid" ? 0 : 2, priceLineVisible: false, lastValueVisible: false }); ls.setData([{ time: sg.p1.t, value: sg.p1.v }, { time: sg.p2.t, value: sg.p2.v }]); series.push(ls); });
+            const fm = qdDrawFormation(chart, S.bars[e.ticker + "|" + S.tf] || [], S.tf, d.type, d.anchors, ov, col);
+            series.push(...fm.series); ahead = Math.max(ahead, fm.ahead);
             (ov.markers || []).forEach(m => marks.push({ time: m.t, position: m.pos === "inBar" ? "aboveBar" : m.pos, color: m.color || col, shape: m.pos === "inBar" ? "circle" : (m.pos === "aboveBar" ? "arrowDown" : "arrowUp"), text: m.text || "" }));
             if (ov.profile) profile = ov.profile;
         });
         candle.setMarkers(marks.sort((a, b) => a.time - b.time));
         prim.set(bands, profile, z);
+        qdShowAhead(chart, (S.bars[e.ticker + "|" + S.tf] || []).length, ahead);
         legend(profile, z);
     }
     function legend(pr, z) {
