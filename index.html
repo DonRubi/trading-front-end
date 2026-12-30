@@ -1401,6 +1401,18 @@
                             <td style="color:#89b4fa; font-weight:bold;">EUR</td>
                         </tr>
                         <tr>
+                            <td>Włochy (Mediolan)</td>
+                            <td><code>MIL:</code></td>
+                            <td><strong>MIL:ENI</strong> (Eni)</td>
+                            <td style="color:#89b4fa; font-weight:bold;">EUR</td>
+                        </tr>
+                        <tr>
+                            <td>Hiszpania (Madryt)</td>
+                            <td><code>BME:</code></td>
+                            <td><strong>BME:ITX</strong> (Inditex)</td>
+                            <td style="color:#89b4fa; font-weight:bold;">EUR</td>
+                        </tr>
+                        <tr>
                             <td>USA (NYSE / NASDAQ)</td>
                             <td><code>NYSE:</code> lub <code>NASDAQ:</code> (albo brak)</td>
                             <td><strong>AAPL</strong> lub <strong>NASDAQ:AAPL</strong></td>
@@ -3495,7 +3507,7 @@
     // ---- ostatni kwadrans sesji wyliczany z godziny zakupu (czas polski) i godzin sesji giełdy tickera ----
 const TRADE_SESSIONS = [   // [prefiksy/sufiksy tickera, strefa giełdy, otwarcie, zamknięcie - minuty od północy; jak entry_eval.SESSIONS w backendzie]
     [['GPW:', '.WA'], 'Europe/Warsaw', 540, 1020], [['XETR:', '.DE'], 'Europe/Berlin', 540, 1050], [['LSE:', '.L'], 'Europe/London', 480, 990],
-    [['EPA:', 'PA:', 'EURONEXT:', '.PA'], 'Europe/Paris', 540, 1050], [['AMS:', '.AS'], 'Europe/Amsterdam', 540, 1050], [['MIL:', '.MI'], 'Europe/Rome', 540, 1050],
+    [['EPA:', 'PA:', 'EURONEXT:', '.PA'], 'Europe/Paris', 540, 1050], [['AMS:', '.AS'], 'Europe/Amsterdam', 540, 1050], [['MIL:', '.MI'], 'Europe/Rome', 540, 1050], [['BME:', '.MC'], 'Europe/Madrid', 540, 1050],
     [['NASDAQ:', 'NYSE:', 'AMEX:', 'ARCA:', 'BATS:'], 'America/New_York', 570, 960]];
 function tradeSession(ticker) {
     const t = String(ticker || '').toUpperCase().trim(); if (!t) return null;
@@ -4674,7 +4686,7 @@ async function handleTradeAutomation(tradeId, tradeData) {
             const t = String(ticker).toUpperCase().trim(), pre = t.includes(':') ? t.split(':')[0] + ':' : null;
             const has = a => a.some(x => x.endsWith(':') ? pre === x : t.endsWith(x));      // dokładny prefiks giełdy (BIST:… nie trafia w ST:)
             if (has(['GPW:', '.WA', 'LSE:', '.L', 'OMXSTO:', 'ST:', '.ST', 'OMXCOP:', 'CO:', '.CO'])) return 'PLN';      // Londyn, Sztokholm, Kopenhaga celowo jak w backendzie
-            if (has(['XETR:', '.DE', 'PA:', 'EPA:', 'EURONEXT:', '.PA', 'AMS:', '.AS', 'HE:', 'OMXHEL:', '.HE', 'GETTEX:', 'MUN:', '.MU', 'FRA:', 'FWB:', '.F'])) return 'EUR';
+            if (has(['XETR:', '.DE', 'PA:', 'EPA:', 'EURONEXT:', '.PA', 'AMS:', '.AS', 'HE:', 'OMXHEL:', '.HE', 'GETTEX:', 'MUN:', '.MU', 'FRA:', 'FWB:', '.F', 'MIL:', '.MI', 'BME:', '.MC'])) return 'EUR';
             return 'USD';
         }
         // punkty za moment wejścia (z oceny wejścia, 0-5) i koniec dnia (automatycznie po sesji, 0-5)
